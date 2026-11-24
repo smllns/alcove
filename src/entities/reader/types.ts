@@ -24,6 +24,8 @@ export type ReaderBook = {
   reading?: 'reading' | 'read';
   started?: string;
   finished?: string;
+  // Every day they finished it on, rereads and all (where their year shows)
+  readDays?: string[];
   // The page they've got to, in one they're reading
   progress?: number;
   quotes?: string[];

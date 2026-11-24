@@ -1,4 +1,7 @@
-import type { PlaceRef } from '@/entities/place/types';
+import type { CopyDetails } from './copyTypes';
+
+// The words a copy is described in, kept beside it (copyTypes)
+export * from './copyTypes';
 
 // One of the reader's books: a physical copy on their shelves, or one they
 // read without having it (copy.nonPhysical). Mirrors toPublicBook on the
@@ -45,57 +48,9 @@ export type BookCover = {
   source: 'openlibrary' | 'upload' | 'mirror';
 };
 
-// On the reader's shelf, lent to someone, or someone else's book on loan
-export type CopyStatus = 'shelf' | 'lent' | 'borrowed';
-export type CopyCondition = 'new' | 'good' | 'worn' | 'battered';
-export type ReadingState = 'read' | 'reading' | 'unread';
-// How a book not on the reader's shelves was read: on a screen, listened
-// to, borrowed and given back, from a library, or once their own and since
-// sold, given away or lost. Mirrors the server.
-export type NonPhysicalWay =
-  'ebook' | 'audiobook' | 'borrowed' | 'library' | 'gone';
-
 // How the book is bound: in boards, in paper, or pocket-sized. Mirrors the
 // server.
 export type BookFormat = 'hardcover' | 'paperback' | 'pocket';
-
-// The reader's own copy. Mirrors CopyDetails on the server; dates are
-// calendar days, YYYY-MM-DD.
-export type CopyDetails = {
-  // Set for a book that isn't on the shelves at all, how it was read
-  // instead: it has no place, loan or condition
-  nonPhysical?: NonPhysicalWay;
-  place?: PlaceRef;
-  // When it was put there (a moment), for those put there last to stand
-  // last
-  placedAt?: string;
-  // Free text from before places existed
-  location?: string;
-  status: CopyStatus;
-  // Whether the reader has read it yet, and when: a finish only for a book
-  // that's been read
-  reading?: ReadingState;
-  started?: string;
-  finished?: string;
-  // The page they've got to, while they're reading it
-  progress?: number;
-  // Stars out of five, in halves
-  rating?: number;
-  // How it came to the reader: 'bought', 'gift', … or their own words
-  acquired?: { how?: string; from?: string; date?: string };
-  // Who it's lent to, or borrowed from
-  person?: string;
-  since?: string;
-  due?: string;
-  condition?: CopyCondition;
-  // What the reader thought of it, in one piece
-  review?: string;
-  // Things worth saying about it, one at a time
-  notes?: string[];
-  quotes?: string[];
-  // e.g. { label: 'Spotify playlist', url: 'https://open.spotify.com/…' }
-  links?: { label?: string; url: string }[];
-};
 
 // What's sent to create a book
 export type BookInput = Omit<Book, 'id' | 'createdAt' | 'updatedAt'> & {

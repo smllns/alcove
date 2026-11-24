@@ -1,9 +1,11 @@
+import { readsOf } from '@/entities/book/reads';
 import type { Book } from '@/entities/book/types';
 import { DAY_MS, fromDay, today } from '@/shared/lib/dates';
 
 // The books read from start to finish: each from the day the reader began
-// it to the day they finished it, for those with both days given; and
-// those being read now (`reading`), from the day they began to today
+// it to the day they finished it (each time, for one read again), for those
+// with both days given; and those being read now (`reading`), from the day
+// they began to today
 
 export type Span = {
   book: Book;
@@ -14,17 +16,18 @@ export type Span = {
 };
 
 export function readSpans(books: Book[]): Span[] {
-  return books.flatMap((book) => {
-    const copy = book.copy;
-    const reading = copy?.reading === 'reading';
-    if (!copy?.started || !(reading || copy.reading === 'read')) return [];
-    const ends = reading ? today() : copy.finished;
-    const from = fromDay(copy.started);
-    const to = ends && fromDay(ends);
-    if (!from || !to || to < from) return [];
-    const days = Math.round((+to - +from) / DAY_MS) + 1;
-    return [{ book, from, to, days, ...(reading && { reading }) }];
-  });
+  return books.flatMap((book) =>
+    readsOf(book.copy).flatMap((read) => {
+      const reading = read.how === 'reading';
+      if (!read.started || read.how === 'dnf') return [];
+      const ends = reading ? today() : read.finished;
+      const from = fromDay(read.started);
+      const to = ends && fromDay(ends);
+      if (!from || !to || to < from) return [];
+      const days = Math.round((+to - +from) / DAY_MS) + 1;
+      return [{ book, from, to, days, ...(reading && { reading }) }];
+    }),
+  );
 }
 
 // Every year some book was being read in, the latest first

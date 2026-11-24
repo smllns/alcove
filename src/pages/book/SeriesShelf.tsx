@@ -1,5 +1,6 @@
 import { Check, Layers } from 'lucide-react';
 import { useBooks } from '@/entities/book/queries';
+import { everRead } from '@/entities/book/reads';
 import { seriesSlots, type SeriesSlot } from '@/entities/book/seriesSlots';
 import type { Book } from '@/entities/book/types';
 import { BookCover } from '@/entities/book/ui/BookCover';
@@ -65,7 +66,7 @@ export function SeriesShelf({ book }: { book: Book }) {
 // dashed in; its number under it, and a tick for one read
 function Place({ slot, here }: { slot: SeriesSlot; here: boolean }) {
   const { book, number } = slot;
-  const read = book?.copy?.reading === 'read';
+  const read = everRead(book?.copy);
   const label = number !== undefined ? `Book ${number}` : '';
   const under = (
     <span className='mt-1.5 flex items-center justify-center gap-0.5 text-[0.75rem] leading-none text-muted'>

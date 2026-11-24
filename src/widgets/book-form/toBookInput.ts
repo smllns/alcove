@@ -38,7 +38,7 @@ export function toBookInput(
   extras: DraftExtras,
   lists: DraftLists,
 ): BookInput {
-  const { quotes, notes, links } = tidyLists(lists);
+  const { quotes, notes, links, reads } = tidyLists(lists);
   const place = placeOf(fields);
   return {
     title: fields.title.trim(),
@@ -80,6 +80,19 @@ export function toBookInput(
       reading: fields['copy.reading'] || undefined,
       started: optional(fields['copy.started']),
       finished: optional(fields['copy.finished']),
+      // The earliest first, however they were put in; those with no day
+      // known before any
+      reads: reads
+        .map((read) => ({
+          started: optional(read.started),
+          finished: optional(read.finished),
+          ...(read.dnf && { dnf: true }),
+        }))
+        .toSorted((a, b) =>
+          (a.finished ?? a.started ?? '').localeCompare(
+            b.finished ?? b.started ?? '',
+          ),
+        ),
       rating: number(fields['copy.rating']) || undefined,
       acquired: {
         how:

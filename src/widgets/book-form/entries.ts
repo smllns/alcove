@@ -10,16 +10,31 @@ export type LinkEntry = {
   url: string;
   leaving?: boolean;
 };
+// A time the book was read before: its days as typed, and whether it was
+// put down unfinished
+export type ReadEntry = {
+  id: number;
+  started: string;
+  finished: string;
+  dnf: boolean;
+  leaving?: boolean;
+};
 export type DraftLists = {
   quotes: TextEntry[];
   notes: TextEntry[];
   links: LinkEntry[];
+  reads: ReadEntry[];
 };
 
 let lastEntryId = 0;
 export const entryId = () => ++lastEntryId;
 
-export const emptyLists: DraftLists = { quotes: [], notes: [], links: [] };
+export const emptyLists: DraftLists = {
+  quotes: [],
+  notes: [],
+  links: [],
+  reads: [],
+};
 
 // Each entry with its place among those staying, which is how errors from
 // the server count them; -1 for one on its way out
@@ -55,9 +70,11 @@ export const tidyLists = ({
   quotes,
   notes,
   links,
+  reads,
 }: DraftLists): DraftLists => ({
   quotes: tidyText(quotes),
   notes: tidyText(notes),
   // A name with no address to go with it has nothing to link to
   links: links.filter((link) => !link.leaving && link.url.trim()),
+  reads: reads.filter((read) => !read.leaving),
 });

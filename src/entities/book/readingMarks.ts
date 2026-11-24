@@ -1,37 +1,41 @@
 import { today } from '@/shared/lib/dates';
+import { isOver, pastOf } from './reads';
 import type { CopyDetails, ReadingState } from './types';
 
-type Marks = Pick<CopyDetails, 'reading' | 'started' | 'finished' | 'progress'>;
+type Marks = Pick<
+  CopyDetails,
+  'reading' | 'started' | 'finished' | 'progress' | 'reads'
+>;
 
-// A book marked in one go as being read, read or not read yet, its days
-// following along: begun today, unless it was already being read (from
-// when it was begun, at the page it's got to); finished today, unless a
-// finish is known already; not read, no days and no page at all
+// A book marked in one go as being read, read, put down or not read yet,
+// its days following along: begun today, unless it was already being
+// read (from when it was begun, at the page it's got to); finished, or put
+// down, today, unless that's known already; not read (this time), no days
+// and no page. A time that was over (read, or put down) is never lost:
+// begun again, or marked not read to read again, it goes among the
+// reads before.
 export function marked(
   copy: Partial<CopyDetails> | undefined,
   reading: ReadingState,
   day = today(),
 ): Marks {
-  const going = copy?.reading === 'reading';
-  if (reading === 'reading')
-    return {
-      reading,
-      started: (going && copy.started) || day,
-      finished: undefined,
-      progress: going ? copy.progress : undefined,
-    };
-  if (reading === 'read')
+  const was = copy?.reading;
+  const kept = copy && isOver(was) && { reads: pastOf(copy) };
+  if (reading === 'reading' && was === 'reading')
+    return { reading, started: copy?.started || day };
+  if (isOver(reading))
     return {
       reading,
       started: copy?.started,
-      finished: copy?.finished || day,
-      progress: undefined,
+      finished: (was === reading && copy?.finished) || day,
+      progress: reading === 'dnf' ? copy?.progress : undefined,
     };
   return {
     reading,
-    started: undefined,
+    started: reading === 'reading' ? day : undefined,
     finished: undefined,
     progress: undefined,
+    ...kept,
   };
 }
 

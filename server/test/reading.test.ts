@@ -79,4 +79,79 @@ describe('reading', () => {
     });
     expect(cleared.body.user.goals).toEqual({});
   });
+
+  it('keeps the times a book was read before, and one put down unfinished', async () => {
+    const anna = await signUp();
+    const me = await signUp();
+    const year = new Date().getFullYear();
+    const book = {
+      title: 'Circe',
+      authors: ['Madeline Miller'],
+      copy: {
+        status: 'shelf',
+        reading: 'read',
+        started: `${year}-01-02`,
+        finished: `${year}-01-20`,
+        reads: [
+          { started: '2019-03-01', finished: '2019-03-15' },
+          { finished: `${year}-01-01`, dnf: true },
+          {},
+        ],
+      },
+    };
+    const added = (
+      await api('/books', { method: 'POST', cookie: anna.cookie, body: book })
+    ).body.book;
+    expect(added.copy.reads).toEqual([
+      { started: '2019-03-01', finished: '2019-03-15' },
+      { finished: `${year}-01-01`, dnf: true },
+      {},
+    ]);
+    const wrong = await api('/books', {
+      method: 'POST',
+      cookie: anna.cookie,
+      body: {
+        ...book,
+        copy: {
+          ...book.copy,
+          reads: [{ started: '2020-02-02', finished: '2020-01-01' }],
+        },
+      },
+    });
+    expect(wrong.status).toBe(400);
+    // Put down: the day it was, and the page it got to, kept
+    const dnf = await api('/books', {
+      method: 'POST',
+      cookie: anna.cookie,
+      body: {
+        title: 'Ulysses',
+        authors: ['James Joyce'],
+        copy: {
+          status: 'shelf',
+          reading: 'dnf',
+          started: '2025-05-01',
+          finished: '2025-06-01',
+          progress: 120,
+        },
+      },
+    });
+    expect(dnf.body.book.copy).toMatchObject({
+      reading: 'dnf',
+      finished: '2025-06-01',
+      progress: 120,
+    });
+    // Her year shows every day she finished it on, not the one she put it down
+    await api('/account/privacy', {
+      method: 'PATCH',
+      cookie: anna.cookie,
+      body: { year: 'everyone' },
+    });
+    const reader = (
+      await api(`/users/readers/${anna.username}`, { cookie: me.cookie })
+    ).body.reader;
+    const circe = reader.books.find(
+      (b: { title: string }) => b.title === 'Circe',
+    );
+    expect(circe.readDays).toEqual(['2019-03-15', `${year}-01-20`]);
+  });
 });

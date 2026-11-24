@@ -27,6 +27,12 @@ export const readingStates: {
     badge: 'Not read yet',
     tone: 'var(--unread)',
   },
+  {
+    value: 'dnf',
+    label: 'Didn’t finish',
+    badge: 'Didn’t finish',
+    tone: 'var(--dnf)',
+  },
 ];
 
 export const readingState = (state: ReadingState) =>

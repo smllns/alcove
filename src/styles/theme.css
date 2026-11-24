@@ -51,10 +51,11 @@
   --gold: #c99227;
   --gold-light: #f2cf6b;
   --gold-glow: rgb(226 168 48 / 0.28);
-  /* Where the reader is with a book: read, reading now, not yet */
+  /* Where the reader is with a book: read, reading now, not yet, put down */
   --read: #5b7a4c;
   --reading: #b8692f;
   --unread: #7d8290;
+  --dnf: #9b4f5a;
   /* A book out on loan, to someone or from them */
   --loan: #7a5d86;
 }
@@ -102,6 +103,7 @@
   --read: #93b583;
   --reading: #e29a5f;
   --unread: #a2a7b2;
+  --dnf: #d68f99;
   --loan: #c3a6cf;
 }
 

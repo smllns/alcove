@@ -6,6 +6,7 @@ import { StepSlider } from '@/shared/ui/StepSlider';
 import { StarRating } from '@/shared/ui/StarRating';
 import { TextArea } from '@/shared/ui/TextArea';
 import { AcquiredFields } from './AcquiredFields';
+import { EarlierReads } from './EarlierReads';
 import type { DraftForm } from './BookForm';
 import { isNonPhysical, placeOf, withPlace } from './draft';
 import type { DraftLists } from './entries';
@@ -13,6 +14,7 @@ import { LinkEntries } from './LinkEntries';
 import { LoanFields } from './LoanFields';
 import { ReadingFields } from './ReadingFields';
 import { TextEntries } from './TextEntries';
+import { useReadingPick } from './useReadingPick';
 
 type CopyStepProps = {
   form: DraftForm;
@@ -26,10 +28,10 @@ type CopyStepProps = {
   footer: ReactNode;
 };
 
-// Step two: this particular copy. Whether it's been read, where it lives,
-// who has it, what shape it's in, and what the reader makes of it (where,
-// who and what shape left out for a book not on the shelves). All of it
-// optional.
+// Step two: this particular copy. Whether it's been read (and the times
+// before), where it lives, who has it, what shape it's in, and what the
+// reader makes of it (where, who and what shape left out for a book not on
+// the shelves). All of it optional.
 export function CopyStep({
   form,
   entries,
@@ -43,12 +45,18 @@ export function CopyStep({
     (update: (each: DraftLists[K]) => DraftLists[K]) =>
       onEntriesChange((e) => ({ ...e, [name]: update(e[name]) }));
 
+  const pickReading = useReadingPick(form, setEntries('reads'));
   const physical = !isNonPhysical(form.values);
   return (
     <div className='flex flex-col gap-8'>
-      <ReadingFields form={form} />
+      <ReadingFields form={form} onPick={pickReading} />
+      <EarlierReads
+        form={form}
+        entries={entries.reads}
+        onChange={setEntries('reads')}
+      />
 
-      {/* Rated, it's been read */}
+      {/* Rated, it's been read, unless it's said how far it got */}
       <StarRating
         label='Your rating'
         value={Number(form.values['copy.rating']) || 0}
@@ -56,7 +64,10 @@ export function CopyStep({
           form.setValues((v) => ({
             ...v,
             'copy.rating': rating ? String(rating) : '',
-            ...(rating && { 'copy.reading': 'read' as const }),
+            ...(rating &&
+              (!v['copy.reading'] || v['copy.reading'] === 'unread') && {
+                'copy.reading': 'read' as const,
+              }),
           }))
         }
       />

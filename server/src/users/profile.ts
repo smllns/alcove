@@ -1,4 +1,5 @@
 import type { ObjectId } from 'mongodb';
+import { finishedDays } from '../books/copy.js';
 import { workKeyOf } from '../books/shelvedWork.js';
 import { books, type BookDoc, type UserDoc } from '../db.js';
 import { publicListsOf } from '../lists/shared.js';
@@ -29,6 +30,8 @@ export type ReaderBook = {
   reading?: 'reading' | 'read';
   started?: string;
   finished?: string;
+  // Every day they finished it on, rereads and all
+  readDays?: string[];
   // The page they've got to, in one they're reading
   progress?: number;
   quotes?: string[];
@@ -45,6 +48,7 @@ const projection = {
   'copy.reading': 1,
   'copy.started': 1,
   'copy.finished': 1,
+  'copy.reads': 1,
   'copy.progress': 1,
   'copy.rating': 1,
   'copy.quotes': 1,
@@ -60,7 +64,8 @@ export function seenBook(
   const copy = book.copy;
   const reading = sees.reading && copy?.reading === 'reading';
   const read = sees.year && copy?.reading === 'read';
-  const thisYear = read && Boolean(copy?.finished?.startsWith(year));
+  const readDays = sees.year ? finishedDays(copy) : [];
+  const thisYear = readDays.some((day) => day.startsWith(year));
   if (!sees.books && !reading && !thisYear) return null;
   const seen: ReaderBook = {
     id: book._id.toHexString(),
@@ -86,6 +91,7 @@ export function seenBook(
       started: copy?.started,
       finished: copy?.finished,
     });
+  if (readDays.length) seen.readDays = readDays;
   if (sees.quotes && copy?.quotes?.length) seen.quotes = copy.quotes;
   return seen;
 }

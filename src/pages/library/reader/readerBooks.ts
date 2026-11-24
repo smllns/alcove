@@ -65,21 +65,23 @@ export const readingNow = (books: ReaderBook[]) =>
     .filter((book) => book.reading === 'reading')
     .toSorted((a, b) => (b.started ?? '').localeCompare(a.started ?? ''));
 
-// `year` in reading: the books finished in it, their pages, the stars
-// they were given on average (none given, null) and those finished in each
-// month
+// `year` in reading: the books finished in it (one read twice in it,
+// twice), their pages, the stars they were given on average (none given,
+// null) and those finished in each month
 export function yearOf(books: ReaderBook[], year: number) {
-  const read = books.filter(
-    (book) =>
-      book.reading === 'read' && book.finished?.startsWith(String(year)),
+  const finishes = books.flatMap((book) =>
+    (book.readDays ?? [])
+      .filter((day) => day.startsWith(String(year)))
+      .map((day) => ({ book, month: Number(day.slice(5, 7)) })),
   );
+  const read = finishes.map((each) => each.book);
   const stars = read.flatMap((book) => book.rating ?? []);
   return {
     read,
     pages: read.reduce((sum, book) => sum + (book.pages ?? 0), 0),
     average: stars.length ? stars.reduce((a, b) => a + b) / stars.length : null,
     months: Array.from({ length: 12 }, (_, m) =>
-      read.filter((book) => Number(book.finished!.slice(5, 7)) === m + 1),
+      finishes.filter((each) => each.month === m + 1).map((each) => each.book),
     ),
   };
 }

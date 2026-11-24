@@ -24,7 +24,7 @@ export function MonthsChapter({
   const [chosen, setChosen] = useState<number>();
   const year = chosen ?? years[0];
   const dated = useMemo(
-    () => books.filter((book) => cameOn(book)).length,
+    () => books.filter((book) => cameOn(book).length).length,
     [books],
   );
   if (!dated)

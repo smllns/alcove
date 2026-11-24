@@ -3,6 +3,7 @@ import {
   BookCheck,
   BookMarked,
   BookOpen,
+  BookX,
   Gift,
   Handshake,
   ScrollText,
@@ -11,6 +12,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { sources, ways } from '@/entities/book/acquired';
+import { readsOf } from '@/entities/book/reads';
 import type { CopyDetails } from '@/entities/book/types';
 import { daysFromToday } from '@/shared/lib/dates';
 import { counted } from '@/shared/lib/plural';
@@ -78,21 +80,48 @@ function loanMoment(copy: CopyDetails): Moment | null {
   };
 }
 
+// When it was read, each time: begun, and finished or put down (`dated`);
+// a time before with neither day kept, said all the same (`undated`)
+function readMoments(copy: CopyDetails) {
+  const dated: Moment[] = [];
+  const undated: Moment[] = [];
+  readsOf(copy).forEach((read, i) => {
+    const again = i > 0;
+    const dnf = read.how === 'dnf';
+    if (read.started)
+      dated.push({
+        day: read.started,
+        icon: BookOpen,
+        what: again ? 'Began reading again' : 'Started reading',
+      });
+    if (read.finished)
+      dated.push({
+        day: read.finished,
+        icon: dnf ? BookX : BookCheck,
+        what: dnf
+          ? 'Put it down unfinished'
+          : again
+            ? 'Finished reading again'
+            : 'Finished reading',
+      });
+    if (!read.started && !read.finished && read.how !== 'reading')
+      undated.push({
+        icon: dnf ? BookX : BookCheck,
+        what: dnf ? 'Put it down once, unfinished' : 'Read it once before',
+      });
+  });
+  return { dated, undated };
+}
+
 // The story of this copy, the latest first: whether it's out on loan, when
-// it was read, how it came to the reader. What has no date goes where it
-// most likely belongs: a loan latest, how it came earliest.
+// it was read (each time), how it came to the reader. What has no date
+// goes where it most likely belongs: a loan latest, reads with no days
+// before them, how it came earliest.
 export function copyStory(copy: CopyDetails | undefined): Moment[] {
   if (!copy) return [];
   const came = cameMoment(copy.acquired);
   const loan = loanMoment(copy);
-  const dated: Moment[] = [
-    ...(copy.started
-      ? [{ day: copy.started, icon: BookOpen, what: 'Started reading' }]
-      : []),
-    ...(copy.reading === 'read' && copy.finished
-      ? [{ day: copy.finished, icon: BookCheck, what: 'Finished reading' }]
-      : []),
-  ];
+  const { dated, undated } = readMoments(copy);
   if (came?.day) dated.push(came);
   if (loan?.day) dated.push(loan);
   dated.sort((a, b) => a.day!.localeCompare(b.day!));
@@ -100,6 +129,7 @@ export function copyStory(copy: CopyDetails | undefined): Moment[] {
   return [
     ...(loan && !loan.day ? [loan] : []),
     ...dated.reverse(),
+    ...undated,
     ...(came && !came.day ? [came] : []),
   ];
 }

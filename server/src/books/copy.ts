@@ -4,6 +4,7 @@ import {
   copyStatuses,
   nonPhysicalWays,
   readingStates,
+  type CopyDetails,
   type ReadingState,
 } from '../db.js';
 import { day, list, maybe, optionalText, pastDay } from '../lib/validation.js';
@@ -31,9 +32,9 @@ const acquired = maybe(
   value && (value.how || value.from || value.date) ? value : undefined,
 );
 
-// When the reader read it, and for one still being read, the page they're
-// on. A book with a start but no finish is still being read, whatever it
-// was marked as; one not read has no dates at all.
+// When the reader read it, and for one still being read (or put down), the
+// page they're on. A book with a start but no finish is still being read,
+// whatever it was marked as; one not read has no dates at all.
 const readingDates = (
   reading: ReadingState | undefined,
   started: string | undefined,
@@ -44,8 +45,19 @@ const readingDates = (
     return { reading: 'reading' as const, started, progress };
   if (reading === 'read') return { reading, started, finished };
   if (reading === 'reading') return { reading, started, progress };
+  if (reading === 'dnf') return { reading, started, finished, progress };
   return { reading };
 };
+
+// A time the book was read before, the finish (or the day it was put
+// down) never before the start
+const pastRead = z
+  .object({ started: pastDay, finished: pastDay, dnf: maybe(z.boolean()) })
+  .refine(
+    ({ started, finished }) => !started || !finished || finished >= started,
+    { path: ['finished'], message: 'It can’t end before it started.' },
+  )
+  .transform(({ dnf, ...days }) => ({ ...days, ...(dnf && { dnf }) }));
 
 // The reader's own copy
 export const copySchema = z
@@ -65,6 +77,9 @@ export const copySchema = z
     finished: pastDay,
     // The page they've got to, in a book they're reading
     progress: maybe(z.number().int().min(0).max(100_000)),
+    reads: maybe(
+      z.array(pastRead).max(50, 'That’s a lot of reads. Keep it to 50.'),
+    ).transform((reads) => (reads?.length ? reads : undefined)),
     rating,
     acquired,
     person: optionalText(120),
@@ -90,7 +105,10 @@ export const copySchema = z
   })
   .refine(
     ({ reading, started, finished }) =>
-      reading !== 'read' || !started || !finished || finished >= started,
+      (reading !== 'read' && reading !== 'dnf') ||
+      !started ||
+      !finished ||
+      finished >= started,
     { path: ['finished'], message: 'It can’t end before it started.' },
   )
   .refine(
@@ -121,6 +139,17 @@ export const copySchema = z
     },
   );
 
-// Whether the reader has begun a book: being read, or read
+// Whether the reader has begun a book: being read, or read (one put down
+// may well be wanted again)
 export const begun = (reading: ReadingState | undefined) =>
   reading === 'read' || reading === 'reading';
+
+// Every day the reader finished the book on, this time and the times
+// before (not those they put it down on), the earliest first
+export const finishedDays = (copy?: CopyDetails) =>
+  [
+    ...(copy?.reads ?? []).flatMap((read) =>
+      !read.dnf && read.finished ? [read.finished] : [],
+    ),
+    ...(copy?.reading === 'read' && copy.finished ? [copy.finished] : []),
+  ].sort();

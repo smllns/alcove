@@ -42,7 +42,7 @@ export function ReadingChapter({
   );
   const [chosen, setChosen] = useState<number>();
   const year = chosen ?? years[0];
-  const dated = books.filter((book) => finishedOn(book)).length;
+  const dated = books.filter((book) => finishedOn(book).length).length;
   if (!years.length)
     return (
       <>

@@ -1,3 +1,4 @@
+import { everRead, readsOf } from '@/entities/book/reads';
 import type { Book } from '@/entities/book/types';
 
 const yearOf = (date: string) => Number(date.slice(0, 4));
@@ -8,10 +9,12 @@ const yearOf = (date: string) => Number(date.slice(0, 4));
 // how many they've read of how many, how many pages those come to, and
 // the one they gave the most stars, if they've given any
 export function readerFigures(theirs: Book[]) {
-  const read = theirs.filter((book) => book.copy?.reading === 'read');
+  const read = theirs.filter((book) => everRead(book.copy));
   const dates = theirs.flatMap((book) =>
-    [book.copy?.started, book.copy?.finished].filter((date): date is string =>
-      Boolean(date),
+    readsOf(book.copy).flatMap((each) =>
+      [each.started, each.finished].filter((date): date is string =>
+        Boolean(date),
+      ),
     ),
   );
   const rated = theirs.filter((book) => book.copy?.rating);

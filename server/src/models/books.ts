@@ -14,7 +14,8 @@ export const copyStatuses = ['shelf', 'lent', 'borrowed'] as const;
 export type CopyStatus = (typeof copyStatuses)[number];
 export const copyConditions = ['new', 'good', 'worn', 'battered'] as const;
 export type CopyCondition = (typeof copyConditions)[number];
-export const readingStates = ['read', 'reading', 'unread'] as const;
+// Read, being read, not yet, or begun and put down for good
+export const readingStates = ['read', 'reading', 'unread', 'dnf'] as const;
 export type ReadingState = (typeof readingStates)[number];
 // How a book the reader doesn't have on their shelves was read: on a
 // screen, listened to, borrowed and given back, from a library, or once
@@ -32,6 +33,10 @@ export type NonPhysicalWay = (typeof nonPhysicalWays)[number];
 export const bookFormats = ['hardcover', 'paperback', 'pocket'] as const;
 export type BookFormat = (typeof bookFormats)[number];
 
+// One time the reader read a book before, its days if they're known, and
+// whether they gave up on it
+export type PastRead = { started?: string; finished?: string; dnf?: boolean };
+
 // The reader's own copy: where it is, who has it, what they make of it.
 // Dates are calendar days (YYYY-MM-DD), not moments.
 export type CopyDetails = {
@@ -46,10 +51,13 @@ export type CopyDetails = {
   location?: string;
   status: CopyStatus;
   // Whether the reader has read it yet, and when: a finish only for a book
-  // that's been read
+  // that's been read (or, for one they didn't finish, when they stopped)
   reading?: ReadingState;
   started?: string;
   finished?: string;
+  // The times they read it before this one, the earliest first, as far
+  // as they remember each
+  reads?: PastRead[];
   // The page they've got to, while they're reading it
   progress?: number;
   // Stars out of five, in halves

@@ -1,3 +1,4 @@
+import { everRead } from '@/entities/book/reads';
 import type { copiesOf } from '@/entities/book/theirWorks';
 import type { Book, SimilarBook } from '@/entities/book/types';
 import { paths } from '@/shared/config/paths';
@@ -45,7 +46,7 @@ export function lifePins(
         year,
         coverUrl: book?.cover?.url ?? work.coverUrl,
         bookId,
-        read: book?.copy?.reading === 'read',
+        read: everRead(book?.copy),
         rating: book?.copy?.rating ?? work.rating,
         work: bookId ? undefined : work,
       },
@@ -59,7 +60,7 @@ export function lifePins(
         year: book.firstPublishedYear,
         coverUrl: book.cover?.url,
         bookId: book.id,
-        read: book.copy?.reading === 'read',
+        read: everRead(book.copy),
         rating: book.copy?.rating,
       });
   return pins.sort((a, b) => a.year - b.year);

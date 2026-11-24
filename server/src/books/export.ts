@@ -3,6 +3,7 @@ import type { ObjectId } from 'mongodb';
 import { currentUser } from '../auth/middleware.js';
 import { books, type BookDoc, type HomeNode, type PlaceRef } from '../db.js';
 import { toCsv } from '../lib/csv.js';
+import { finishedDays } from './copy.js';
 import { getLists } from '../lists/repository.js';
 import { getPlaces } from '../places/repository.js';
 
@@ -19,7 +20,12 @@ const day = (date?: string | Date) =>
     .slice(0, 10)
     .replace(/-/g, '/');
 
-const shelves = { read: 'read', reading: 'currently-reading' } as const;
+const shelves = {
+  read: 'read',
+  reading: 'currently-reading',
+  dnf: 'did-not-finish',
+  unread: 'to-read',
+} as const;
 const bindings = {
   hardcover: 'Hardcover',
   paperback: 'Paperback',
@@ -60,6 +66,7 @@ const columns = [
   'Private Notes',
   'Owned Copies',
   'Date Started',
+  'Read Count',
   'Rating in Halves',
   'Place',
   'Who Has It',
@@ -81,6 +88,7 @@ async function rowsOf(userId: ObjectId) {
   const row = (book: BookDoc) => {
     const copy = book.copy;
     const nonPhysical = copy?.nonPhysical;
+    const read = finishedDays(copy);
     return [
       book.subtitle ? `${book.title}: ${book.subtitle}` : book.title,
       book.authors[0],
@@ -94,16 +102,15 @@ async function rowsOf(userId: ObjectId) {
       book.pages,
       book.publishedYear,
       book.firstPublishedYear,
-      copy?.reading === 'read' ? day(copy.finished) : undefined,
+      day(read.at(-1)),
       day(book.createdAt),
       (book.lists ?? []).flatMap((id) => listName.get(id) ?? []).join(', '),
-      copy?.reading === 'read' || copy?.reading === 'reading'
-        ? shelves[copy.reading]
-        : 'to-read',
+      shelves[copy?.reading ?? 'unread'],
       copy?.review,
       copy?.notes?.join('\n\n'),
       nonPhysical ? 0 : 1,
       day(copy?.started),
+      read.length,
       copy?.rating,
       placeName(homes, copy?.place) || copy?.location,
       copy?.status === 'lent'

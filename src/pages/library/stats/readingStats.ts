@@ -9,8 +9,8 @@ import type { Tally } from '@/entities/book/tallies';
 // Lines with no books in them left out
 const some = (rows: Tally[]) => rows.filter((row) => row.books.length);
 
-// The books by whether they've been read: read, being read, or not yet
-// (as one never said to be read or being read is taken to be); with how
+// The books by whether they've been read: read, being read, put down, or
+// not yet (as one never said to be any of those is taken to be); with how
 // high the physical ones still to read would stand stacked up, and the
 // one waiting longest, of those with the day it came
 export function byReading(books: Book[]) {
@@ -27,6 +27,10 @@ export function byReading(books: Book[]) {
       {
         name: 'Reading now',
         books: books.filter((b) => stateOf(b) === 'reading'),
+      },
+      {
+        name: 'Didn’t finish',
+        books: books.filter((b) => stateOf(b) === 'dnf'),
       },
       { name: 'Not yet read', books: unread },
     ]),

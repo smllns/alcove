@@ -133,14 +133,30 @@ describe('library stats', () => {
     expect(found.told).toBe(4);
   });
 
-  it('counts a book finished only once it has been read', () => {
+  it('counts a book finished each time it was read to the end', () => {
     const shelf = { status: 'shelf' as const, finished: '2026-03-02' };
-    expect(finishedOn(book({ copy: { ...shelf, reading: 'read' } }))).toEqual({
-      year: 2026,
-      month: 2,
-    });
-    expect(finishedOn(book({ copy: { ...shelf, reading: 'reading' } }))).toBe(
-      null,
+    expect(finishedOn(book({ copy: { ...shelf, reading: 'read' } }))).toEqual([
+      { year: 2026, month: 2 },
+    ]);
+    expect(
+      finishedOn(book({ copy: { ...shelf, reading: 'reading' } })),
+    ).toEqual([]);
+    expect(finishedOn(book({ copy: { ...shelf, reading: 'dnf' } }))).toEqual(
+      [],
     );
+    const reread = book({
+      copy: {
+        ...shelf,
+        reading: 'read',
+        reads: [
+          { finished: '2019-07-04' },
+          { finished: '2020-01-01', dnf: true },
+        ],
+      },
+    });
+    expect(finishedOn(reread)).toEqual([
+      { year: 2019, month: 6 },
+      { year: 2026, month: 2 },
+    ]);
   });
 });

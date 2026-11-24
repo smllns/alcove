@@ -1,3 +1,4 @@
+import { everRead } from '@/entities/book/reads';
 import type { Book } from '@/entities/book/types';
 import { authors } from '@/entities/book/favouriteAuthors';
 import { byDecade, extremes } from './libraryStats';
@@ -20,7 +21,8 @@ export function scopedFindings(books: Book[]) {
     extremes: extremes(books),
     publishers: manyBy(publishers(books)),
     read: {
-      books: books.filter((book) => book.copy?.reading === 'read'),
+      // Read to the end, now or once before
+      books: books.filter((book) => everRead(book.copy)),
       spans: readSpans(books),
     },
     stars: byStars(books),

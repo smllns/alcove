@@ -54,7 +54,7 @@ describe('a library taken away', () => {
       'Свое место,Анни Эрно,"Second, ""Writer""",9785907143883,5,',
       ',2026/03/02,',
       ',read,"Short, and\nperfect.",',
-      ',1,,4.5,Flat › Study,Lent out,Dan,',
+      ',1,,1,4.5,Flat › Study,Lent out,Dan,',
     ])
       expect(text).toContain(said);
   });

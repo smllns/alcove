@@ -7,7 +7,8 @@ import { useBookLists } from './useBookLists';
 
 // Beside a book not read yet, the reader's own or one from the catalogue:
 // put it in Want to read, or take it out again, in one tap, its mark
-// filling in gold while it's there. Nothing for a book being read or read.
+// filling in gold while it's there. Nothing for a book being read or read
+// (one put down may well be wanted again).
 export function WantToRead({ book }: { book: Book }) {
   const { value, change } = useBookLists(book);
   const reading = book.copy?.reading;

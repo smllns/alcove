@@ -1,3 +1,4 @@
+import { everRead } from '@/entities/book/reads';
 import type { Book } from '@/entities/book/types';
 import { pagesIn } from '@/entities/book/pages';
 import type { HomeBooks } from '@/entities/place/arrange';
@@ -16,7 +17,7 @@ export const thickness = (book: Book) =>
 // The books, their pages, the people who wrote them, how many haven't
 // been read yet, and how high they'd stand stacked up
 export function figures(books: Book[]) {
-  const read = books.filter((book) => book.copy?.reading === 'read').length;
+  const read = books.filter((book) => everRead(book.copy)).length;
   return {
     books: books.length,
     pages: pagesIn(books),

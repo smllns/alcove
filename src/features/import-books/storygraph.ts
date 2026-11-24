@@ -10,13 +10,13 @@ import {
 } from './fields';
 import type { Imported } from './imported';
 
-// How far a StoryGraph reader got, as alcove has it: a book put down
-// unfinished, or paused, counted as not read, as alcove has no word for it
+// How far a StoryGraph reader got, as alcove has it: a book paused counted
+// as still being read
 const states: Record<string, ReadingState> = {
   read: 'read',
   'currently-reading': 'reading',
   'to-read': 'unread',
-  'did-not-finish': 'unread',
+  'did-not-finish': 'dnf',
   paused: 'reading',
 };
 
@@ -24,24 +24,30 @@ const states: Record<string, ReadingState> = {
 export const isStoryGraph = (columns: string[]) =>
   columns.includes('Read Status') && columns.includes('ISBN/UID');
 
-// The days of the last reading StoryGraph has: "2023/01/05-2023/02/10",
-// several of them one after another with commas
-function lastReading(value: string | undefined) {
-  const last = value?.split(',').at(-1)?.trim();
-  if (!last) return {};
-  const [started, finished] = last.split(/\s*-\s*(?=\d{4})/);
-  return { started: dayOf(started), finished: dayOf(finished) };
+// The days of each reading StoryGraph has, the earliest first:
+// "2019/01/05-2019/02/10, 2023/01/05-2023/02/10"
+function readings(value: string | undefined) {
+  return (value ?? '')
+    .split(',')
+    .map((each) => each.trim())
+    .filter(Boolean)
+    .map((each) => {
+      const [started, finished] = each.split(/\s*-\s*(?=\d{4})/);
+      return { started: dayOf(started), finished: dayOf(finished) };
+    });
 }
 
 // A row of StoryGraph's export (Manage Account, Export StoryGraph Library)
 // as a book to bring over: the title, its writers, its ISBN (StoryGraph's
 // own ids left out), the format, and the reader's own part (how far they
-// got, the days of their last reading, stars and review)
+// got, the days of their last reading and the readings before, stars and
+// review)
 export function fromStoryGraph(row: Record<string, string>): Imported {
   const status = row['Read Status']?.trim() ?? '';
   const reading = states[status] ?? 'unread';
   const { format, nonPhysical } = formatOf(row['Format']);
-  const days = lastReading(row['Dates Read']);
+  const all = readings(row['Dates Read']);
+  const days = all.at(-1) ?? { started: undefined, finished: undefined };
   return {
     wanted: status === 'to-read',
     added: dayOf(row['Date Added']),
@@ -56,12 +62,13 @@ export function fromStoryGraph(row: Record<string, string>): Imported {
         reading,
         started: reading === 'unread' ? undefined : days.started,
         finished:
-          reading === 'read'
+          reading === 'read' || reading === 'dnf'
             ? (days.finished ?? dayOf(row['Last Date Read']))
             : undefined,
+        // The readings before the last, each read through
+        reads: all.length > 1 ? all.slice(0, -1) : undefined,
         rating: starsOf(row['Star Rating']),
         review: plainOf(row['Review']),
-        notes: status === 'did-not-finish' ? ['Didn’t finish it.'] : undefined,
       },
     },
   };

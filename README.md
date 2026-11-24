@@ -1,10 +1,52 @@
 # alcove
 
 A personal library app: every book you own, where it lives at home, what you
-thought of it, and the readers you follow. React 19, TypeScript, Vite,
-Tailwind CSS 4, TanStack Query, react-three-fiber for the 3D books, GSAP for
-choreographed motion and View Transitions between pages. The API is Express 5
-on Node with MongoDB.
+thought of it, and the readers you follow.
+
+![Every book on the shelves as a star in the sky, each writer's books joined in a constellation](docs/screenshots/hero-universe.jpg)
+
+## A look around
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/shelf-grid.jpg" alt="The shelves as a grid of covers, the books being read first"></td>
+    <td width="50%"><img src="docs/screenshots/book-page.jpg" alt="A book's page: the cover, the stars given, what it's about and a note stuck on"></td>
+  </tr>
+  <tr>
+    <td><b>The shelves</b>: the books being read first, apart from the rest, each with how far it's got.</td>
+    <td><b>A book's page</b>: the reader's copy (stars, notes, quotes, review) beside what's known of the book.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/book-story.jpg" alt="A copy's story: where it lives, home to shelf, its condition, when it was read and how it came"></td>
+    <td><img src="docs/screenshots/places-house.jpg" alt="A flat drawn as a section through the house, its rooms and bookcases with the books on them"></td>
+  </tr>
+  <tr>
+    <td><b>A copy's story</b>: where it lives, home down to shelf, what shape it's in, every time it was read.</td>
+    <td><b>Places</b>: each home drawn as a section through the house, the books on its shelves.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/stats.jpg" alt="The reading year in the stats: books finished, a goal reached, start to finish, books and pages each month"></td>
+    <td><img src="docs/screenshots/author-page.jpg" alt="An author's page: their photo and life, the reader and them in numbers, their books on the shelves"></td>
+  </tr>
+  <tr>
+    <td><b>Stats</b>: an almanac of the library and the reading year, with a goal for it.</td>
+    <td><b>An author's page</b>: their life, their books, and the reader and them in numbers.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/dark-book.jpg" alt="A book's page in the dark theme"></td>
+    <td align="center"><img src="docs/screenshots/phone-sheet.jpg" alt="On a phone: marking a book as being read, the day begun and the page reached" width="45%"> <img src="docs/screenshots/phone-reader.jpg" alt="On a phone: a reader's page, their favourite books and what they're reading" width="45%"></td>
+  </tr>
+  <tr>
+    <td><b>After dark</b>: the same library once the lamps go on.</td>
+    <td><b>On a phone</b>: installed on the home screen, a book marked in a tap; a reader's page.</td>
+  </tr>
+</table>
+
+## Built with
+
+React 19, TypeScript, Vite, Tailwind CSS 4, TanStack Query, react-three-fiber
+for the 3D books, GSAP for choreographed motion and View Transitions between
+pages. The API is Express 5 on Node with MongoDB.
 
 ```sh
 cp server/.env.example server/.env   # once; then fill in MONGODB_URI
@@ -30,11 +72,14 @@ npm test           # the API, the client's logic, contrast and type sizes (vites
   readers' public lists, lists kept from others, Open Library's lists and
   readers' lists there; books the catalogue doesn't have can be typed in.
 - **Reading**: the books being read shown first in the grid and the list,
-  apart from the rest; marked as read, being read or not yet right from the
-  shelves, begun and finished today unless another day is given, and once
+  apart from the rest; marked as read, being read, not yet or didn't finish
+  right from the shelves, begun and finished today unless another day is given, and once
   read, rated and reviewed there too; the page a book being read is on (or
   how much of it, in percent), set there or on its page and shown as a line
-  filling with gold (on the shelves and the reader's page too); a goal of
+  filling with gold (on the shelves and the reader's page too); every time
+  a book was read kept (begun again, the time before goes among its reads;
+  earlier ones added in its details), each counted in the stats and shown
+  in its story; a goal of
   books for the year, set in Stats, with how it stands against the pace
   it needs.
 - **Stats**: an almanac in chapters: the books stacked up against the house
@@ -86,7 +131,8 @@ npm test           # the API, the client's logic, contrast and type sizes (vites
   `shared/lib/offlineCopy.ts`) open with no connection; a barcode scanned
   in a shop is looked for among the reader's own books.
 - **Export**: every book as a CSV file laid out as Goodreads' export
-  (Settings → Library), which Goodreads, StoryGraph and alcove read back.
+  (Settings → Library, with the times read and books not finished), which
+  Goodreads, StoryGraph and alcove read back.
 
 Readers sign up with a **username** (`@name`, unique, what others will find
 them by); a name to be called by is optional. `callName(user)`

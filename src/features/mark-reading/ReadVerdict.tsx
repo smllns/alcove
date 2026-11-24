@@ -6,7 +6,8 @@ import { Collapse } from '@/shared/ui/Collapse';
 import { StarRating } from '@/shared/ui/StarRating';
 import { TextArea } from '@/shared/ui/TextArea';
 
-// What the reader made of a book they've just marked read, asked right
+// What the reader made of a book they've just marked read (or put down
+// unfinished: that's worth saying too), asked right
 // there: its stars, kept as they're given, and a review, written out on a
 // page that opens under them (one written already, open to change), kept
 // as the reader leaves it

@@ -90,6 +90,12 @@ export function draftFromBook(book: Book): {
         label: text(link.label),
         url: link.url,
       })),
+      reads: (copy?.reads ?? []).map((read) => ({
+        id: entryId(),
+        started: text(read.started),
+        finished: text(read.finished),
+        dnf: Boolean(read.dnf),
+      })),
     },
   };
 }

@@ -1,3 +1,4 @@
+import { everRead, finishedDays } from '@/entities/book/reads';
 import { isPhysical } from '@/entities/book/nonPhysical';
 import type { Book } from '@/entities/book/types';
 
@@ -90,7 +91,8 @@ const surname = (book: Book) => book.authors[0]?.trim().split(/\s+/).at(-1);
 export const publishedIn = (book: Book) =>
   book.firstPublishedYear ?? book.publishedYear;
 // When it was last read: finished, or else started
-const readOn = (book: Book) => book.copy?.finished ?? book.copy?.started;
+const readOn = (book: Book) =>
+  finishedDays(book.copy).at(-1) ?? book.copy?.started;
 
 const byTitle = (a: Book, b: Book) =>
   collator.compare(filedTitle(a), filedTitle(b));
@@ -154,10 +156,10 @@ export const ordered = (books: Book[], order: ShelfOrder, reversed: boolean) =>
       : books
     : books.toSorted(compare[order](reversed));
 
-// Whether a book fades back. One still being read hasn't been read yet,
-// so it fades with the unread.
+// Whether a book fades back. One still being read for the first time
+// hasn't been read yet, so it fades with the unread.
 export const fadesBack = (book: Book, fade: ShelfFade) => {
   if (fade === 'none') return false;
-  const read = book.copy?.reading === 'read';
+  const read = everRead(book.copy);
   return fade === 'read' ? read : !read;
 };
