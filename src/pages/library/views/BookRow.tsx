@@ -1,16 +1,20 @@
 import { formatLabel } from '@/entities/book/formats';
+import { pageLine, pageReached } from '@/entities/book/reading';
 import type { Book } from '@/entities/book/types';
 import { BookLine } from '@/entities/book/ui/BookLine';
 import { cn } from '@/shared/lib/cn';
 import { TransitionLink } from '@/shared/ui/TransitionLink';
 import { publishedIn } from '@/widgets/book-order';
+import { MarkReading } from '@/features/mark-reading';
 import { BookLink } from '@/features/open-book';
 import { RemoveBook } from '@/widgets/book-grid';
 
 const linkClass = 'flex min-w-0 flex-1 items-center';
 
 // One book in the list: a small cover, then its title, author and the odd
-// detail, opening the book's page, or `opens`, where else it's to lead
+// detail (how far the reader's got, while they're reading it), opening the
+// book's page (with a way to mark where the reader is with it beside), or
+// `opens`, where else it's to lead
 export function BookRow({
   book,
   size = 'md',
@@ -21,7 +25,12 @@ export function BookRow({
   opens?: string;
 }) {
   const author = book.authors.join(', ');
-  const details = [publishedIn(book), book.format && formatLabel(book.format)];
+  const page = pageReached(book);
+  const details = [
+    page && pageLine(page, book.pages),
+    publishedIn(book),
+    book.format && formatLabel(book.format),
+  ];
   const line = (
     <BookLine
       size={size}
@@ -51,6 +60,7 @@ export function BookRow({
           {line}
         </BookLink>
       )}
+      {!opens && <MarkReading book={book} className='shrink-0' />}
       <RemoveBook book={book} className='shrink-0' />
     </article>
   );

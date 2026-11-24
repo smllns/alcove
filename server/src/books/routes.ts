@@ -24,12 +24,14 @@ import { addBookSchema, bookInputSchema, type BookInput } from './schemas.js';
 import { rememberAdded, rememberChanged } from '../catalogue/repository.js';
 import { begun } from './copy.js';
 import { withShared } from './fromReaders.js';
+import { exportRouter } from './export.js';
 import { importsRouter } from './imports.js';
 
 // A reader's own books. Mounted behind requireUser.
 export const booksRouter = Router();
 // Books brought over from another site, before the routes by id
 booksRouter.use(importsRouter);
+booksRouter.use(exportRouter);
 
 const me = (req: Request) => currentUser(req)._id;
 
@@ -55,8 +57,10 @@ const alreadyShelved = (book: { title: string; createdAt: Date }) => {
 booksRouter.get('/', async (req, res) => {
   const limit = Math.min(Math.max(Number(req.query.limit) || 48, 1), 100);
   const after = req.query.after ? objectId(req.query.after) : undefined;
+  // Only the books being read, for the shelves to show first
+  const reading = req.query.reading === 'reading' ? 'reading' : undefined;
   const [page, total] = await Promise.all([
-    listBooks(me(req), { limit, after }),
+    listBooks(me(req), { limit, after, reading }),
     countBooks(me(req)),
   ]);
   res.json({

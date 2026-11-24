@@ -12,6 +12,7 @@ import {
   fetchBook,
   fetchBooks,
   fetchOwnedWork,
+  fetchReadingNow,
   fetchUploadsEnabled,
   type BooksPage,
   updateBook,
@@ -21,6 +22,7 @@ import type { Book, BookInput, CopyDetails } from './types';
 export const bookKeys = {
   all: ['books'] as const,
   shelf: ['books', 'shelf'] as const,
+  reading: ['books', 'reading'] as const,
   book: (id: string) => ['books', 'one', id] as const,
   byWork: (workKey: string) => ['books', 'by-work', workKey] as const,
 };
@@ -53,6 +55,15 @@ export const useBooks = (enabled = true) =>
     queryFn: ({ pageParam }) => fetchBooks(pageParam),
     initialPageParam: null as string | null,
     getNextPageParam: (last) => last.nextCursor,
+  });
+
+// The books the reader is reading now, all at once however far the shelf
+// has loaded, for the shelves to show first
+export const useReadingNow = (enabled = true) =>
+  useQuery({
+    queryKey: bookKeys.reading,
+    queryFn: fetchReadingNow,
+    enabled,
   });
 
 // One book. Opened from the shelf, it's there at once, as the shelf had it.

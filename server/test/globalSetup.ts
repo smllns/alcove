@@ -15,6 +15,7 @@ export default async function setup() {
     VAPID_PUBLIC_KEY: '',
     VAPID_PRIVATE_KEY: '',
     VAPID_SUBJECT: '',
+    CRON_SECRET: '',
   });
   return () => mongo.stop();
 }

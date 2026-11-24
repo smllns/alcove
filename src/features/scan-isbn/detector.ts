@@ -28,6 +28,14 @@ export function loadDetector() {
   return made;
 }
 
+// The reader fetched ahead (its code and its WebAssembly), for the
+// barcode to be read with no connection later, in a shop, say: the
+// service worker keeps what's been fetched (public/sw.js)
+export function warmDetector() {
+  void loadDetector().catch(() => {});
+  void fetch(wasmUrl).catch(() => {});
+}
+
 // The ISBN of the book whose barcode is in `source` (a frame of the camera,
 // a photo), if one is
 export async function readIsbn(detector: Detector, source: ImageBitmapSource) {

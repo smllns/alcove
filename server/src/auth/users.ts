@@ -19,6 +19,7 @@ export type PublicUser = {
   avatarUrl: string | null;
   // Their favourite books, by id, first to last
   favourites: string[];
+  goals: Record<string, number>;
   // One of those who run alcove (writes its news)
   admin: boolean;
 };
@@ -34,6 +35,7 @@ export const toPublicUser = (user: UserDoc): PublicUser => ({
   privacy: privacyOf(user),
   avatarUrl: user.avatarUrl || null,
   favourites: (user.favourites ?? []).map((id) => id.toHexString()),
+  goals: user.goals ?? {},
   admin: isAdmin(user),
 });
 
@@ -106,3 +108,13 @@ export const usernameTaken = (field: string) =>
   new HttpError(409, 'username_taken', 'That username is taken.', {
     username: field,
   });
+
+// How many books they mean to read in `year`, or (none) no goal for it
+export const setGoal = (id: ObjectId, year: number, books: number | null) =>
+  users().findOneAndUpdate(
+    { _id: id },
+    books
+      ? { $set: { [`goals.${year}`]: books } }
+      : { $unset: { [`goals.${year}`]: '' } },
+    { returnDocument: 'after' },
+  );

@@ -21,7 +21,7 @@ import { NewsPage } from '@/pages/news/NewsPage';
 import { SettingsPage } from '@/pages/settings/SettingsPage';
 import { WelcomePage } from '@/pages/welcome/WelcomePage';
 import { sections } from '@/widgets/library-header';
-import { WritersKnown } from './WritersKnown';
+import { SignedIn } from './SignedIn';
 import { RootLayout } from './RootLayout';
 import { paths } from '@/shared/config/paths';
 
@@ -45,7 +45,7 @@ export const router = createBrowserRouter([
         element: <RequireAuth />,
         children: [
           {
-            element: <WritersKnown />,
+            element: <SignedIn />,
             children: [
               // One page for every section of the library, each at its own
               // address

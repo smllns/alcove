@@ -11,7 +11,7 @@ export function BookList({
   rise = true,
   faded,
   opens,
-  ...paging
+  paging,
 }: {
   books: Book[];
   columns: boolean;
@@ -21,7 +21,9 @@ export function BookList({
   faded?: (book: Book) => boolean;
   // Where a book leads, if not to its page
   opens?: (book: Book) => string;
-} & Paging) {
+  // More to load as the last comes into view, when there's more
+  paging?: Paging;
+}) {
   return (
     <>
       <ul
@@ -49,7 +51,7 @@ export function BookList({
           </li>
         ))}
       </ul>
-      <MoreBooks {...paging} />
+      {paging && <MoreBooks {...paging} />}
     </>
   );
 }

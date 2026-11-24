@@ -29,6 +29,8 @@ export type ReaderBook = {
   reading?: 'reading' | 'read';
   started?: string;
   finished?: string;
+  // The page they've got to, in one they're reading
+  progress?: number;
   quotes?: string[];
 };
 
@@ -43,6 +45,7 @@ const projection = {
   'copy.reading': 1,
   'copy.started': 1,
   'copy.finished': 1,
+  'copy.progress': 1,
   'copy.rating': 1,
   'copy.quotes': 1,
 } as const;
@@ -71,7 +74,11 @@ export function seenBook(
   };
   if (sees.stars && copy?.rating) seen.rating = copy.rating;
   if (reading)
-    Object.assign(seen, { reading: 'reading', started: copy?.started });
+    Object.assign(seen, {
+      reading: 'reading',
+      started: copy?.started,
+      progress: copy?.progress,
+    });
   // Read, when it was begun too, for how long it took (start to finish)
   if (read)
     Object.assign(seen, {
@@ -145,6 +152,8 @@ export async function readerPage(owner: UserDoc, viewer: ObjectId) {
     books: all.flatMap((book) => seenBook(book, parts) ?? []),
     // The four they'd most have seen, first to last, as their books are
     favourites: parts.books ? favouritesOf(owner, all, parts) : [],
+    // How many books they mean to read this year, with their year
+    goal: (parts.year && owner.goals?.[new Date().getFullYear()]) || null,
     lists,
   };
 }

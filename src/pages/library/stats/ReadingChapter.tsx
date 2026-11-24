@@ -15,9 +15,11 @@ import {
 import { startToFinish, unpagedNote } from './readingSayings';
 import { ScaleHeading } from '@/shared/ui/ScaleHeading';
 import { monthly } from './sayings';
+import { YearGoal } from './YearGoal';
 import { YearSwitch } from './YearSwitch';
 
-// A year of reading, the year chosen over it, every drawing on the same
+// A year of reading, the year chosen over it with the reader's goal for
+// it (YearGoal), every drawing on the same
 // months: each book read from the day it was begun to the day it was
 // finished (SpanTimeline), then the books finished each month on their
 // shelf, the months written under it, and the pages read each month
@@ -43,10 +45,13 @@ export function ReadingChapter({
   const dated = books.filter((book) => finishedOn(book)).length;
   if (!years.length)
     return (
-      <p className={sayClass}>
-        None of your books has a date for it yet. Add when you finished a book
-        in its details, and it’ll show up here.
-      </p>
+      <>
+        <p className={sayClass}>
+          None of your books has a date for it yet. Add when you finished a book
+          in its details, and it’ll show up here.
+        </p>
+        <YearGoal year={new Date().getFullYear()} read={0} />
+      </>
     );
 
   const months = byMonth(books, year, finishedOn);
@@ -67,6 +72,7 @@ export function ReadingChapter({
         {span.laid.length > 0 && <> {startToFinish(span.average, span.rows)}</>}
       </p>
       <YearSwitch years={years} year={year} onChange={setChosen} />
+      <YearGoal year={year} read={finished} />
       <YearSpans found={span} year={year} className='mt-7' />
       <div className='mt-8'>
         {/* Named, as the pages under it are */}

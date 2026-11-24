@@ -24,6 +24,8 @@ export type ReaderBook = {
   reading?: 'reading' | 'read';
   started?: string;
   finished?: string;
+  // The page they've got to, in one they're reading
+  progress?: number;
   quotes?: string[];
 };
 
@@ -53,6 +55,8 @@ export type ReaderPage = {
   books: ReaderBook[];
   // The four they'd most have seen, first to last
   favourites: ReaderBook[];
+  // How many books they mean to read this year, where their year's seen
+  goal: number | null;
   // Their public lists, as a list kept from another reader is
   lists: SavedList[];
 };

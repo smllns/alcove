@@ -2,7 +2,9 @@ import { ObjectId, type Filter } from 'mongodb';
 import { books, storedCoverSources, type BookDoc } from '../db.js';
 import { forget, noteBook } from '../users/activity.js';
 import { deleteLikesOn } from '../users/reviewLikes.js';
+import type { ReadingState } from '../models/books.js';
 import type { BookInput } from './schemas.js';
+import { stamped } from './copyMoments.js';
 
 // What the client sees of a book
 export const toPublicBook = ({
@@ -17,22 +19,6 @@ export const toPublicBook = ({
   updatedAt: book.updatedAt.toISOString(),
 });
 
-// How fresh a moment the reader's screen says the copy was put somewhere
-// must be, to be taken
-const FRESH = 60_000;
-
-// When the copy was put where it is: just now when it's somewhere it
-// wasn't (`before`), as the reader's screen has it if that's fresh, or
-// otherwise when it was put there before
-function placedAt(copy: BookInput['copy'], before?: BookDoc['copy']) {
-  if (!copy?.place) return undefined;
-  const now = new Date().toISOString();
-  if (JSON.stringify(copy.place) === JSON.stringify(before?.place))
-    return before?.placedAt ?? now;
-  const told = copy.placedAt;
-  return told && Math.abs(Date.parse(told) - Date.now()) < FRESH ? told : now;
-}
-
 // A new book as it's kept, added at `at`
 export const newBookDoc = (
   userId: ObjectId,
@@ -42,7 +28,7 @@ export const newBookDoc = (
   _id: new ObjectId(),
   userId,
   ...input,
-  copy: input.copy && { ...input.copy, placedAt: placedAt(input.copy) },
+  copy: input.copy && stamped(input.copy),
   createdAt: at,
   updatedAt: at,
 });
@@ -55,16 +41,18 @@ export async function addBook(userId: ObjectId, input: BookInput) {
   return book;
 }
 
-// One page of a reader's books, newest first. Pass the last id of the
-// previous page as `after` to get the next.
+// One page of a reader's books (those being read alone, say), newest
+// first; the last id of the page before as `after`, the next one.
 export async function listBooks(
   userId: ObjectId,
-  { limit, after }: { limit: number; after?: ObjectId },
+  opts: { limit: number; after?: ObjectId; reading?: ReadingState },
 ) {
+  const { limit, after, reading } = opts;
   const page = await books()
     .find({
       userId,
       ...(after && { _id: { $lt: after } }),
+      ...(reading && { 'copy.reading': reading }),
     })
     .sort({ _id: -1 })
     .limit(limit + 1)
@@ -141,10 +129,7 @@ export async function updateBook(
     _id: id,
     userId,
     ...input,
-    copy: input.copy && {
-      ...input.copy,
-      placedAt: placedAt(input.copy, old.copy),
-    },
+    copy: input.copy && stamped(input.copy, old.copy),
     cover: input.cover?.url === old.cover?.url ? old.cover : input.cover,
     createdAt: old.createdAt,
     updatedAt: new Date(),

@@ -9,10 +9,12 @@ import {
 } from '@/widgets/book-cards';
 import { asBook, yearOf } from './readerBooks';
 import { PagePart } from './PagePart';
+import { GoalProgress } from '@/entities/user/ui/GoalProgress';
 
 // A reader's year in reading so far: how many books they finished, their
 // pages and the stars given on average, the year as a shelf of months
-// with the books finished in each (MonthShelf, as in the stats), and each
+// with the books finished in each (MonthShelf, as in the stats), how that
+// stands against their goal for the year if they've set one, and each
 // book from start to finish under it (SpanTimeline), where the days are
 // given
 export function ReaderYear({
@@ -65,6 +67,14 @@ export function ReaderYear({
           detail={pagesOf}
         />
       </div>
+      {page.goal && (
+        <GoalProgress
+          read={read.length}
+          goal={page.goal}
+          year={year}
+          className='mt-8'
+        />
+      )}
       <YearSpans found={span} year={year} className='mt-10' />
     </PagePart>
   );

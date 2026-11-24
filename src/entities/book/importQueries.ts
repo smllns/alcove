@@ -49,7 +49,7 @@ export function useImportBooks() {
 
 // Every page of the shelf asked for now, one after another, and put in
 // place together, as if each had been loaded in turn
-async function loadWholeShelf(client: QueryClient) {
+export async function loadWholeShelf(client: QueryClient) {
   const pages: BooksPage[] = [];
   const pageParams: (string | null)[] = [];
   let after: string | null = null;

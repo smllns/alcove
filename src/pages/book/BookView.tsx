@@ -31,6 +31,7 @@ import { TypedAbout } from './TypedAbout';
 import { ButtonLink } from '@/shared/ui/ButtonLink';
 import { Pencil } from 'lucide-react';
 import { OwnBookActions } from './OwnBookActions';
+import { ReadingProgress } from './ReadingProgress';
 import { YourCopy } from './YourCopy';
 import { inCatalogue, isTyped } from '@/entities/book/catalogueBook';
 import { paths } from '@/shared/config/paths';
@@ -143,6 +144,7 @@ export function BookView({
           className='flex animate-rise flex-col gap-10'
           style={{ animationDelay: '240ms' }}
         >
+          {owned && <ReadingProgress book={book} />}
           {owned ? (
             <AboutBook book={book} />
           ) : catalogued ? (

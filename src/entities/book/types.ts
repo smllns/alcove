@@ -77,6 +77,8 @@ export type CopyDetails = {
   reading?: ReadingState;
   started?: string;
   finished?: string;
+  // The page they've got to, while they're reading it
+  progress?: number;
   // Stars out of five, in halves
   rating?: number;
   // How it came to the reader: 'bought', 'gift', … or their own words

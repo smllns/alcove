@@ -19,8 +19,9 @@ Object.assign(process.env, {
   VAPID_PUBLIC_KEY: 'public-key',
   VAPID_PRIVATE_KEY: 'private-key',
   ADMIN_EMAILS: 'push_boss@example.com',
+  CRON_SECRET: 'cron-secret',
 });
-const { api, signUp } = await import('./api.js');
+const { api, apiUrl, signUp } = await import('./api.js');
 
 const device = (name: string) => ({
   endpoint: `https://push.example/${name}`,
@@ -85,5 +86,39 @@ describe('notifications', () => {
       cookie: me.cookie,
     });
     expect(to('anna-phone')).toEqual([]);
+  });
+
+  it('remind a reader once a day of a book away from home', async () => {
+    const reader = await signUp();
+    await api('/push/devices', {
+      method: 'POST',
+      cookie: reader.cookie,
+      body: device('reader-phone'),
+    });
+    const month = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+    await api('/books', {
+      method: 'POST',
+      cookie: reader.cookie,
+      body: {
+        title: 'The Bell Jar',
+        authors: ['Sylvia Plath'],
+        copy: {
+          status: 'lent',
+          person: 'Dan',
+          since: month.toISOString().slice(0, 10),
+        },
+      },
+    });
+    const cron = (secret?: string) =>
+      fetch(apiUrl('/cron/loans'), {
+        headers: secret ? { Authorization: `Bearer ${secret}` } : {},
+      });
+    expect((await cron()).status).toBe(404);
+    expect((await cron('cron-secret')).status).toBe(200);
+    expect(to('reader-phone')).toEqual([
+      expect.objectContaining({
+        title: 'Dan has had The Bell Jar for a month',
+      }),
+    ]);
   });
 });

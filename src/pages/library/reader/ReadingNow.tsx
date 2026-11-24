@@ -2,14 +2,15 @@ import { risingCover } from '@/entities/book/coverImage';
 import type { Book } from '@/entities/book/types';
 import type { ReaderPage } from '@/entities/reader/types';
 import { BookCover } from '@/entities/book/ui/BookCover';
+import { PagesBar } from '@/entities/book/ui/PagesBar';
 import { dayMonth, daysFromToday, fromDay } from '@/shared/lib/dates';
 import { counted } from '@/shared/lib/plural';
 import { readingNow } from './readerBooks';
 import { PagePart } from './PagePart';
 import { ReaderBookLink } from './ReaderBookLink';
 
-// The books a reader is reading now, each with the day they began it and
-// how long ago that was
+// The books a reader is reading now, each with the day they began it, how
+// long ago that was, and how far they've got
 export function ReadingNow({
   page,
   owned,
@@ -52,6 +53,11 @@ export function ReadingNow({
                       {days > 1 && ` · ${counted(days, 'day')} in`}
                     </span>
                   )}
+                  <PagesBar
+                    page={book.progress}
+                    pages={book.pages}
+                    className='mt-2.5 max-w-40'
+                  />
                 </span>
               </ReaderBookLink>
             </li>

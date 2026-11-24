@@ -9,6 +9,21 @@ export const searchable = (text: string) =>
     .toLowerCase()
     .replace(/[^й]+/g, (part) => part.normalize('NFD').replace(/\p{M}/gu, ''));
 
+// A book's ISBN as a barcode reads it, whatever way it was written: its
+// figures alone ("978-5-90714-388-3"), and an old ten-figure one as the
+// thirteen it's become ("0571081789" is 9780571081783)
+function isbnForms(isbn: string | undefined) {
+  const figures = isbn?.replace(/[^\dXx]/g, '').toUpperCase();
+  if (!figures) return [];
+  if (figures.length !== 10) return [figures];
+  const twelve = `978${figures.slice(0, 9)}`;
+  const sum = [...twelve].reduce(
+    (total, figure, i) => total + Number(figure) * (i % 2 ? 3 : 1),
+    0,
+  );
+  return [figures, twelve + ((10 - (sum % 10)) % 10)];
+}
+
 // Everything about a book a search looks in, run together. Worked out once
 // per book, not on every keystroke.
 const haystacks = new WeakMap<Book, string>();
@@ -24,6 +39,7 @@ const haystack = (book: Book) => {
       ...(book.translators ?? []),
       book.series?.name,
       book.isbn,
+      ...isbnForms(book.isbn),
     ]
       .filter(Boolean)
       .join(' \u0000 '),

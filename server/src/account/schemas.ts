@@ -31,6 +31,17 @@ export const favouritesSchema = z.object({
     .refine((ids) => new Set(ids).size === ids.length, 'Each book once.'),
 });
 
+// How many books they mean to read in a year, or none
+export const goalSchema = z.object({
+  year: z.number().int().min(2000).max(2100),
+  books: z
+    .number()
+    .int()
+    .min(1, 'Aim for a book at least.')
+    .max(1000, 'That’s more than anyone reads.')
+    .nullable(),
+});
+
 // Who sees what of the reader's page: any of it changed at once
 const audience = z.enum(audiences);
 export const privacySchema = z

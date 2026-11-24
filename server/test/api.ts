@@ -21,6 +21,9 @@ afterAll(async () => {
   await disconnectDb();
 });
 
+// Where a path of the API is, for a request made by hand (a file, say)
+export const apiUrl = (path: string) => base + path;
+
 // What came back, read loosely: each test looks at the fields it's about
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Answer = { status: number; body: any; cookie?: string };

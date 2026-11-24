@@ -44,6 +44,8 @@ export type UserDoc = {
   // Up to four of their own books they'd most have others see, first to
   // last, at the top of their page
   favourites?: ObjectId[];
+  // How many books they mean to read each year, by the year ("2026")
+  goals?: Record<string, number>;
   passwordHash: string;
   createdAt: Date;
   // When their uploads were last swept for ones no book uses

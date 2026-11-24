@@ -14,7 +14,9 @@ import { rowLinkClass } from './rowLink';
 import { SettingRow } from './SettingRow';
 
 // The library as a whole: books brought over from another site, the latest
-// import undone, and every book taken off at once, each after asking
+// import undone, every book taken away as a file (the server lays it out:
+// server/src/books/export.ts), and every book taken off at once, each
+// after asking
 export function LibrarySettings() {
   const total = useBooks().data?.pages[0]?.total ?? 0;
   const last = useLastImport().data;
@@ -44,6 +46,17 @@ export function LibrarySettings() {
             >
               Undo
             </button>
+          }
+        />
+      )}
+      {total > 0 && (
+        <SettingRow
+          label='Take them with you'
+          value='Every book, as a CSV file'
+          action={
+            <a href='/api/books/export' download className={rowLinkClass}>
+              Download
+            </a>
           }
         />
       )}

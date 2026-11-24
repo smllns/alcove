@@ -26,6 +26,10 @@ export function fetchBooks(after: string | null) {
   return request<BooksPage>(`/books?${params}`);
 }
 
+// Every book the reader is reading now, newest first
+export const fetchReadingNow = async () =>
+  (await request<BooksPage>('/books?limit=100&reading=reading')).books;
+
 export const addBook = async (input: BookInput) =>
   (await request<{ book: Book }>('/books', { method: 'POST', body: input }))
     .book;

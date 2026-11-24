@@ -136,7 +136,14 @@ export function SearchFound({
       </SearchSection>
       {nothing && (
         <p className='animate-arrive px-6 py-14 text-center text-sm text-muted'>
-          Nothing found for “{query}”.
+          {found.online
+            ? `Nothing found for “${query}”.`
+            : `“${query}” isn’t in your library.`}
+        </p>
+      )}
+      {!found.online && (
+        <p className='animate-arrive px-6 pb-8 text-center text-xs text-muted'>
+          You’re offline, so only your own books are looked through.
         </p>
       )}
     </>

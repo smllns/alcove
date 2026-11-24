@@ -29,13 +29,22 @@ npm test           # the API, the client's logic, contrast and type sizes (vites
 - **Lists**: the reader's own lists (Want to read among them), other
   readers' public lists, lists kept from others, Open Library's lists and
   readers' lists there; books the catalogue doesn't have can be typed in.
+- **Reading**: the books being read shown first in the grid and the list,
+  apart from the rest; marked as read, being read or not yet right from the
+  shelves, begun and finished today unless another day is given, and once
+  read, rated and reviewed there too; the page a book being read is on (or
+  how much of it, in percent), set there or on its page and shown as a line
+  filling with gold (on the shelves and the reader's page too); a goal of
+  books for the year, set in Stats, with how it stands against the pace
+  it needs.
 - **Stats**: an almanac in chapters: the books stacked up against the house
   (or a block of flats), pages per month, start to finish, how books came,
   decades, lengths, publishers, writers; for all books, one home, or what was
   read in a year.
 - **A book's page**: the reader's own copy (where it is, its state, notes,
   quotes, rating, review) kept apart from what's known about the book itself
-  (about, author, series, lists it's in, what to read next, other readers'
+  (about, author, its series laid out as a little shelf with the books
+  missing from it, lists it's in, what to read next, other readers'
   reviews with hearts, ratings from Open Library and alcove together).
 - **A book not on your shelves** (`/library/works/:key`, from the search,
   read-next and the author's other books): the same page with only what the
@@ -62,16 +71,22 @@ npm test           # the API, the client's logic, contrast and type sizes (vites
   authors; the feed, settings and Add a book (by search, ISBN or barcode
   scan). The tabs end with the reader's own circle, leading to their page.
 - **Settings**: profile (edited on the reader's page), appearance (light,
-  dark or the device's), notifications on this device, places, library (import from Goodreads or
-  StoryGraph, with undo; removing every book), sign-in, deleting the
-  account; and for alcove's team, **News** (`/settings/news`: write, edit,
+  dark or the device's), notifications on this device, places, library
+  (import from Goodreads or StoryGraph, with undo; export; removing every
+  book), sign-in, deleting the account; and for alcove's team, **News** (`/settings/news`: write, edit,
   take down).
-
 - **An app of its own**: installable on a phone's home screen or a
   computer's dock (`public/manifest.webmanifest`), and **notifications**
   there (`public/sw.js`, Web Push): a heart on your review, a new follower,
   a request to follow you, alcove's news. On an iPhone they come only to
-  alcove opened from the home screen (Share → Add to Home Screen).
+  alcove opened from the home screen (Share → Add to Home Screen). Books
+  lent or borrowed are reminded of as they come due (a daily cron job).
+- **Offline**: the app (kept by `public/sw.js`) and the reader's library
+  (the whole shelf, places and lists, kept in IndexedDB by
+  `shared/lib/offlineCopy.ts`) open with no connection; a barcode scanned
+  in a shop is looked for among the reader's own books.
+- **Export**: every book as a CSV file laid out as Goodreads' export
+  (Settings → Library), which Goodreads, StoryGraph and alcove read back.
 
 Readers sign up with a **username** (`@name`, unique, what others will find
 them by); a name to be called by is optional. `callName(user)`
@@ -90,7 +105,8 @@ imports another slice of its own layer.
 ```
 src/
   app/            App shell: providers, routes, the box each page scrolls in,
-                  WritersKnown (which writers are one, for every page)
+                  SignedIn (which writers are one, the offline copy, the
+                  sheet for marking a book read, for every signed-in page)
   pages/          One folder per screen; page-only components live here
     landing/        Start page: hero, 3D books, preloader
     auth/           Log in and sign up
@@ -127,6 +143,7 @@ src/
     import-books/   Reading Goodreads and StoryGraph exports, undoing one
     scan-isbn/      The camera reading a barcode
     remove-book/
+    mark-reading/   Where the reader is with a book, from any book: the sheet
     book-scene/     3D floating books: model, motion, lighting, canvas textures
   entities/       Domain types, API calls, query hooks and small UI
     book/  list/  place/  user/  reader/  news/
@@ -180,8 +197,9 @@ The function runs in São Paulo (`regions: ["gru1"]` in `vercel.json`), next
 to the Atlas cluster (`sa-east-1`); keep the two together if either moves.
 Environment variables: `MONGODB_URI`, `MONGODB_DB`, and optionally
 `ADMIN_EMAILS` (who writes alcove's news, comma between),
-`OPENLIBRARY_CONTACT`, and `VAPID_PUBLIC_KEY` with `VAPID_PRIVATE_KEY` for
-notifications (made once with `npx web-push generate-vapid-keys`; without
+`OPENLIBRARY_CONTACT`, `CRON_SECRET` (any long random string: Vercel's
+cron sends it to `/api/cron/loans` for the daily loan reminders), and
+`VAPID_PUBLIC_KEY` with `VAPID_PRIVATE_KEY` for notifications (made once with `npx web-push generate-vapid-keys`; without
 them notifications are off). In MongoDB Atlas, Network Access must allow
 `0.0.0.0/0`, since Vercel doesn't have fixed IPs.
 
@@ -264,11 +282,13 @@ signed-in reader.
 | PATCH  | `/account/about`                      | `{ about }`                               | `{ user }`                                      |
 | PATCH  | `/account/avatar`                     | `{ url }` (uploaded first; none removes)  | `{ user }`                                      |
 | PATCH  | `/account/favourites`                 | `{ books: [id] }` (their own, up to 4)    | `{ user }`                                      |
+| PATCH  | `/account/goal`                       | `{ year, books }` (null takes it away)    | `{ user }`                                      |
 | PATCH  | `/account/privacy`                    | `{ page?, books?, stars?, … }`            | `{ user }`; an opened page lets in all asking   |
 | PATCH  | `/account/email`                      | `{ email, password }`                     | `{ user }`                                      |
 | PATCH  | `/account/password`                   | `{ currentPassword, newPassword }`        | 204; other devices signed out                   |
 | DELETE | `/account`                            | `{ password }`                            | 204, account and everything in it gone          |
 | GET    | `/books?after=`                       |                                           | `{ books, nextCursor, total }`, 48 a page       |
+| GET    | `/books?reading=reading`              |                                           | The same, only the books being read             |
 | POST   | `/books`                              | the book and the reader's copy            | `{ book }`                                      |
 | GET    | `/books/by-work/:key`                 |                                           | `{ bookId }`, or null                           |
 | GET    | `/books/:id`                          |                                           | `{ book }`                                      |
@@ -334,6 +354,8 @@ signed-in reader.
 | POST   | `/news`                               | `{ title, body, link? }` (team only)      | `{ news }`                                      |
 | PUT    | `/news/:id`                           | `{ title, body, link? }` (team only)      | `{ news }`                                      |
 | DELETE | `/news/:id`                           | (team only)                               | 204                                             |
+| GET    | `/books/export`                       |                                           | every book as a CSV file                        |
+| GET    | `/cron/loans`                         | (Vercel's cron, with `CRON_SECRET`)       | `{ reminded }`: today's loan reminders sent     |
 | GET    | `/push/key`                           |                                           | `{ key }` devices subscribe by, or null         |
 | POST   | `/push/devices`                       | the device's push subscription            | 204: this device told what's for the reader     |
 | DELETE | `/push/devices`                       | `{ endpoint }`                            | 204: no longer                                  |

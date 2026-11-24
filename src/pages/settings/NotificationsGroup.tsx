@@ -16,7 +16,8 @@ const said: Record<PushState, string> = {
 };
 
 // Notifications on this device: a heart on the reader's review, a new
-// follower, a request to follow them, and alcove's news. On an iPhone
+// follower, a request to follow them, a loan coming due, and alcove's
+// news. On an iPhone
 // they come only to alcove opened from the home screen, which is said
 // here, with how.
 export function NotificationsGroup({ delay }: { delay: number }) {
@@ -43,7 +44,7 @@ export function NotificationsGroup({ delay }: { delay: number }) {
       <p className='border-t border-line/70 px-5 py-4 text-sm leading-relaxed text-muted sm:px-6'>
         {state === 'home-screen'
           ? 'In Safari, tap Share, then Add to Home Screen. Open alcove from there and turn notifications on here.'
-          : 'A heart on your review, a new follower, a request to follow you, and news from alcove.'}
+          : 'A heart on your review, a new follower, a request to follow you, a book lent or borrowed coming due, and news from alcove.'}
       </p>
       <FormError message={error} className='px-5 pb-4 sm:px-6' />
     </SettingsGroup>

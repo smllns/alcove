@@ -49,6 +49,15 @@ export const updateFavourites = async (books: string[]) =>
     })
   ).user;
 
+// How many books the reader means to read in `year`, or (null) no goal
+export const updateGoal = async (year: number, books: number | null) =>
+  (
+    await request<UserResponse>('/account/goal', {
+      method: 'PATCH',
+      body: { year, books },
+    })
+  ).user;
+
 export const updateAbout = async (about: string) =>
   (
     await request<UserResponse>('/account/about', {

@@ -1,4 +1,4 @@
-import type { ReadingState } from './types';
+import type { Book, ReadingState } from './types';
 
 // Where the reader is with a book, each in a colour of its own (theme.css):
 // how it's asked in the form (`label`), how it's shown on the book
@@ -31,3 +31,11 @@ export const readingStates: {
 
 export const readingState = (state: ReadingState) =>
   readingStates.find((s) => s.value === state)!;
+
+// The page the reader's got to in a book they're reading, if they've said
+export const pageReached = (book: Book) =>
+  (book.copy?.reading === 'reading' && book.copy.progress) || undefined;
+
+// How far that is: "page 312 of 880", or "page 312" with the pages unknown
+export const pageLine = (page: number, pages?: number) =>
+  pages ? `page ${page} of ${pages}` : `page ${page}`;

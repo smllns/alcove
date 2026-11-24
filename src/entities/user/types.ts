@@ -15,6 +15,8 @@ export type User = {
   avatarUrl: string | null;
   // Their favourite books, by id, first to last
   favourites: string[];
+  // How many books they mean to read each year, by the year ("2026")
+  goals: Record<string, number>;
   // One of those who run alcove (writes its news)
   admin: boolean;
 };

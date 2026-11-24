@@ -2,11 +2,13 @@ import { readingStates } from '@/entities/book/reading';
 import { Choices } from '@/shared/ui/Choices';
 import { Collapse } from '@/shared/ui/Collapse';
 import { DateField } from '@/shared/ui/DateField';
+import { today } from '@/shared/lib/dates';
 import type { DraftForm } from './BookForm';
 import { startOfSpan } from './dayRange';
 
-// Whether the reader has read it, and from when to when. A book read but
-// with no finish yet goes under Reading now, so the reader is told so.
+// Whether the reader has read it, and from when to when: one marked as
+// being read begun today, unless a start is given. A book read but with
+// no finish yet goes under Reading now, so the reader is told so.
 export function ReadingFields({ form }: { form: DraftForm }) {
   const reading = form.values['copy.reading'];
   const read = reading === 'read';
@@ -18,7 +20,11 @@ export function ReadingFields({ form }: { form: DraftForm }) {
         label='Have you read it?'
         options={readingStates}
         value={reading}
-        onChange={(next) => form.setValue('copy.reading', next)}
+        onChange={(next) => {
+          form.setValue('copy.reading', next);
+          if (next === 'reading' && !started)
+            form.setValue('copy.started', today());
+        }}
         clearable
       />
       <Collapse open={read || reading === 'reading'}>

@@ -31,17 +31,19 @@ const acquired = maybe(
   value && (value.how || value.from || value.date) ? value : undefined,
 );
 
-// When the reader read it. A book with a start but no finish is still
-// being read, whatever it was marked as; one not read has no dates at all.
+// When the reader read it, and for one still being read, the page they're
+// on. A book with a start but no finish is still being read, whatever it
+// was marked as; one not read has no dates at all.
 const readingDates = (
   reading: ReadingState | undefined,
   started: string | undefined,
   finished: string | undefined,
+  progress: number | undefined,
 ) => {
   if (reading === 'read' && started && !finished)
-    return { reading: 'reading' as const, started };
+    return { reading: 'reading' as const, started, progress };
   if (reading === 'read') return { reading, started, finished };
-  if (reading === 'reading') return { reading, started };
+  if (reading === 'reading') return { reading, started, progress };
   return { reading };
 };
 
@@ -61,6 +63,8 @@ export const copySchema = z
     reading: maybe(z.enum(readingStates)),
     started: pastDay,
     finished: pastDay,
+    // The page they've got to, in a book they're reading
+    progress: maybe(z.number().int().min(0).max(100_000)),
     rating,
     acquired,
     person: optionalText(120),
@@ -96,24 +100,26 @@ export const copySchema = z
   )
   // Loan details mean nothing for a book that's at home, and a place,
   // a loan or a condition nothing for one that isn't on the shelves
-  .transform(({ person, since, due, reading, started, finished, ...copy }) => {
-    const dates = readingDates(reading, started, finished);
-    if (copy.nonPhysical)
+  .transform(
+    ({ person, since, due, reading, started, finished, progress, ...copy }) => {
+      const dates = readingDates(reading, started, finished, progress);
+      if (copy.nonPhysical)
+        return {
+          ...copy,
+          status: 'shelf' as const,
+          place: undefined,
+          placedAt: undefined,
+          location: undefined,
+          condition: undefined,
+          ...dates,
+        };
       return {
         ...copy,
-        status: 'shelf' as const,
-        place: undefined,
-        placedAt: undefined,
-        location: undefined,
-        condition: undefined,
+        ...(copy.status !== 'shelf' && { person, since, due }),
         ...dates,
       };
-    return {
-      ...copy,
-      ...(copy.status !== 'shelf' && { person, since, due }),
-      ...dates,
-    };
-  });
+    },
+  );
 
 // Whether the reader has begun a book: being read, or read
 export const begun = (reading: ReadingState | undefined) =>

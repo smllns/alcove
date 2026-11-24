@@ -9,17 +9,24 @@ const sides = {
   left: 'right-full top-1/2 mr-2.5 -translate-y-1/2 translate-x-1 group-hover/tip:translate-x-0 group-has-focus-visible/tip:translate-x-0',
 };
 
+// How much further off a long one is held
+const further = { top: 'mb-3.5!', bottom: 'mt-3.5!', left: 'mr-3.5!' };
+
 // A short label for an icon button, shown after a moment's hover or when
 // it's reached with the keyboard. Purely visual: the button carries its own
-// aria-label.
+// aria-label. `long`, for a label that may run on (a book's title): wrapped
+// over a few lines rather than one, and held further off what it's over,
+// which may rise as it's hovered.
 export function Tooltip({
   label,
   side = 'top',
+  long = false,
   className,
   children,
 }: {
   label: string;
   side?: keyof typeof sides;
+  long?: boolean;
   className?: string;
   children: ReactNode;
 }) {
@@ -32,10 +39,14 @@ export function Tooltip({
         <span
           aria-hidden
           className={cn(
-            'pointer-events-none absolute z-50 whitespace-nowrap rounded-full bg-button px-3 py-1.5 text-xs text-button-text opacity-0 shadow-[0_8px_20px_-10px_rgba(40,28,14,0.6)] transition-all duration-300 ease-soft',
+            'pointer-events-none absolute z-50 bg-button px-3 py-1.5 text-xs text-button-text opacity-0 shadow-[0_8px_20px_-10px_rgba(40,28,14,0.6)] transition-all duration-300 ease-soft',
+            long
+              ? 'w-max max-w-56 rounded-2xl text-center leading-snug text-balance'
+              : 'whitespace-nowrap rounded-full',
             // Shown after a short pause, gone at once
             'group-hover/tip:opacity-100 group-hover/tip:delay-300 group-has-focus-visible/tip:opacity-100',
             sides[side],
+            long && further[side],
           )}
         >
           {label}

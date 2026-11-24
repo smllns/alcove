@@ -4,6 +4,7 @@ import { currentUser } from '../auth/middleware.js';
 import { endAllSessions, endOtherSessions } from '../auth/sessions.js';
 import {
   deleteUser,
+  setGoal,
   toPublicUser,
   updateUser,
   usernameTaken,
@@ -28,6 +29,7 @@ import {
 import {
   aboutSchema,
   favouritesSchema,
+  goalSchema,
   avatarSchema,
   deleteSchema,
   emailSchema,
@@ -92,6 +94,13 @@ accountRouter.patch('/favourites', async (req, res) => {
   if (theirs !== ids.length)
     throw new HttpError(400, 'not_yours', 'Choose from your own books.');
   const user = await updateUser(me._id, { favourites: ids });
+  res.json({ user: toPublicUser(user!) });
+});
+
+// How many books they mean to read in a year, or no goal for it
+accountRouter.patch('/goal', async (req, res) => {
+  const { year, books: goal } = parseBody(goalSchema, req.body);
+  const user = await setGoal(currentUser(req)._id, year, goal);
   res.json({ user: toPublicUser(user!) });
 });
 

@@ -4,18 +4,12 @@ import { titleLanguage } from '@/entities/book/languages';
 import type { Book } from '@/entities/book/types';
 import { readingState } from '@/entities/book/reading';
 import { cn } from '@/shared/lib/cn';
-import { Eyebrow, PageTitle } from '@/shared/ui/PageHeading';
+import { PageTitle } from '@/shared/ui/PageHeading';
 import { TapedLabel } from '@/shared/ui/TapedLabel';
 import { AuthorByline } from './AuthorByline';
 import { BookRatings } from './BookRatings';
 import { loanLine } from './copyLines';
-
-// Where it sits in a series: "The Expanse · Book 3"
-const seriesLine = (series: Book['series']) =>
-  series &&
-  [series.name, series.number !== undefined && `Book ${series.number}`]
-    .filter(Boolean)
-    .join(' · ');
+import { SeriesShelf } from './SeriesShelf';
 
 // The book's title, who wrote it (with the first lines about them, and how
 // many more of theirs the reader has: AuthorByline), and at a glance where the
@@ -35,7 +29,6 @@ export function BookHeading({
   const status = [away && nonPhysicalLabel(away), loanLine(book.copy)].filter(
     Boolean,
   );
-  const series = seriesLine(book.series);
 
   return (
     <header
@@ -69,11 +62,6 @@ export function BookHeading({
           ))}
         </ul>
       )}
-      {series && (
-        <Eyebrow rise={0} className='mb-3 sm:mb-4'>
-          {series}
-        </Eyebrow>
-      )}
       <div ref={ref}>
         <PageTitle
           rise={60}
@@ -92,6 +80,11 @@ export function BookHeading({
         </p>
       )}
       <AuthorByline book={book} />
+      {book.series && (
+        <div className='animate-rise' style={{ animationDelay: '160ms' }}>
+          <SeriesShelf book={book} />
+        </div>
+      )}
       <div
         className='order-2 mt-8 animate-rise'
         style={{ animationDelay: '220ms' }}

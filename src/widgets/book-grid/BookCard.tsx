@@ -1,8 +1,11 @@
 import { workOfBook } from '@/entities/book/catalogueBook';
 import type { Book } from '@/entities/book/types';
+import { pageReached } from '@/entities/book/reading';
 import { BookCover } from '@/entities/book/ui/BookCover';
+import { PagesBar } from '@/entities/book/ui/PagesBar';
 import { cn } from '@/shared/lib/cn';
 import { PickMark } from '@/shared/ui/PickMark';
+import { MarkReading } from '@/features/mark-reading';
 import { BookLink } from '@/features/open-book';
 import { CardStars } from './CardStars';
 import { RemoveBook } from './RemoveBook';
@@ -16,8 +19,10 @@ const titleSizes: Record<CardSize, string> = {
 };
 
 // One book in the grid: the cover, then title, author and the reader's
-// rating underneath, all opening the book's page, and a × to take it off
-// the shelves, unless not `removable`. While books are being picked
+// rating underneath (and how far they've got, while they're reading it),
+// all opening the book's page; a way to mark where they are with it
+// without going there, and a × to take it off the shelves, unless not
+// `removable`. While books are being picked
 // (`picked` given), it's ringed and lifted once picked, its mark filled,
 // and lifted by nothing else: books gliding under the pointer would lift
 // and drop. With `average`, one the reader hasn't rated shows how readers
@@ -84,13 +89,26 @@ export function BookCard({
           average={average ? book.averageRating : undefined}
           className='mt-1 text-xs'
         />
-      </BookLink>
-      {/* Rides up with the cover */}
-      {removable && !picking && (
-        <RemoveBook
-          book={book}
-          className='absolute right-2 top-2 group-hover:-translate-y-1.5'
+        <PagesBar
+          page={pageReached(book)}
+          pages={book.pages}
+          className='mt-2 max-w-24'
         />
+      </BookLink>
+      {/* Ride up with the cover */}
+      {removable && !picking && (
+        <>
+          {!work && (
+            <MarkReading
+              book={book}
+              className='absolute left-2 top-2 group-hover:-translate-y-1.5'
+            />
+          )}
+          <RemoveBook
+            book={book}
+            className='absolute right-2 top-2 group-hover:-translate-y-1.5'
+          />
+        </>
       )}
     </article>
   );

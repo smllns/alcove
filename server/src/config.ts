@@ -40,6 +40,9 @@ const schema = z.object({
   VAPID_PUBLIC_KEY: optional,
   VAPID_PRIVATE_KEY: optional,
   VAPID_SUBJECT: optional,
+  // The secret Vercel's cron jobs come with (reminders of loans, once a
+  // day); without it, they're turned away
+  CRON_SECRET: optional,
 });
 
 const parsed = schema.safeParse(process.env);

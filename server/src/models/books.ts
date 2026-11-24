@@ -50,6 +50,8 @@ export type CopyDetails = {
   reading?: ReadingState;
   started?: string;
   finished?: string;
+  // The page they've got to, while they're reading it
+  progress?: number;
   // Stars out of five, in halves
   rating?: number;
   // How it came to the reader: 'bought', 'gift', … or their own words
@@ -58,6 +60,10 @@ export type CopyDetails = {
   person?: string;
   since?: string;
   due?: string;
+  // The moment it was noted as lent or borrowed (to that person), for how
+  // long a loan with no day given has gone on (push/loans.ts); kept here
+  // by the server alone
+  loanedAt?: string;
   condition?: CopyCondition;
   // What the reader thought of it, in one piece
   review?: string;

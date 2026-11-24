@@ -42,4 +42,11 @@ describe('finding a book among the reader’s own', () => {
     expect(bookMatches(earthsea, 'earthsea')).toBe(true);
     expect(bookMatches(earthsea, '9780689315954')).toBe(true);
   });
+
+  it('finds it by the barcode, however its ISBN was written', () => {
+    const hyphened = book({ isbn: '978-5-90714-388-3' });
+    expect(bookMatches(hyphened, '9785907143883')).toBe(true);
+    const old = book({ isbn: '0-571-08178-9' });
+    expect(bookMatches(old, '9780571081783')).toBe(true);
+  });
 });
