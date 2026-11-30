@@ -27,6 +27,7 @@ export function useLandingIntro(
         .from('.hero-title', { y: 40, opacity: 0, duration: 1.8 }, 0.85)
         .from('.hero-description', { y: 20, opacity: 0, duration: 1.4 }, 1.3)
         .from('.hero-actions', { y: 16, opacity: 0, duration: 1.4 }, 1.6)
+        .from('.hero-visit', { y: 18, opacity: 0, duration: 1.4 }, 1.9)
         .from(
           '.site-footer',
           { opacity: 0, duration: 1.6, ease: 'power2.out' },

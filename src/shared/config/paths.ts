@@ -4,6 +4,9 @@ export const paths = {
   home: '/',
   login: '/login',
   register: '/register',
+  // A forgotten password: the link to a new one asked for, and set from it
+  forgot: '/forgot',
+  reset: '/reset',
   library: '/library',
   places: '/library/places',
   profile: '/library/profile',

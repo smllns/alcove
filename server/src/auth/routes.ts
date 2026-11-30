@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { siteOf } from '../lib/site.js';
 import { HttpError } from '../lib/errors.js';
 import { passwordAttempts } from '../lib/rateLimit.js';
 import { parseBody } from '../lib/validation.js';
@@ -8,11 +9,23 @@ import {
   verifyPassword,
 } from '../lib/password.js';
 import { requireUser } from './middleware.js';
-import { loginSchema, registerSchema } from './schemas.js';
-import { endSession, SESSION_COOKIE, startSession } from './sessions.js';
+import {
+  forgotSchema,
+  loginSchema,
+  registerSchema,
+  resetSchema,
+} from './schemas.js';
+import { mailResetLink, resetPassword } from './passwordReset.js';
+import {
+  endAllSessions,
+  endSession,
+  SESSION_COOKIE,
+  startSession,
+} from './sessions.js';
 import {
   createUser,
   findUserByEmail,
+  findUserById,
   toPublicUser,
   usernameTaken,
 } from './users.js';
@@ -63,6 +76,24 @@ authRouter.post('/login', passwordAttempts, async (req, res) => {
 
   await startSession(res, user._id);
   res.json({ user: toPublicUser(user) });
+});
+
+// A link to set a new password mailed, if the email has an account; the
+// same answer either way
+authRouter.post('/forgot', passwordAttempts, async (req, res) => {
+  const { email } = parseBody(forgotSchema, req.body);
+  await mailResetLink(email, siteOf(req));
+  res.status(204).end();
+});
+
+// A new password set from the link: every device signed out, this one in
+authRouter.post('/reset', passwordAttempts, async (req, res) => {
+  const { token, password } = parseBody(resetSchema, req.body);
+  const userId = await resetPassword(token, password);
+  await endAllSessions(res, userId);
+  await startSession(res, userId);
+  const user = await findUserById(userId);
+  res.json({ user: toPublicUser(user!) });
 });
 
 authRouter.post('/logout', async (req, res) => {

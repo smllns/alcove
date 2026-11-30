@@ -8,6 +8,7 @@ import type {
   NewsDoc,
   PushSubscriptionDoc,
   ReviewLikeDoc,
+  PasswordResetDoc,
   SessionDoc,
   UserDoc,
   WriterNameDoc,
@@ -36,6 +37,13 @@ export async function ensureIndexes(db: Db) {
     // Mongo deletes sessions on its own once expiresAt passes
     db
       .collection<SessionDoc>('sessions')
+      .createIndexes([
+        { key: { expiresAt: 1 }, expireAfterSeconds: 0 },
+        { key: { userId: 1 } },
+      ]),
+    // And links to set a new password, once their hour's up
+    db
+      .collection<PasswordResetDoc>('passwordResets')
       .createIndexes([
         { key: { expiresAt: 1 }, expireAfterSeconds: 0 },
         { key: { userId: 1 } },

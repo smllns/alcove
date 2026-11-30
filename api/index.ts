@@ -3,7 +3,9 @@ import { createApp } from '../server/src/app.js';
 import { openDb } from '../server/src/migrations.js';
 
 // Vercel entry: the whole API as one serverless function. vercel.json sends
-// every /api/* request here. Locally the API runs from server/src/index.ts.
+// every /api/* request here, and the pages that say what's on them (a
+// reader's, a book's, a writer's: server/src/pages). Locally the API runs
+// from server/src/index.ts.
 
 const app = createApp();
 

@@ -66,5 +66,10 @@ export async function signUp(username = fresh()) {
     body: { username, email: `${username}@example.com`, password: PASSWORD },
   });
   if (res.status !== 201) throw new Error(`Sign-up failed: ${res.status}`);
-  return { cookie: res.cookie!, user: res.body.user, username };
+  return {
+    cookie: res.cookie!,
+    user: res.body.user,
+    username,
+    email: `${username}@example.com`,
+  };
 }

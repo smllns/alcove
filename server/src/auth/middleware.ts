@@ -54,7 +54,7 @@ export const guestsMayLook =
 
 // No one: who a guest is, where a reader's needed, a reader no one follows
 // and with nothing of their own, so they see what anyone may
-const GUEST = new ObjectId('000000000000000000000000');
+export const GUEST = new ObjectId('000000000000000000000000');
 
 // Who's asking, in the routes a guest may look at too: the reader signed
 // in, or else no one (GUEST)

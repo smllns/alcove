@@ -43,6 +43,20 @@ const schema = z.object({
   // The secret Vercel's cron jobs come with (reminders of loans, once a
   // day); without it, they're turned away
   CRON_SECRET: optional,
+  // Mail to readers (a link to set a new password), sent from alcove's
+  // mailbox through its mail server: where that is (smtp.mail.ru, port
+  // 465), the mailbox, its app password, and the name and address mail
+  // shows as from (by the mailbox's own address, else just that). Without
+  // them, what would be sent is written to the log instead.
+  SMTP_HOST: optional,
+  SMTP_PORT: z.coerce.number().int().positive().default(465),
+  SMTP_USER: optional,
+  SMTP_PASS: optional,
+  MAIL_FROM: optional,
+  // Where the site is, for links in mail: as said, or else where Vercel
+  // says the site is, or else the dev site
+  SITE_URL: optional,
+  VERCEL_PROJECT_PRODUCTION_URL: optional,
 });
 
 const parsed = schema.safeParse(process.env);
@@ -57,6 +71,11 @@ if (!parsed.success) {
 export const config = {
   ...parsed.data,
   isProduction: parsed.data.NODE_ENV === 'production',
+  siteUrl:
+    parsed.data.SITE_URL ??
+    (parsed.data.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${parsed.data.VERCEL_PROJECT_PRODUCTION_URL}`
+      : 'http://localhost:5173'),
   admins: new Set(
     (parsed.data.ADMIN_EMAILS ?? '')
       .split(',')

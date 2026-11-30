@@ -133,9 +133,16 @@ npm test           # the API, the client's logic, contrast and type sizes (vites
   `shared/lib/offlineCopy.ts`) open with no connection; a barcode scanned
   in a shop is looked for among the reader's own books.
 - **Shared links**: a link to alcove opens into a card (Open Graph:
-  `public/og-image.jpg`, the tags in `index.html`); each page names its tab
+  `public/og-image.jpg`, the tags in `index.html`); a link to a reader's
+  page, a book or a writer into a card of its own, the server telling the
+  page what's on it before it's sent (`server/src/pages`: the reader's name,
+  photo and what they're reading, as far as anyone may see it; a book's
+  title, writer and cover); each page names its tab
   (`usePageTitle`: "The Secret History · alcove"); search engines find the
-  start page and nothing of anyone's library (`public/robots.txt`).
+  pages anyone may look at, listed for them in `/sitemap.xml`
+  (`server/src/pages/sitemap.ts`: open readers' pages, the books of those
+  who show them to everyone, those books and their writers), and nothing
+  else of anyone's library (`public/robots.txt`).
 - **Export**: every book as a CSV file laid out as Goodreads' export
   (Settings → Library, with the times read and books not finished), which
   Goodreads, StoryGraph and alcove read back.
@@ -150,6 +157,17 @@ same page once they have. The server lets a guest look only (`GET`) at those
 (`lookingAround` in `server/src/app.ts`), as a reader no one follows
 (`viewerId`), at a gentler rate (`guestLooks`); a reader's own library stays
 theirs.
+
+**A forgotten password** is set anew from a link mailed to the reader
+(`/forgot`, then `/reset?token=`): good once, for an hour, kept only as a
+hash, on the site's own address (`SITE_URL`, else Vercel's); every other
+device is signed out. Mail goes from alcove's mailbox through its mail
+server (`server/src/mail`, SMTP); without `SMTP_*` set it's written to the
+server's log instead.
+
+The start page invites a look around a reader's library before having one
+(`pages/landing/LookAround`: a card taped on under the way in, live from
+their page as a guest sees it).
 
 Readers sign up with a **username** (`@name`, unique, what others will find
 them by); a name to be called by is optional. `callName(user)`
@@ -253,7 +271,9 @@ Both the client and the server are type-checked in `strict` mode.
 The site is static (Vite → `dist/`, served from Vercel's CDN). The API runs as
 one serverless function, `api/index.ts`, which wraps the same Express app as
 `server/src`; `vercel.json` sends `/api/*` to it and every other path to
-`index.html`, and gives the static site the headers Express gives the API
+`index.html` (but readers', books' and writers' pages, sent to the
+function to say what's on them: `server/src/pages`), and gives the static
+site the headers Express gives the API
 (no sniffing, no framing, the camera for this site alone) and the built
 `assets/` a year's cache. The function connects to MongoDB on its first request (running
 any data migrations not yet run) and keeps the connection while warm.
@@ -263,7 +283,9 @@ The function runs in São Paulo (`regions: ["gru1"]` in `vercel.json`), next
 to the Atlas cluster (`sa-east-1`); keep the two together if either moves.
 Environment variables: `MONGODB_URI`, `MONGODB_DB`, and optionally
 `ADMIN_EMAILS` (who writes alcove's news, comma between),
-`OPENLIBRARY_CONTACT`, `CRON_SECRET` (any long random string: Vercel's
+`OPENLIBRARY_CONTACT`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`
+and `MAIL_FROM` (mail to readers: a link to set a new password),
+`CRON_SECRET` (any long random string: Vercel's
 cron sends it to `/api/cron/loans` for the daily loan reminders), and
 `VAPID_PUBLIC_KEY` with `VAPID_PRIVATE_KEY` for notifications (made once with `npx web-push generate-vapid-keys`; without
 them notifications are off). In MongoDB Atlas, Network Access must allow
@@ -319,6 +341,10 @@ server/src/
                   Wikiquote, cached (with ratings blended with alcove's,
                   writers' other names, lists)
   uploads/        Photos in Vercel Blob
+  mail/           Mail to readers, from alcove's mailbox (SMTP)
+  pages/          The app's page for a reader, a book or a writer, saying
+                  what's on it, for link cards and search engines; the
+                  sitemap
   lib/            Password hashing, rate limits, validation, error responses
 ```
 

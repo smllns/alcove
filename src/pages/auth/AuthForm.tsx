@@ -1,4 +1,8 @@
+import { Link } from 'react-router';
+import { paths } from '@/shared/config/paths';
+import { cn } from '@/shared/lib/cn';
 import { Button } from '@/shared/ui/Button';
+import { textLinkClass } from '@/shared/ui/buttonStyles';
 import { Collapse } from '@/shared/ui/Collapse';
 import { PasswordField } from '@/shared/ui/PasswordField';
 import { usernameField } from '@/entities/user/usernameField';
@@ -48,6 +52,16 @@ export function AuthForm({ mode, typeDelay = 0 }: AuthFormProps) {
         required
         {...form.field('password')}
       />
+      {/* Forgotten: a new one, the email typed carried over */}
+      <Collapse open={!registering}>
+        <Link
+          to={paths.forgot}
+          state={{ email: form.values.email }}
+          className={cn('mt-3 inline-block text-sm text-muted', textLinkClass)}
+        >
+          Forgot your password?
+        </Link>
+      </Collapse>
 
       <div className='mt-6 empty:hidden sm:mt-7'>
         <FormError message={form.formError} />

@@ -48,6 +48,26 @@
       "destination": "/api"
     },
     {
+      "source": "/sitemap.xml",
+      "destination": "/api"
+    },
+    {
+      "source": "/library/readers/:username",
+      "destination": "/api"
+    },
+    {
+      "source": "/library/readers/:username/books",
+      "destination": "/api"
+    },
+    {
+      "source": "/library/works/:workKey",
+      "destination": "/api"
+    },
+    {
+      "source": "/library/authors/:name",
+      "destination": "/api"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

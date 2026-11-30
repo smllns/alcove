@@ -40,3 +40,10 @@ export const loginSchema = z.object({
   email: emailField,
   password: currentPasswordField,
 });
+
+export const forgotSchema = z.object({ email: emailField });
+
+export const resetSchema = z.object({
+  token: z.string().min(20).max(200),
+  password: newPasswordField,
+});

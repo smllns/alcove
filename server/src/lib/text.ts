@@ -9,6 +9,15 @@ export const escapedForRegex = (text: string) =>
   text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // A name with its spaces tidied: none at the ends, one between words
+// Text set safely into a page or its tags (HTML, XML): nothing in it read
+// as markup
+export const escapedForHtml = (text: string) =>
+  text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+
 export const tidyName = (name: string) => name.trim().replace(/\s+/g, ' ');
 
 // Two names the same but for capitals: "Summer reads", "summer Reads"

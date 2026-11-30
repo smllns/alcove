@@ -1,22 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { cn } from '@/shared/lib/cn';
 import { paperClass } from './surfaces';
-
-// Tape: see-through, in a colour, with a soft sheen where it catches the
-// light
-const tape = (tone: string) =>
-  [
-    'linear-gradient(to bottom, rgb(255 255 255 / 0.3), transparent 45%, rgb(255 255 255 / 0.12))',
-    `color-mix(in oklab, ${tone} 45%, transparent)`,
-  ].join(', ');
-
-// Where the tape was torn off the roll: straight along its length, each
-// end ripped a little crooked, a different way for each piece
-const torn = [
-  'polygon(2% 0, 100% 0, 97% 100%, 0 100%)',
-  'polygon(0 0, 97% 0, 100% 100%, 3% 100%)',
-  'polygon(0 0, 100% 0, 98% 60%, 100% 100%, 1% 100%, 3% 35%)',
-];
+import { tape, torn } from './tape';
 
 // A paper label taped on with a strip of washi tape, a touch askew: a dot
 // of its colour (`tone`) and the words. Hovered, it lifts and straightens a

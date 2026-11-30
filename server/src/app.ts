@@ -9,6 +9,7 @@ import { authRouter } from './auth/routes.js';
 import { booksRouter } from './books/routes.js';
 import { config } from './config.js';
 import { pingDb } from './db.js';
+import { appPage, sitemapPage } from './pages/routes.js';
 import { errorHandler, HttpError, notFound } from './lib/errors.js';
 import { guestLooks } from './lib/rateLimit.js';
 import { lookupRouter } from './lookup/routes.js';
@@ -95,7 +96,10 @@ export function createApp() {
 
   app.use('/api', helmet(), api);
 
-  // In production the same server hands out the built frontend
+  // In production the same server hands out the built frontend: all of it
+  // with `npm start`; on Vercel, where the site's served apart, only the
+  // pages that say what's on them (vercel.json sends those here), each
+  // saying so (appPage), and the map of them for search engines
   if (config.isProduction) {
     const dist = path.resolve(
       path.dirname(fileURLToPath(import.meta.url)),
@@ -112,9 +116,8 @@ export function createApp() {
       }),
     );
     app.use(express.static(dist, { index: false }));
-    app.get('/{*path}', (_req, res) =>
-      res.sendFile(path.join(dist, 'index.html')),
-    );
+    app.get('/sitemap.xml', guestLooks, sitemapPage);
+    app.get('/{*path}', guestLooks, appPage(dist));
   }
 
   app.use(errorHandler);

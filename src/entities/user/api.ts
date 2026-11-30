@@ -30,6 +30,19 @@ export const register = async (input: RegisterInput) =>
 
 export const logout = () => request<void>('/auth/logout', { method: 'POST' });
 
+// A link to set a new password mailed (if the email has an account), and
+// a new password set from it: signed in with it
+export const forgotPassword = (email: string) =>
+  request<void>('/auth/forgot', { method: 'POST', body: { email } });
+
+export const resetPassword = async (token: string, password: string) =>
+  (
+    await request<UserResponse>('/auth/reset', {
+      method: 'POST',
+      body: { token, password },
+    })
+  ).user;
+
 // Account settings. Each returns the updated user where there is one.
 
 export const updateName = async (name: string) =>

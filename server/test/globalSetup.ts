@@ -16,6 +16,8 @@ export default async function setup() {
     VAPID_PRIVATE_KEY: '',
     VAPID_SUBJECT: '',
     CRON_SECRET: '',
+    SMTP_HOST: '',
+    SITE_URL: 'https://alcove.test',
   });
   return () => mongo.stop();
 }

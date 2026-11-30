@@ -21,4 +21,8 @@ Disallow: /settings
 Disallow: /welcome
 Disallow: /login
 Disallow: /register
+Disallow: /forgot
+Disallow: /reset
 Disallow: /api/
+
+Sitemap: https://alcove-books.vercel.app/sitemap.xml

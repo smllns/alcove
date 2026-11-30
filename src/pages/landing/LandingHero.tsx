@@ -2,6 +2,7 @@ import { ButtonLink } from '@/shared/ui/ButtonLink';
 import { Eyebrow } from '@/shared/ui/PageHeading';
 import './landing.css';
 import { paths } from '@/shared/config/paths';
+import { LookAround } from './LookAround';
 
 export function LandingHero() {
   return (
@@ -34,6 +35,7 @@ export function LandingHero() {
             I already have an account
           </ButtonLink>
         </div>
+        <LookAround />
       </div>
     </section>
   );

@@ -71,6 +71,15 @@ export type SessionDoc = {
   expiresAt: Date;
 };
 
+// A link to set a new password, sent to a reader who forgot theirs: good
+// once, for an hour
+export type PasswordResetDoc = {
+  // SHA-256 of the token in the link; the raw token is never stored
+  _id: string;
+  userId: ObjectId;
+  expiresAt: Date;
+};
+
 // Answers from Open Library, kept for a while so repeat searches are instant
 export type LookupCacheDoc = {
   _id: string;
@@ -106,6 +115,8 @@ function database() {
 
 export const users = () => database().collection<UserDoc>('users');
 export const sessions = () => database().collection<SessionDoc>('sessions');
+export const passwordResets = () =>
+  database().collection<PasswordResetDoc>('passwordResets');
 export const books = () => database().collection<BookDoc>('books');
 export const places = () => database().collection<PlacesDoc>('places');
 export const lists = () => database().collection<ListsDoc>('lists');

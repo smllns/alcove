@@ -18,6 +18,8 @@ import { SharedListPage } from '@/pages/library/lists/SharedListPage';
 import { ReaderBooksPage } from '@/pages/library/reader/ReaderBooksPage';
 import { ReaderPage } from '@/pages/library/reader/ReaderPage';
 import { NotFoundPage } from '@/pages/not-found/NotFoundPage';
+import { ForgotPage } from '@/pages/password/ForgotPage';
+import { ResetPage } from '@/pages/password/ResetPage';
 import { NewsPage } from '@/pages/news/NewsPage';
 import { SettingsPage } from '@/pages/settings/SettingsPage';
 import { WelcomePage } from '@/pages/welcome/WelcomePage';
@@ -33,6 +35,9 @@ export const router = createBrowserRouter([
     errorElement: <ErrorPage />,
     children: [
       { path: '/', element: <LandingPage /> },
+      // A forgotten password, asked for and set anew
+      { path: paths.forgot, element: <ForgotPage /> },
+      { path: paths.reset, element: <ResetPage /> },
       {
         element: <GuestOnly />,
         children: [
