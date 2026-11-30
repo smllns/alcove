@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Navigate, useParams } from 'react-router';
 import type { ReaderPage } from '@/entities/reader/types';
 import { useReader } from '@/entities/reader/queries';
+import { callName } from '@/entities/user/types';
 import { useAuth } from '@/features/auth';
 import { paths } from '@/shared/config/paths';
 import { cn } from '@/shared/lib/cn';
@@ -11,25 +12,30 @@ import { FormError } from '@/shared/ui/FormError';
 import { Loading } from '@/shared/ui/Loading';
 import { pageWidthClass } from '@/shared/ui/surfaces';
 import { LibraryHeader, LibraryNav } from '@/widgets/library-header';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
 
 // Around a page of another reader's, opened by their username: the
 // library's header and tabs (none of them open), the way back, and what's
 // drawn of them (`children`) once they're here, and once that's scrolled
 // away, a way back up. The reader's own goes to `own`, their own page of
-// it. `backBeside`: the way back is the page's own to place on a wide
+// it, the tab named after them (`title`). `backBeside`: the way back is the page's own to place on a wide
 // screen (over the photo, staying with it); here only on narrower ones.
 export function ReaderFrame({
   own,
+  title,
   backBeside = false,
   children,
 }: {
   own: string;
+  // What the tab calls the page, from what they're called
+  title: (name: string) => string;
   backBeside?: boolean;
   children: (page: ReaderPage) => ReactNode;
 }) {
   const { username = '' } = useParams();
   const { user } = useAuth();
   const reader = useReader(username);
+  usePageTitle(reader.data && title(callName(reader.data)));
   // The top of the page: gone up out of sight, there's a way back up
   const [top, setTop] = useState<HTMLSpanElement | null>(null);
   if (user?.username === username) return <Navigate to={own} replace />;

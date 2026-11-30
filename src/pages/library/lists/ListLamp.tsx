@@ -34,7 +34,7 @@ const THINNEST = 4;
 // at how many are `marked` (on the reader's shelves, say), those lying at
 // the bottom and the rest paler above them. Under the floor, how many
 // books there are in all, and in `tone` how many are marked, with
-// `label`. The lamp's light is the page's (ListFrame), coming on as a
+// `label` (none, for nothing marked to say: a guest has no shelves). The lamp's light is the page's (ListFrame), coming on as a
 // room's lamp does once the page has opened, and its books are there
 // (not `waiting` for them). Pointed at, the pile loosens a touch, as the
 // lists' piles do (pileLean).
@@ -52,7 +52,7 @@ export function ListLamp({
   total?: number;
   waiting?: boolean;
   marked: (book: Book) => boolean;
-  label: string;
+  label?: string;
   tone: string;
 }) {
   const lit = usePageTurned() && !waiting;
@@ -169,13 +169,15 @@ export function ListLamp({
           {counted(size, 'book')}
         </span>
         {/* Said even when none are */}
-        <span className='flex items-center gap-1.5' style={{ color: tone }}>
-          <span
-            className='w-4 border-t-2 border-dashed'
-            style={{ borderColor: tone }}
-          />
-          {count.toLocaleString('en')} {label}
-        </span>
+        {label && (
+          <span className='flex items-center gap-1.5' style={{ color: tone }}>
+            <span
+              className='w-4 border-t-2 border-dashed'
+              style={{ borderColor: tone }}
+            />
+            {count.toLocaleString('en')} {label}
+          </span>
+        )}
       </div>
       {/* The floor, cut through as in the drawing of a home: a slab, the
           ground hatched under it */}

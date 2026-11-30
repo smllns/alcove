@@ -11,23 +11,18 @@ import {
   createList,
   deleteList,
   fetchLists,
-  fetchSaved,
-  fetchSharedList,
-  saveList,
-  unsaveList,
   changeList,
   importWanted,
-  searchSharedLists,
   WANTED_BATCH,
   type ListChange,
   type WantedEntry,
   type WorksChange,
 } from './api';
 import { inBatches } from '@/shared/lib/inBatches';
-import { isSaved } from './opening';
-import type { BookList, Lists, SavedList } from './types';
+import type { BookList, Lists } from './types';
+import { useSignedIn } from '@/shared/lib/session';
 
-const listKeys = { all: ['lists'] as const };
+export const listKeys = { all: ['lists'] as const };
 
 // Asked afresh when a list is made, and when a book changes
 // (entities/book/queries), which is when how many each holds can change
@@ -36,6 +31,7 @@ export const useLists = () =>
     queryKey: listKeys.all,
     queryFn: fetchLists,
     staleTime: Infinity,
+    enabled: useSignedIn(),
   });
 
 export function useCreateList() {
@@ -161,48 +157,3 @@ function useListsAfter<V, R extends Lists>(mutationFn: (v: V) => Promise<R>) {
 
 export const usePutTyped = () => useListsAfter(putTyped);
 export const useChangeTyped = () => useListsAfter(changeTyped);
-
-// Other readers' public lists by name, once two letters are typed
-export const useSharedLists = (query: string) =>
-  useQuery({
-    queryKey: [...listKeys.all, 'shared', 'search', query.toLowerCase()],
-    queryFn: () => searchSharedLists(query),
-    enabled: query.length >= 2,
-    staleTime: 5 * 60 * 1000,
-  });
-
-// Another reader's public list, opened
-export const useSharedList = (id: string) =>
-  useQuery({
-    queryKey: [...listKeys.all, 'shared', id],
-    queryFn: () => fetchSharedList(id),
-    staleTime: 5 * 60 * 1000,
-  });
-
-const savedKey = [...listKeys.all, 'saved'];
-
-// Other readers' lists the reader's kept
-export const useSavedLists = () =>
-  useQuery({ queryKey: savedKey, queryFn: fetchSaved, staleTime: Infinity });
-
-// One kept, or let go (`keep`): so at once, as it was again if the server
-// won't have it
-export function useKeepList() {
-  const client = useQueryClient();
-  return useMutation({
-    mutationFn: ({ list, keep }: { list: SavedList; keep: boolean }) =>
-      keep ? saveList(list) : unsaveList(list),
-    onMutate: ({ list, keep }) => {
-      void client.cancelQueries({ queryKey: savedKey });
-      const was = client.getQueryData<SavedList[]>(savedKey);
-      const others = (was ?? []).filter(
-        (each) => !isSaved(each, list.kind, list.ref),
-      );
-      client.setQueryData(savedKey, keep ? [list, ...others] : others);
-      return { was };
-    },
-    onError: (_, __, context) =>
-      context?.was && client.setQueryData(savedKey, context.was),
-    onSuccess: (saved) => client.setQueryData(savedKey, saved),
-  });
-}

@@ -4,10 +4,12 @@ import { Eyebrow, PageTitle } from '@/shared/ui/PageHeading';
 import { ThemeToggle } from '@/shared/theme';
 import { SiteHeader } from '@/shared/ui/SiteHeader';
 import { paths } from '@/shared/config/paths';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
 
 export function NotFoundPage() {
   // Signed in, the way back is to the library rather than the start page
   const { user } = useAuth();
+  usePageTitle('Not found');
   const home = user ? paths.library : paths.home;
   return (
     <main className='bg-paper flex min-h-screen flex-col text-ink'>

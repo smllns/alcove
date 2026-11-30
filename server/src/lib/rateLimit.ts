@@ -20,3 +20,22 @@ export const passwordAttempts = rateLimit({
       ),
     ),
 });
+
+// Guests looking around (a link followed, a page found searching, or a
+// crawler going through them all): a page's worth of asking a few times a
+// minute, per IP, so nothing can send the catalogue's sites a flood
+export const guestLooks = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 60,
+  skip: (req) => Boolean(req.user) || config.NODE_ENV === 'test',
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  handler: (_req, _res, next) =>
+    next(
+      new HttpError(
+        429,
+        'too_many_looks',
+        'Looking a little too fast. Give it a minute, or sign in.',
+      ),
+    ),
+});

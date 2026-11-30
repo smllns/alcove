@@ -1,9 +1,10 @@
 import { Bookmark, BookmarkCheck } from 'lucide-react';
 import type { CatalogueWork } from '@/entities/book/types';
 import { isSaved } from '@/entities/list/opening';
-import { useKeepList, useSavedLists } from '@/entities/list/queries';
+import { useKeepList, useSavedLists } from '@/entities/list/sharedQueries';
 import type { SavedList } from '@/entities/list/types';
 import { ChoiceToggle } from '@/shared/ui/ChoiceToggle';
+import { useMembersOnly } from '@/features/auth';
 
 // How many of a list's books are kept with it, for its pile
 const PILE = 16;
@@ -23,21 +24,24 @@ export function SaveListButton({
 }) {
   const saved = useSavedLists().data ?? [];
   const keep = useKeepList();
+  const membersOnly = useMembersOnly();
   const kept = saved.some((each) => isSaved(each, kind, id));
   return (
     <ChoiceToggle
       on={kept}
       onChange={(on) =>
-        keep.mutate({
-          keep: on,
-          list: {
-            kind,
-            ref: id,
-            name,
-            books,
-            works: works.slice(0, PILE),
-          },
-        })
+        membersOnly('save this list', () =>
+          keep.mutate({
+            keep: on,
+            list: {
+              kind,
+              ref: id,
+              name,
+              books,
+              works: works.slice(0, PILE),
+            },
+          }),
+        )
       }
       icon={kept ? <BookmarkCheck size={14} /> : <Bookmark size={14} />}
       label={kept ? 'Saved' : 'Save'}

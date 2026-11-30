@@ -1,5 +1,5 @@
 import { Router, type Request } from 'express';
-import { currentUser } from '../auth/middleware.js';
+import { currentUser, viewerId } from '../auth/middleware.js';
 import { HttpError } from '../lib/errors.js';
 import { parseBody, queryText } from '../lib/validation.js';
 import {
@@ -85,7 +85,8 @@ listsRouter.post('/', async (req, res) => {
 listsRouter.get('/shared', async (req, res) => {
   const query = queryText(req, 'q', 100);
   res.json({
-    lists: query.length < 2 ? [] : await searchSharedLists(query, me(req)),
+    lists:
+      query.length < 2 ? [] : await searchSharedLists(query, viewerId(req)),
   });
 });
 

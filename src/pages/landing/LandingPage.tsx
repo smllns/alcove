@@ -11,6 +11,7 @@ import { LandingHero } from './LandingHero';
 import { Preloader } from './preloader/Preloader';
 import { useLandingIntro } from './useLandingIntro';
 import { paths } from '@/shared/config/paths';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
 
 const covers = showcaseBooks.map((book) => book.cover);
 
@@ -19,6 +20,7 @@ let preloaderPlayed = false;
 
 export function LandingPage() {
   const { theme } = useTheme();
+  usePageTitle();
   const { status } = useAuth();
   const contentRef = useRef<HTMLElement>(null);
   // Remembered at mount: a return visit skips the preloader and the entrance;

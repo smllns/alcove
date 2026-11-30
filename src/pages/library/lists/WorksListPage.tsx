@@ -1,6 +1,6 @@
 import { booksByWork } from '@/entities/book/booksByWork';
 import type { ReactNode } from 'react';
-import { catalogueBook } from '@/entities/book/catalogueBook';
+import { catalogueBook, workOfBook } from '@/entities/book/catalogueBook';
 import { useBooks } from '@/entities/book/queries';
 import type { CatalogueWork } from '@/entities/book/types';
 import { useShelf } from '@/entities/book/useShelf';
@@ -18,6 +18,8 @@ import {
   WorkGridSkeleton,
   type MoreWorks,
 } from '@/widgets/book-grid';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
+import { useSignedIn } from '@/shared/lib/session';
 
 // A list of books from the catalogue opened (one every reader sees,
 // another reader's, one made on Open Library): its pile by a measure, how
@@ -53,6 +55,8 @@ export function WorksListPage({
   // Ways to do something with it (keep it, say), under its pile
   actions?: ReactNode;
 }) {
+  usePageTitle(name);
+  const signedIn = useSignedIn();
   const owned = booksByWork(useShelf(useBooks(), '', true).all);
   const books = works.map(catalogueBook);
   const mine = works.filter((work) => owned.has(work.workKey)).length;
@@ -67,12 +71,19 @@ export function WorksListPage({
       eyebrow={eyebrow}
       title={name}
       about={description && <ListAbout text={description} />}
-      line={`${counted(total, 'book')} · ${mine ? `${mine} in your library` : 'none in your library yet'}`}
+      line={[
+        counted(total, 'book'),
+        // A guest has no library for any to be in
+        signedIn &&
+          (mine ? `${mine} in your library` : 'none in your library yet'),
+      ]
+        .filter(Boolean)
+        .join(' · ')}
       ruler={
         <ListLamp
           books={books}
-          marked={(book) => owned.has(book.openLibrary!.work!)}
-          label='in your library'
+          marked={(book) => owned.has(workOfBook(book)?.workKey ?? '')}
+          label={signedIn ? 'in your library' : undefined}
           tone='var(--gold)'
           waiting={loading}
           total={total}

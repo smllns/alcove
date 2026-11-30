@@ -1,7 +1,8 @@
 import { booksByWork } from '@/entities/book/booksByWork';
 import { Plus } from 'lucide-react';
 import type { Shelf } from '@/entities/book/useShelf';
-import { useLists, useSavedLists } from '@/entities/list/queries';
+import { useLists } from '@/entities/list/queries';
+import { useSavedLists } from '@/entities/list/sharedQueries';
 import { cn } from '@/shared/lib/cn';
 import { paths } from '@/shared/config/paths';
 import { PHONE, useMediaQuery } from '@/shared/lib/useMediaQuery';

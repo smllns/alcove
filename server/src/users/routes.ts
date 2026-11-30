@@ -1,5 +1,5 @@
 import { Router, type Request } from 'express';
-import { currentUser } from '../auth/middleware.js';
+import { currentUser, viewerId } from '../auth/middleware.js';
 import { users } from '../db.js';
 import { HttpError } from '../lib/errors.js';
 import { queryText } from '../lib/validation.js';
@@ -14,12 +14,13 @@ import { searchReaders } from './repository.js';
 
 // Other readers, as far as they can be seen: found by name, their pages
 // opened, followed and no longer followed; and those asking to follow the
-// reader let in or turned away. Mounted behind requireUser.
+// reader let in or turned away. Mounted behind guestsMayLook: a guest may
+// find readers and open their pages, as far as anyone may see them.
 export const usersRouter = Router();
 
 usersRouter.get('/search', async (req, res) => {
   const query = queryText(req, 'q', 60);
-  res.json({ readers: await searchReaders(query, currentUser(req)._id) });
+  res.json({ readers: await searchReaders(query, viewerId(req)) });
 });
 
 const USERNAME = /^[a-z0-9_]{3,20}$/;
@@ -36,7 +37,7 @@ async function named(req: Request) {
 
 usersRouter.get('/readers/:username', async (req, res) => {
   res.json({
-    reader: await readerPage(await named(req), currentUser(req)._id),
+    reader: await readerPage(await named(req), viewerId(req)),
   });
 });
 
@@ -60,7 +61,7 @@ usersRouter.get('/readers/:username/:side', async (req, res) => {
   if (side !== 'followers' && side !== 'following')
     throw new HttpError(404, 'not_found', 'Not found.');
   const reader = await named(req);
-  if (!(await sightOf(reader, currentUser(req)._id)).open)
+  if (!(await sightOf(reader, viewerId(req))).open)
     throw new HttpError(403, 'closed', 'Only their followers see that.');
   res.json({ readers: await people(reader._id, side) });
 });
@@ -68,7 +69,7 @@ usersRouter.get('/readers/:username/:side', async (req, res) => {
 // A writer's books as other readers have them in alcove: ?name=
 usersRouter.get('/books-by', async (req, res) => {
   const name = queryText(req, 'name', 120);
-  res.json({ works: await sharedBooksBy(name, currentUser(req)._id) });
+  res.json({ works: await sharedBooksBy(name, viewerId(req)) });
 });
 
 // What other readers wrote of a book: ?work= (its work in the catalogue),
@@ -81,7 +82,7 @@ usersRouter.get('/reviews', async (req, res) => {
         title: queryText(req, 'title', 300),
         author: queryText(req, 'author', 120) || undefined,
       },
-      currentUser(req)._id,
+      viewerId(req),
     ),
   });
 });
@@ -120,7 +121,7 @@ usersRouter.delete('/reviews/:id/like', async (req, res) => {
 // One of another reader's books the catalogue doesn't know, as far as
 // they let it be seen
 usersRouter.get('/books/:id', async (req, res) => {
-  const work = await readerBook(String(req.params.id), currentUser(req)._id);
+  const work = await readerBook(String(req.params.id), viewerId(req));
   if (!work) throw new HttpError(404, 'not_found', 'There’s no such book.');
   res.json({ work });
 });

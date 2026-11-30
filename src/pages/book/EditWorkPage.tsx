@@ -8,6 +8,7 @@ import { Loading } from '@/shared/ui/Loading';
 import { Eyebrow, PageTitle } from '@/shared/ui/PageHeading';
 import { BookForm, draftFromBook } from '@/widgets/book-form';
 import { BookFrame } from './BookFrame';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
 
 // Changing a book typed into the lists by hand, in the form it was typed
 // in with, the book alone; saving or not, back to its page
@@ -20,6 +21,7 @@ export function EditWorkPage() {
   const work = lists.data?.lists
     .flatMap((list) => list.works ?? [])
     .find((each) => each.workKey === workKey && each.details);
+  usePageTitle(work && `Changing ${work.title}`);
   return (
     <BookFrame back={path}>
       {work ? (

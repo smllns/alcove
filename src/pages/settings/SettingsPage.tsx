@@ -18,6 +18,7 @@ import { rowLinkClass } from './rowLink';
 import { SettingsGroup } from './SettingsGroup';
 import { SignInGroup } from './SignInGroup';
 import { ThemeChoice } from './ThemeChoice';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
 
 // In the order they're shown, from what changes most often to what can't
 // be undone
@@ -39,6 +40,7 @@ const delay = (i: number) => 160 + i * 80;
 // index of the groups stay on the left as the groups go by on the right
 export function SettingsPage() {
   const { user } = useAuth();
+  usePageTitle('Settings');
   // The title: the way back up shows once it's scrolled away
   const [top, setTop] = useState<HTMLElement | null>(null);
   const parts = user?.admin ? forTeam : groups;

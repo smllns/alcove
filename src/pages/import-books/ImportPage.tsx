@@ -17,6 +17,7 @@ import { ChooseExport } from './ChooseExport';
 import { ImportDone, type Brought } from './ImportDone';
 import { ImportPreview } from './ImportPreview';
 import { ImportProgress } from './ImportProgress';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
 
 type Found = { source: Source; books: Imported[] };
 // How far it's got: the books into the library, then those wanted
@@ -28,6 +29,7 @@ type Going = { wanted: boolean; done: number; of: number };
 // each looked up in the catalogue by its ISBN, how far it's got shown,
 // and what came of it.
 export function ImportPage() {
+  usePageTitle('Bring your books over');
   const [found, setFound] = useState<Found | null>(null);
   const [problem, setProblem] = useState<string>();
   // Whether the books only wanted go into Want to read

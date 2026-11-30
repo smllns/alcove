@@ -2,6 +2,8 @@ import type { ReaderPage } from '@/entities/reader/types';
 import { useFollow } from '@/entities/reader/queries';
 import { Button } from '@/shared/ui/Button';
 import { FormError } from '@/shared/ui/FormError';
+import { callName } from '@/entities/user/types';
+import { useMembersOnly } from '@/features/auth';
 
 // Following another reader, or no longer: Follow (Request, for a page
 // they open only to those they let in); once followed, Following, turning
@@ -15,6 +17,7 @@ export function FollowButton({
   className?: string;
 }) {
   const follow = useFollow(page.username);
+  const membersOnly = useMembersOnly();
   const state = page.follow;
   const swap = (now: string, then: string) => (
     <>
@@ -27,7 +30,11 @@ export function FollowButton({
       <Button
         variant={state === 'none' ? 'primary' : 'secondary'}
         loading={follow.isPending}
-        onClick={() => follow.mutate(state === 'none')}
+        onClick={() =>
+          membersOnly(`follow ${callName(page)}`, () =>
+            follow.mutate(state === 'none'),
+          )
+        }
         className='w-full lg:w-auto lg:min-w-36'
       >
         {state === 'following'

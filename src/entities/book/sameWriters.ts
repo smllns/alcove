@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { readStoredJson, store } from '@/shared/lib/storage';
 import { fetchSameWriters } from './authorApi';
 import { knowSameWriters } from './writers';
+import { useSignedIn } from '@/shared/lib/session';
 
 // Which of the writers on the reader's shelves go by other names too (as
 // the server knows: lookup/writerNames.ts), for them to be told as one
@@ -34,4 +35,5 @@ export const useSameWriters = () =>
     queryKey: sameWritersKey,
     queryFn: fetchSame,
     staleTime: 60 * 60 * 1000,
+    enabled: useSignedIn(),
   });

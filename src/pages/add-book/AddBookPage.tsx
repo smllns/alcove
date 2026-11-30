@@ -22,6 +22,7 @@ import { AddIntoChoice } from './AddIntoChoice';
 import { CatalogueSearch } from './CatalogueSearch';
 import { PickedBook } from './PickedBook';
 import { useAddInto } from './useAddInto';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
 
 type Step =
   | { kind: 'search' }
@@ -58,6 +59,7 @@ function startOf({ work, isbnEdition, byHand }: AddBookState): Step {
 // from), not having it yet (useAddInto)
 export function AddBookPage() {
   const found = useLocation().state as AddBookState | null;
+  usePageTitle('Add a book');
   const [step, setStep] = useState<Step>(() => startOf(found ?? {}));
   const back = () => setStep({ kind: 'search' });
   const into = useAddInto(found?.into);

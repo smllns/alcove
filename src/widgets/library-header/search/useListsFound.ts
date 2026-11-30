@@ -4,11 +4,8 @@ import {
   useReadersLists,
 } from '@/entities/book/catalogueListQueries';
 import { searchable } from '@/entities/book/matches';
-import {
-  useLists,
-  useSavedLists,
-  useSharedLists,
-} from '@/entities/list/queries';
+import { useLists } from '@/entities/list/queries';
+import { useSavedLists, useSharedLists } from '@/entities/list/sharedQueries';
 import { isSaved } from '@/entities/list/opening';
 import type { SavedList } from '@/entities/list/types';
 import { useDebouncedValue } from '@/shared/lib/useDebouncedValue';

@@ -44,7 +44,7 @@ describe('finding readers', () => {
     });
   });
 
-  it('is only for those signed in', async () => {
-    expect((await api('/users/search?q=a')).status).toBe(401);
+  it('is for guests looking around too', async () => {
+    expect((await api('/users/search?q=a')).status).toBe(200);
   });
 });

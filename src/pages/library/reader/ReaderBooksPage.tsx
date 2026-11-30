@@ -6,7 +6,7 @@ import { ReaderLibrary } from './ReaderLibrary';
 // their library
 export function ReaderBooksPage() {
   return (
-    <ReaderFrame own={paths.library}>
+    <ReaderFrame own={paths.library} title={(name) => `${name}’s books`}>
       {(page) => <ReaderLibrary page={page} />}
     </ReaderFrame>
   );

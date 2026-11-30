@@ -1,0 +1,24 @@
+# What anyone may look at without signing in: the start page, books,
+# writers, readers' pages and public lists, and what those pages ask the
+# API for. Each reader's own library, their settings and the rest of the
+# API stay out of search.
+User-agent: *
+Allow: /$
+Allow: /library/works/
+Allow: /library/authors/
+Allow: /library/readers/
+Allow: /library/lists/shared/
+Allow: /library/lists/featured/
+Allow: /library/lists/readers/
+Allow: /api/lookup/
+Allow: /api/users/readers/
+Allow: /api/users/reviews
+Allow: /api/users/books/
+Allow: /api/users/books-by
+Allow: /api/lists/shared/
+Disallow: /library
+Disallow: /settings
+Disallow: /welcome
+Disallow: /login
+Disallow: /register
+Disallow: /api/

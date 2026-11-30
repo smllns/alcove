@@ -11,6 +11,7 @@ import { QuietButton } from '@/shared/ui/ListControls';
 import { Eyebrow, PageTitle } from '@/shared/ui/PageHeading';
 import { TitledSection } from '@/shared/ui/TitledSection';
 import { NewsForm } from './NewsForm';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
 
 // Where alcove's team writes its news, for every reader's feed: a new piece
 // written, and those already out, each changed in its place or taken down
@@ -18,6 +19,7 @@ import { NewsForm } from './NewsForm';
 export function NewsPage() {
   const { user } = useAuth();
   const news = useNews();
+  usePageTitle('News');
   const { publish, rewrite, unpublish } = useNewsChange();
   const [editing, setEditing] = useState<string | null>(null);
   const [doomed, setDoomed] = useState<string | null>(null);

@@ -6,7 +6,7 @@ import { ReaderView } from './ReaderView';
 // reader's own is their profile
 export function ReaderPage() {
   return (
-    <ReaderFrame own={paths.profile} backBeside>
+    <ReaderFrame own={paths.profile} title={(name) => name} backBeside>
       {(page) => <ReaderView page={page} back />}
     </ReaderFrame>
   );

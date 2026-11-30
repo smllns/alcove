@@ -31,6 +31,7 @@ import { useShelfSearch } from '@/features/open-book';
 import { FormError } from '@/shared/ui/FormError';
 import { Loading } from '@/shared/ui/Loading';
 import { pageWidthClass } from '@/shared/ui/surfaces';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
 
 // The sections with a heading of their own (the rest are given one, unseen,
 // named as their tab is)
@@ -40,6 +41,7 @@ const titled = new Set<SectionKey>(['stats', 'profile']);
 // section underneath changes
 export function LibraryPage({ section = 'all' }: { section?: SectionKey }) {
   const { user } = useAuth();
+  usePageTitle(sections.find((each) => each.key === section)?.label);
   const books = useBooks();
   const search = useShelfSearch();
   const phone = useMediaQuery(PHONE);

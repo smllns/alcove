@@ -4,6 +4,11 @@
 export const optionClass =
   'flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[0.9375rem] leading-snug transition-colors duration-150';
 
+// The same, smaller, in a little menu by a chip or a button (who sees a
+// part of a page, where to share it)
+export const menuItemClass =
+  'flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm transition-colors duration-300 ease-soft hover:bg-ink/6 focus-visible:bg-ink/6 focus-visible:outline-none';
+
 export type SelectOption<T extends string> = {
   value: T;
   label: string;

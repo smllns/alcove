@@ -7,12 +7,14 @@ import { BookForm, draftFromBook } from '@/widgets/book-form';
 import { BookFrame } from './BookFrame';
 import { BookMissing } from './BookMissing';
 import { useBookPage } from './useBookPage';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
 
 // Changing anything about a book on the shelves, in the form it was added
 // with. Saving or not, it's back to the book's page as it was left.
 export function EditBookPage() {
   const { book: query, path } = useBookPage();
   const book = query.data;
+  usePageTitle(book && `Changing ${book.title}`);
   const backToBook = useGoBack(path);
   // Other editions to switch to, and their covers, once they've come
   const editions = useEditions(book?.openLibrary?.work);

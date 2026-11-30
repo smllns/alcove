@@ -5,10 +5,23 @@ import { useAuth } from '@/features/auth';
 import { cn } from '@/shared/lib/cn';
 import { FormError } from '@/shared/ui/FormError';
 import { Popover } from '@/shared/ui/Popover';
+import { menuItemClass } from '@/shared/ui/selectOptions';
 import { usePrivacy } from './usePrivacy';
 
-const audiences: { value: Audience; label: string; icon: ReactNode }[] = [
-  { value: 'everyone', label: 'Everyone', icon: <Globe size={12} /> },
+// Who each is, said where it needs saying: everyone is anyone at all,
+// sent a link or finding the page searching, signed in or not
+const audiences: {
+  value: Audience;
+  label: string;
+  icon: ReactNode;
+  note?: string;
+}[] = [
+  {
+    value: 'everyone',
+    label: 'Everyone',
+    icon: <Globe size={12} />,
+    note: 'Anyone, signed in or not',
+  },
   { value: 'followers', label: 'Followers', icon: <Users size={12} /> },
   { value: 'me', label: 'Only you', icon: <Lock size={12} /> },
 ];
@@ -41,10 +54,10 @@ export function AudienceMenu({ part }: { part: PagePart }) {
         open={open}
         anchor={chip}
         onClose={() => setOpen(false)}
-        width={168}
+        width={224}
       >
         <ul role='menu' className='flex flex-col p-1'>
-          {audiences.map(({ value, label, icon }) => (
+          {audiences.map(({ value, label, icon, note }) => (
             <li key={value}>
               <button
                 type='button'
@@ -55,12 +68,17 @@ export function AudienceMenu({ part }: { part: PagePart }) {
                   if (value !== current.value) void change({ [part]: value });
                 }}
                 className={cn(
-                  'flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors duration-300 ease-soft hover:bg-ink/6 focus-visible:bg-ink/6 focus-visible:outline-none',
+                  menuItemClass,
                   value === current.value ? 'text-ink' : 'text-ink-soft',
                 )}
               >
                 {icon}
-                <span className='flex-1'>{label}</span>
+                <span className='flex-1'>
+                  {label}
+                  {note && (
+                    <span className='block text-xs text-muted'>{note}</span>
+                  )}
+                </span>
                 {value === current.value && <Check size={14} />}
               </button>
             </li>

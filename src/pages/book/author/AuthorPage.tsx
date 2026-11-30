@@ -27,6 +27,7 @@ import { AuthorNext } from './AuthorNext';
 import { AuthorNotes } from './AuthorNotes';
 import { keptNotes } from './keptNotes';
 import { YouAndThem } from './YouAndThem';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
 
 // A quote short enough to close the page on, if there's one
 const SHORT = 200;
@@ -41,6 +42,7 @@ const SHORT = 200;
 export function AuthorPage() {
   const { name = '' } = useParams();
   const writer = useWriter(name);
+  usePageTitle(writer.author?.name ?? name);
   // The top of the page (not who they are, which stays in view beside it
   // on a wide screen): gone up out of sight, there's a way back up
   const [top, setTop] = useState<HTMLSpanElement | null>(null);

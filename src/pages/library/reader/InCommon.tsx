@@ -8,6 +8,7 @@ import { AllLink } from './AllLink';
 import { asWork } from '@/entities/book/catalogueBook';
 import { inCommon, theirStars } from './readerBooks';
 import { PagePart } from './PagePart';
+import { useSignedIn } from '@/shared/lib/session';
 
 // On another reader's page, the books the reader looking has too: a line
 // saying how many, and how many both loved, and a row of the books (not
@@ -20,7 +21,10 @@ export function InCommon({
   page: ReaderPage;
   owned: Map<string, Book>;
 }) {
-  if (page.you || !page.shows.books || !page.books.length) return null;
+  const signedIn = useSignedIn();
+  // A guest has no books to have in common
+  if (!signedIn || page.you || !page.shows.books || !page.books.length)
+    return null;
   const them = callName(page);
   const common = inCommon(page.books, owned);
   const both = common.books.length;

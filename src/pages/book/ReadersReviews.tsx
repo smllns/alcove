@@ -15,6 +15,7 @@ import { Avatar } from '@/shared/ui/Avatar';
 import { Stars } from '@/shared/ui/Stars';
 import { TitledSection } from '@/shared/ui/TitledSection';
 import { TransitionLink } from '@/shared/ui/TransitionLink';
+import { useMembersOnly } from '@/features/auth';
 
 // How many show before the rest are asked for
 const FIRST = 3;
@@ -113,12 +114,17 @@ function Review({ review }: { review: ReaderReview }) {
 // A review's hearts: the reader's own given or taken back, and how many
 function Hearts({ review }: { review: ReaderReview }) {
   const like = useLikeReview();
+  const membersOnly = useMembersOnly();
   return (
     <button
       type='button'
       aria-pressed={review.liked}
       aria-label={`${review.liked ? 'Unlike' : 'Like'} ${callName(review.reader)}’s review`}
-      onClick={() => like.mutate({ id: review.id, on: !review.liked })}
+      onClick={() =>
+        membersOnly(`like ${callName(review.reader)}’s review`, () =>
+          like.mutate({ id: review.id, on: !review.liked }),
+        )
+      }
       className='group/heart mt-3 -ml-1 flex w-fit cursor-pointer items-center gap-2 rounded-full py-1 pl-1 pr-2.5 text-sm text-muted transition-colors duration-300 ease-soft hover:text-ink focus-visible:outline-2 focus-visible:outline-ink'
     >
       <Heart

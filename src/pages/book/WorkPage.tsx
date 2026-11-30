@@ -18,6 +18,7 @@ import { useTransitionNavigate } from '@/shared/lib/useTransitionNavigate';
 import { BookFrame } from './BookFrame';
 import { BookShell } from './BookShell';
 import { BookView } from './BookView';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
 
 // A book from the catalogue that isn't in the reader's library: its page
 // laid out as any book's (BookView), with only what the catalogue knows of
@@ -40,6 +41,7 @@ export function WorkPage() {
   const shelved = isReadersOwn(workKey);
   const navigate = useTransitionNavigate();
   const told = theirs.data ?? handed;
+  usePageTitle(summary.data?.title ?? told?.title);
   const copy = useMemo(
     () => shelved && told && ownCopies([told], shelf).get(told.workKey),
     [shelved, told, shelf],

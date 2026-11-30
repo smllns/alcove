@@ -1,5 +1,5 @@
 import { Router, type Request } from 'express';
-import { currentUser } from '../auth/middleware.js';
+import { currentUser, viewerId } from '../auth/middleware.js';
 import { ownCopies } from '../books/repository.js';
 import { queryText } from '../lib/validation.js';
 import { unmarked, writerAbout, workAuthor } from './author.js';
@@ -127,7 +127,7 @@ authorRouter.get('/authors/:authorKey/works', async (req, res) => {
     authorWorks(author),
   );
   const owned = await ownCopies(
-    currentUser(req)._id,
+    viewerId(req),
     works.map((work) => work.workKey),
   );
   res.json({

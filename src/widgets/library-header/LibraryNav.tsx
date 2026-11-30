@@ -46,6 +46,8 @@ export function LibraryNav({ current }: { current?: SectionKey }) {
     });
   }, [current]);
 
+  // A guest looking around has no library of their own to go through
+  if (!user) return null;
   return (
     <nav
       aria-label='Library'

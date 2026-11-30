@@ -17,6 +17,7 @@ import {
 } from './api';
 import { readerKeys } from './keys';
 import type { Feed, ReaderPage } from './types';
+import { useSignedIn } from '@/shared/lib/session';
 
 // A reader's page, as far as the one looking may see it
 export const useReader = (username: string | undefined) =>
@@ -142,6 +143,7 @@ export const useFeed = () =>
     queryKey: readerKeys.feed,
     queryFn: fetchFeed,
     staleTime: 60 * 1000,
+    enabled: useSignedIn(),
   });
 
 // The feed looked at: nothing new in it any more, at once

@@ -105,7 +105,9 @@ npm test           # the API, the client's logic, contrast and type sizes (vites
   top four favourite books (dragged into order), favourite writers, what
   they're reading, their year, lists, quotes and books in common. Each part
   is shown to everyone, followers or only them; a closed page asks to be
-  followed (Request → Accept / Decline). The reader edits it in place.
+  followed (Request → Accept / Decline). The reader edits it in place, and
+  shares it (Share: a link to the page or to all their books, as anyone may
+  open them, signed in or not; the phone's own sharing, or copied).
 - **Feed** (a drawer in the header): what those you follow did with their
   books since you followed them (added, started, finished, reviewed), as far
   as each lets followers see, what was done for you (a heart on your review,
@@ -130,9 +132,24 @@ npm test           # the API, the client's logic, contrast and type sizes (vites
   (the whole shelf, places and lists, kept in IndexedDB by
   `shared/lib/offlineCopy.ts`) open with no connection; a barcode scanned
   in a shop is looked for among the reader's own books.
+- **Shared links**: a link to alcove opens into a card (Open Graph:
+  `public/og-image.jpg`, the tags in `index.html`); each page names its tab
+  (`usePageTitle`: "The Secret History · alcove"); search engines find the
+  start page and nothing of anyone's library (`public/robots.txt`).
 - **Export**: every book as a CSV file laid out as Goodreads' export
   (Settings → Library, with the times read and books not finished), which
   Goodreads, StoryGraph and alcove read back.
+
+**Without signing up**, anyone may look around: a book's page, a writer's,
+a reader's page (as far as they show it to everyone) and public lists, with
+the search over all of them, as anyone sent a link or finding alcove while
+searching for a book would. Doing anything (adding a book, Want to read,
+following, a heart, saving a list) asks them to join first
+(`features/auth` JoinHost, `useMembersOnly`), and brings them back to the
+same page once they have. The server lets a guest look only (`GET`) at those
+(`lookingAround` in `server/src/app.ts`), as a reader no one follows
+(`viewerId`), at a gentler rate (`guestLooks`); a reader's own library stays
+theirs.
 
 Readers sign up with a **username** (`@name`, unique, what others will find
 them by); a name to be called by is optional. `callName(user)`
@@ -151,8 +168,8 @@ imports another slice of its own layer.
 ```
 src/
   app/            App shell: providers, routes, the box each page scrolls in,
-                  SignedIn (which writers are one, the offline copy, the
-                  sheet for marking a book read, for every signed-in page)
+                  LibraryPages (which writers are one, the offline copy, the
+                  sheet for marking a book read, a guest's ask to join)
   pages/          One folder per screen; page-only components live here
     landing/        Start page: hero, 3D books, preloader
     auth/           Log in and sign up
@@ -170,6 +187,7 @@ src/
     news/           Writing alcove's news (its team only)
     settings/       Account settings (index on the left, groups on sheets)
     not-found/
+    error/          What's shown when something on a page breaks
   widgets/        Larger blocks that several pages share
     library-header/ Header (search, feed, settings, add), the section tabs
     book-form/      The steps of adding or editing a book
@@ -235,7 +253,9 @@ Both the client and the server are type-checked in `strict` mode.
 The site is static (Vite → `dist/`, served from Vercel's CDN). The API runs as
 one serverless function, `api/index.ts`, which wraps the same Express app as
 `server/src`; `vercel.json` sends `/api/*` to it and every other path to
-`index.html`. The function connects to MongoDB on its first request (running
+`index.html`, and gives the static site the headers Express gives the API
+(no sniffing, no framing, the camera for this site alone) and the built
+`assets/` a year's cache. The function connects to MongoDB on its first request (running
 any data migrations not yet run) and keeps the connection while warm.
 
 Project settings: framework preset **Vite**, defaults for everything else.
@@ -314,7 +334,11 @@ each feed is put together when it's asked for, checking each event against
 what its reader lets followers see.
 
 API, all under `/api`. Everything but `/health` and `/auth` needs a
-signed-in reader.
+signed-in reader, but what a guest may look at (`GET` only, `lookingAround`
+in `server/src/app.ts`): `/lookup` (all but `/writers/same/mine`), readers
+found and their pages (`/users/search`, `/users/readers/…`), what readers
+wrote of a book (`/users/reviews`), their own books (`/users/books/:id`,
+`/users/books-by`) and public lists (`/lists/shared`).
 
 | Method | Path                                  | Body                                      | Returns                                         |
 | ------ | ------------------------------------- | ----------------------------------------- | ----------------------------------------------- |
@@ -423,8 +447,11 @@ In development Vite proxies `/api` to the API, so the browser sees one origin.
 
 On the client, `shared/api/http.ts` wraps fetch, `entities/*/api.ts` have the
 calls and `entities/*/queries.ts` the TanStack Query hooks, and
-`features/auth` holds `AuthProvider`, `useAuth()`, `useUserChange()` and the
-route guards (`RequireAuth`, `GuestOnly`) used in `app/router.tsx`.
+`features/auth` holds `AuthProvider`, `useAuth()`, `useUserChange()`, the
+route guards (`RequireAuth`, `GuestOnly`) used in `app/router.tsx`, and for
+guests the ask to join (`JoinHost`, `useMembersOnly`) that comes back to the
+page once they're in (`useComeBack`). What asks only for a reader's own
+things waits for one to be signed in (`useSignedIn`, `shared/lib/session`).
 
 ## Theme and accessibility
 
@@ -520,7 +547,8 @@ fallback)` turns a failure into words.
 ## Adding a page
 
 Create `src/pages/<name>/<Name>Page.tsx`, add it to `src/app/router.tsx`
-(inside `RequireAuth` if it needs a signed-in reader) with its address in
-`shared/config/paths.ts`, start it with `InnerPage` or `LibraryHeader`, and
-build it from `shared/ui`. Anything another page will need too goes down to
+(under `LibraryPages`: inside `RequireAuth` if it's a reader's own, beside
+it if a guest may look at it too) with its address in
+`shared/config/paths.ts`, name its tab (`usePageTitle`), start it with
+`InnerPage` or `LibraryHeader`, and build it from `shared/ui`. Anything another page will need too goes down to
 `widgets/`, `features/`, `entities/` or `shared/`, not into the page folder.

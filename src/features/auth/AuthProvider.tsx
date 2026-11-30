@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useState,
   type ReactNode,
@@ -19,6 +20,7 @@ import {
   queriesOf,
   restoreQueries,
 } from '@/shared/lib/offlineCopy';
+import { setSignedIn } from '@/shared/lib/session';
 import { keepFor } from '@/shared/lib/storage';
 import { AuthContext, type AuthState } from './AuthContext';
 
@@ -49,6 +51,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     status: 'loading',
     user: null,
   });
+
+  // Told on to what asks for a reader's own things (shared/lib/session)
+  useLayoutEffect(() => setSignedIn(state.status === 'signed-in'), [state]);
 
   useEffect(() => {
     let cancelled = false;

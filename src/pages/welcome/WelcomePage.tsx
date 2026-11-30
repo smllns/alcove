@@ -10,6 +10,7 @@ import { Eyebrow, PageTitle } from '@/shared/ui/PageHeading';
 import { SiteHeader } from '@/shared/ui/SiteHeader';
 import { Loading } from '@/shared/ui/Loading';
 import { paths } from '@/shared/config/paths';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
 
 const steps = [
   {
@@ -31,6 +32,7 @@ const steps = [
 // it all lives in settings too.
 export function WelcomePage() {
   const { user } = useAuth();
+  usePageTitle('Welcome');
   const places = usePlaces();
   const navigate = useTransitionNavigate();
   const toLibrary = () => navigate(paths.library, 'forward', { replace: true });

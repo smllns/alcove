@@ -1,4 +1,4 @@
-import { Link, useMatch } from 'react-router';
+import { Link, useLocation, useMatch } from 'react-router';
 import { BackLink } from '@/shared/ui/BackLink';
 import { buttonClass, textLinkClass } from '@/shared/ui/buttonStyles';
 import { Eyebrow, Lead, PageTitle } from '@/shared/ui/PageHeading';
@@ -10,6 +10,7 @@ import { AuthForm } from './AuthForm';
 import { CoverFan } from './CoverFan';
 import { paths } from '@/shared/config/paths';
 import { cn } from '@/shared/lib/cn';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
 
 // Log in and sign up are one screen that changes in place: the covers
 // reshuffle, the words retype themselves, and the form grows or loses a field.
@@ -18,6 +19,9 @@ const STAGGER = 90;
 export function AuthPage() {
   const mode: AuthMode = useMatch(paths.register) ? 'register' : 'login';
   const copy = authCopy[mode];
+  // Where they were headed, kept as they switch between the two
+  const { state } = useLocation();
+  usePageTitle(mode === 'register' ? 'Sign up' : 'Log in');
 
   const rise = (delay: number) => ({ animationDelay: `${delay}ms` });
 
@@ -25,7 +29,7 @@ export function AuthPage() {
     <main className='bg-paper flex min-h-screen flex-col overflow-x-clip text-ink'>
       <SiteHeader>
         <ThemeToggle />
-        <Link to={copy.switchTo} className={buttonClass('pill')}>
+        <Link to={copy.switchTo} state={state} className={buttonClass('pill')}>
           <Typewriter text={copy.headerSwitch} />
         </Link>
       </SiteHeader>
@@ -63,7 +67,11 @@ export function AuthPage() {
             style={rise(400)}
           >
             <Typewriter text={copy.switchPrompt} delay={STAGGER * 4} />{' '}
-            <Link to={copy.switchTo} className={cn('text-ink', textLinkClass)}>
+            <Link
+              to={copy.switchTo}
+              state={state}
+              className={cn('text-ink', textLinkClass)}
+            >
               <Typewriter text={copy.switchLink} delay={STAGGER * 4} />
             </Link>
           </p>

@@ -25,6 +25,7 @@ import { useListChanges } from './useListChanges';
 import { useListOrder } from '@/widgets/book-order';
 import { useListSearch } from '@/widgets/book-search';
 import { useBegunBooks, useListBeing } from './useListBeing';
+import { usePageTitle } from '@/shared/lib/usePageTitle';
 
 // One of the reader's lists opened: its pile by a measure (how many, how
 // many of them on the reader's shelves), and its books' covers beside it,
@@ -37,6 +38,7 @@ export function ListPage() {
   const shelf = useShelf(useBooks(), '', true);
   const being = useListBeing(id, lists.data?.lists);
   const { list, begun } = being;
+  usePageTitle(list?.name);
   const navigate = useTransitionNavigate();
   // With those put in it as it's being begun, the newest first
   const books = [

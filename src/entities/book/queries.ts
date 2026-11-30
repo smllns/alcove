@@ -17,6 +17,7 @@ import {
   type BooksPage,
   updateBook,
 } from './api';
+import { useSignedIn } from '@/shared/lib/session';
 import type { Book, BookInput, CopyDetails } from './types';
 
 export const bookKeys = {
@@ -32,7 +33,7 @@ export const useOwnedWork = (workKey: string, enabled = true) =>
   useQuery({
     queryKey: bookKeys.byWork(workKey),
     queryFn: () => fetchOwnedWork(workKey),
-    enabled,
+    enabled: useSignedIn() && enabled,
   });
 
 // Changes the books already loaded onto the shelf, before the refetch
@@ -51,7 +52,7 @@ export const onShelf = (
 export const useBooks = (enabled = true) =>
   useInfiniteQuery({
     queryKey: bookKeys.shelf,
-    enabled,
+    enabled: useSignedIn() && enabled,
     queryFn: ({ pageParam }) => fetchBooks(pageParam),
     initialPageParam: null as string | null,
     getNextPageParam: (last) => last.nextCursor,
@@ -63,7 +64,7 @@ export const useReadingNow = (enabled = true) =>
   useQuery({
     queryKey: bookKeys.reading,
     queryFn: fetchReadingNow,
-    enabled,
+    enabled: useSignedIn() && enabled,
   });
 
 // One book. Opened from the shelf, it's there at once, as the shelf had it.
@@ -179,5 +180,6 @@ export const useUploadsEnabled = () =>
   useQuery({
     queryKey: ['uploads', 'enabled'],
     queryFn: fetchUploadsEnabled,
+    enabled: useSignedIn(),
     staleTime: Infinity,
   }).data ?? false;

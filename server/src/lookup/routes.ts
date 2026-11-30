@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { HttpError } from '../lib/errors.js';
 import { queryText } from '../lib/validation.js';
-import { currentUser } from '../auth/middleware.js';
+import { viewerId } from '../auth/middleware.js';
 import { ownCopies } from '../books/repository.js';
 import { cached } from './cache.js';
 import { titleKey } from '../lib/text.js';
@@ -29,7 +29,7 @@ import { workRatings } from './workDoc.js';
 import { alcoveStars, blended } from './alcoveRatings.js';
 
 // Finding books to add: search the catalogue, then pick an edition.
-// Mounted behind requireUser.
+// Mounted behind guestsMayLook: a guest may look at books and writers.
 export const lookupRouter = Router();
 
 // Typing searches as you go; this stops a runaway client, not a person
@@ -74,9 +74,7 @@ lookupRouter.get('/search', async (req, res) => {
   const [found, printings, shared] = await Promise.all([
     works(),
     isIsbn ? [] : searchOurs(query),
-    isIsbn
-      ? []
-      : sharedBooksMatching(query, currentUser(req)._id).catch(() => []),
+    isIsbn ? [] : sharedBooksMatching(query, viewerId(req)).catch(() => []),
   ]);
   let ours: OurEdition[] = printings;
   // An ISBN points at one exact edition; fetch it so the form can use it as
@@ -166,7 +164,7 @@ lookupRouter.get('/works/:workKey/similar', async (req, res) => {
     similarWorks(workKey).catch(noneIfMissing),
   )) ?? { alike: [], byAuthor: [] };
   const keys = [...similar.alike, ...similar.byAuthor].map((w) => w.workKey);
-  const owned = await ownCopies(currentUser(req)._id, keys);
+  const owned = await ownCopies(viewerId(req), keys);
   const withShelf = (list: typeof similar.alike) =>
     list.map((work) => ({ ...work, ...owned.get(work.workKey) }));
   res.json({

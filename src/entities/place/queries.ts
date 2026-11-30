@@ -1,11 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { fetchPlaces, savePlaces } from './api';
 import type { Places } from './types';
+import { useSignedIn } from '@/shared/lib/session';
 
 const placeKeys = { all: ['places'] as const };
 
 export const usePlaces = () =>
-  useQuery({ queryKey: placeKeys.all, queryFn: fetchPlaces });
+  useQuery({
+    queryKey: placeKeys.all,
+    queryFn: fetchPlaces,
+    enabled: useSignedIn(),
+  });
 
 export function useSavePlaces() {
   const client = useQueryClient();

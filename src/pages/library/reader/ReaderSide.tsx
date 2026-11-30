@@ -7,6 +7,7 @@ import { ProfileEditor } from '@/features/edit-profile';
 import { Button } from '@/shared/ui/Button';
 import { FollowButton } from './FollowButton';
 import { PeopleDrawer } from './PeopleDrawer';
+import { ShareMenu } from './ShareMenu';
 
 // Who a reader is, beside their page as a writer's photo and years are
 // beside theirs, as photo apps lay a profile out: their photo (opening up
@@ -15,7 +16,8 @@ import { PeopleDrawer } from './PeopleDrawer';
 // books they have, how many follow them and how many they follow (each of
 // those opening who, in a drawer); what they say of themselves; then, on
 // their own page, the way to change it (all of it changed in its place:
-// ProfileEditor), and on another's, following them
+// ProfileEditor), and on another's, following them; and either handed on
+// (ShareMenu)
 export function ReaderSide({ page }: { page: ReaderPage }) {
   const { user } = useAuth();
   // Who's shown in the drawer, kept as it closes so its title stays put
@@ -95,24 +97,27 @@ export function ReaderSide({ page }: { page: ReaderPage }) {
         </p>
       )}
       <div className='mt-5 lg:mt-7'>
-        {page.you ? (
-          <Button
-            variant='pill'
-            onClick={() => setEditing(true)}
-            className='max-lg:w-full'
-          >
-            Edit profile
-          </Button>
-        ) : (
-          <div className='flex items-center gap-3'>
-            <FollowButton page={page} className='max-lg:flex-1' />
-            {page.followsYou && (
-              <span className='shrink-0 rounded-full border border-line px-3 py-1 text-xs text-muted'>
-                Follows you
-              </span>
-            )}
-          </div>
-        )}
+        <div className='flex items-center gap-3'>
+          {page.you ? (
+            <Button
+              variant='pill'
+              onClick={() => setEditing(true)}
+              className='max-lg:flex-1'
+            >
+              Edit profile
+            </Button>
+          ) : (
+            <>
+              <FollowButton page={page} className='max-lg:flex-1' />
+              {page.followsYou && (
+                <span className='shrink-0 rounded-full border border-line px-3 py-1 text-xs text-muted'>
+                  Follows you
+                </span>
+              )}
+            </>
+          )}
+          <ShareMenu page={page} />
+        </div>
       </div>
       <PeopleDrawer
         username={page.username}

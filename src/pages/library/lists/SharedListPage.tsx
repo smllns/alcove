@@ -1,5 +1,5 @@
 import { useParams } from 'react-router';
-import { useSharedList } from '@/entities/list/queries';
+import { useSharedList } from '@/entities/list/sharedQueries';
 import { SaveListButton } from './SaveListButton';
 import { WorksListPage } from './WorksListPage';
 
