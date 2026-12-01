@@ -121,17 +121,19 @@ const by =
 
 // What each order goes by, for those that go by something a book may not
 // say: an order none of the books say anything for is no order at all
-const goesBy: Partial<Record<ShelfOrder, (book: Book) => unknown>> = {
-  rating: (book) => book.copy?.rating,
-  average: (book) => book.averageRating,
+const goesBy = {
+  rating: (book: Book) => book.copy?.rating,
+  average: (book: Book) => book.averageRating,
   read: readOn,
   published: publishedIn,
 };
+// The same, looked up by any order (those going by nothing missing)
+const keyOf: Partial<Record<ShelfOrder, (book: Book) => unknown>> = goesBy;
 
 // Those of `options` that order `books` by anything
 export const ordersFor = (options: OrderOption[], books: Book[]) =>
   options.filter(({ value }) => {
-    const key = goesBy[value];
+    const key = keyOf[value];
     return !key || books.some((book) => key(book) !== undefined);
   });
 
@@ -141,10 +143,10 @@ const compare: Record<
 > = {
   title: (reversed) => (a, b) => (reversed ? byTitle(b, a) : byTitle(a, b)),
   author: by(surname, false),
-  rating: by((book) => book.copy?.rating, true),
-  average: by((book) => book.averageRating, true),
-  read: by(readOn, true),
-  published: by(publishedIn, true),
+  rating: by(goesBy.rating, true),
+  average: by(goesBy.average, true),
+  read: by(goesBy.read, true),
+  published: by(goesBy.published, true),
 };
 
 // The books in `order`, maybe `reversed`; newest added first is how they

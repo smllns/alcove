@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { useParams } from 'react-router';
-import { useBooks } from '@/entities/book/queries';
 import type { AddBookState } from '@/entities/book/types';
-import { useShelf } from '@/entities/book/useShelf';
+import { useAllBooks } from '@/entities/book/useShelf';
 import { tidyListName, WANT_LIST } from '@/entities/list/names';
 import { useChangeList, useLists } from '@/entities/list/queries';
 import { paths } from '@/shared/config/paths';
@@ -35,7 +34,7 @@ import { usePageTitle } from '@/shared/lib/usePageTitle';
 export function ListPage() {
   const { id = '' } = useParams();
   const lists = useLists();
-  const shelf = useShelf(useBooks(), '', true);
+  const shelf = useAllBooks();
   const being = useListBeing(id, lists.data?.lists);
   const { list, begun } = being;
   usePageTitle(list?.name);
@@ -105,9 +104,8 @@ export function ListPage() {
               list={list}
               editing={editing.on}
               onEdit={editing.turn}
-              kept={!begun}
               removable={!fixed}
-              onOpen={begun ? being.setOpen : undefined}
+              begun={begun ? being.setOpen : undefined}
             />
             <FormError
               message={(being.error ?? change.error)?.message ?? null}

@@ -1,5 +1,5 @@
-import { Router, type Request } from 'express';
-import { currentUser } from '../auth/middleware.js';
+import { Router } from 'express';
+import { currentUserId } from '../auth/middleware.js';
 import { parseBody } from '../lib/validation.js';
 import { countByPlace, getPlaces, savePlaces } from './repository.js';
 import { placesSchema } from './schemas.js';
@@ -8,12 +8,10 @@ import { placesSchema } from './schemas.js';
 // requireUser.
 export const placesRouter = Router();
 
-const me = (req: Request) => currentUser(req)._id;
-
 placesRouter.get('/', async (req, res) => {
   const [homes, counts] = await Promise.all([
-    getPlaces(me(req)),
-    countByPlace(me(req)),
+    getPlaces(currentUserId(req)),
+    countByPlace(currentUserId(req)),
   ]);
   res.json({ homes, counts });
 });
@@ -22,8 +20,8 @@ placesRouter.get('/', async (req, res) => {
 // it piece by piece
 placesRouter.put('/', async (req, res) => {
   const { homes, created } = await savePlaces(
-    me(req),
+    currentUserId(req),
     parseBody(placesSchema, req.body),
   );
-  res.json({ homes, counts: await countByPlace(me(req)), created });
+  res.json({ homes, counts: await countByPlace(currentUserId(req)), created });
 });

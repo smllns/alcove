@@ -25,6 +25,9 @@ export function BackToTop({
         // Over a bar floating at the foot of the screen, when there's one
         // (data-floating-bar)
         '[:root:has([data-floating-bar])_&]:bottom-24',
+        // Above the line at the foot of the page, when there's one
+        // (data-site-footer)
+        '[:root:has([data-site-footer])_&]:bottom-20',
         far ? 'opacity-100' : 'pointer-events-none translate-y-3 opacity-0',
         className,
       )}

@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
-import { gsap } from 'gsap';
+import { gsap } from '@/shared/lib/gsap';
 import { prefersReducedMotion, wait } from '@/shared/lib/motion';
 import { loadCovers } from './loadCovers';
 import { PhraseTicker } from './PhraseTicker';

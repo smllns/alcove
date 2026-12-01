@@ -3,9 +3,10 @@ import {
   useDeleteAllBooks,
   useLastImport,
 } from '@/entities/book/importQueries';
-import { useBooks } from '@/entities/book/queries';
+import { useBookTotal } from '@/entities/book/queries';
 import { UndoImportDialog } from '@/features/import-books';
 import { paths } from '@/shared/config/paths';
+import { cn } from '@/shared/lib/cn';
 import { longDate } from '@/shared/lib/dates';
 import { counted } from '@/shared/lib/plural';
 import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
@@ -15,10 +16,10 @@ import { SettingRow } from './SettingRow';
 
 // The library as a whole: books brought over from another site, the latest
 // import undone, every book taken away as a file (the server lays it out:
-// server/src/books/export.ts), and every book taken off at once, each
+// server/src/books/exportRoutes.ts), and every book taken off at once, each
 // after asking
 export function LibrarySettings() {
-  const total = useBooks().data?.pages[0]?.total ?? 0;
+  const total = useBookTotal() ?? 0;
   const last = useLastImport().data;
   const wipe = useDeleteAllBooks();
   const [asking, setAsking] = useState<'undo' | 'wipe' | null>(null);
@@ -68,7 +69,7 @@ export function LibrarySettings() {
             <button
               type='button'
               onClick={() => setAsking('wipe')}
-              className={`${rowLinkClass} hover:text-danger`}
+              className={cn(rowLinkClass, 'hover:text-danger')}
             >
               Delete all
             </button>

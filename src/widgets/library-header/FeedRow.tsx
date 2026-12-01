@@ -1,5 +1,4 @@
-import { asWork } from '@/entities/book/catalogueBook';
-import type { AddBookState } from '@/entities/book/types';
+import { asWork, bookOrWorkLink } from '@/entities/book/catalogueBook';
 import { BookCover } from '@/entities/book/ui/BookCover';
 import type { ActivityKind, FeedItem } from '@/entities/reader/types';
 import { Answer } from '@/entities/reader/ui/Answer';
@@ -78,12 +77,7 @@ export function FeedRow({
       </div>
       {book && (
         <TransitionLink
-          to={item.forYou ? paths.book(book.id) : paths.work(book.workKey)}
-          state={
-            item.forYou
-              ? undefined
-              : ({ work: asWork(book) } satisfies AddBookState)
-          }
+          {...bookOrWorkLink(item.forYou ? book.id : undefined, asWork(book))}
           onClick={onGo}
           aria-label={book.title}
           className='w-10 shrink-0'

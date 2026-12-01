@@ -1,4 +1,4 @@
-import { request, requestBlob } from '@/shared/api/http';
+import { request, requestBlob, requestField } from '@/shared/api/http';
 import type {
   AuthorFound,
   Book,
@@ -27,37 +27,29 @@ export function fetchBooks(after: string | null) {
 }
 
 // Every book the reader is reading now, newest first
-export const fetchReadingNow = async () =>
-  (await request<BooksPage>('/books?limit=100&reading=reading')).books;
+export const fetchReadingNow = () =>
+  requestField<Book[]>('/books?limit=100&reading=reading', 'books');
 
-export const addBook = async (input: BookInput) =>
-  (await request<{ book: Book }>('/books', { method: 'POST', body: input }))
-    .book;
+export const addBook = (input: BookInput) =>
+  requestField<Book>('/books', 'book', { method: 'POST', body: input });
 
-export const fetchBook = async (id: string) =>
-  (await request<{ book: Book }>(`/books/${id}`)).book;
+export const fetchBook = (id: string) =>
+  requestField<Book>(`/books/${id}`, 'book');
 
 // Everything about the book replaced by `input`
-export const updateBook = async (id: string, input: BookInput) =>
-  (
-    await request<{ book: Book }>(`/books/${id}`, {
-      method: 'PUT',
-      body: input,
-    })
-  ).book;
+export const updateBook = (id: string, input: BookInput) =>
+  requestField<Book>(`/books/${id}`, 'book', { method: 'PUT', body: input });
 
 export const deleteBook = (id: string) =>
   request<void>(`/books/${id}`, { method: 'DELETE' });
 
 // A work from the catalogue in short, by its key
-export const fetchWorkSummary = async (workKey: string) =>
-  (await request<{ work: CatalogueWork }>(`/lookup/works/${workKey}/summary`))
-    .work;
+export const fetchWorkSummary = (workKey: string) =>
+  requestField<CatalogueWork>(`/lookup/works/${workKey}/summary`, 'work');
 
 // The reader's own copy of a work, if they have one
-export const fetchOwnedWork = async (workKey: string) =>
-  (await request<{ bookId: string | null }>(`/books/by-work/${workKey}`))
-    .bookId;
+export const fetchOwnedWork = (workKey: string) =>
+  requestField<string | null>(`/books/by-work/${workKey}`, 'bookId');
 
 // What a search finds: the catalogue's books, the exact printing an ISBN
 // is of, and alcove's own printings Open Library doesn't know
@@ -68,19 +60,17 @@ export const searchCatalogue = (query: string) =>
     ours: OurEdition[];
   }>(`/lookup/search?q=${encodeURIComponent(query)}`);
 
-export const searchAuthors = async (query: string) =>
-  (
-    await request<{ authors: AuthorFound[] }>(
-      `/lookup/authors?q=${encodeURIComponent(query)}`,
-    )
-  ).authors;
+export const searchAuthors = (query: string) =>
+  requestField<AuthorFound[]>(
+    `/lookup/authors?q=${encodeURIComponent(query)}`,
+    'authors',
+  );
 
-export const fetchEditions = async (workKey: string) =>
-  (
-    await request<{ editions: CatalogueEdition[] }>(
-      `/lookup/works/${workKey}/editions`,
-    )
-  ).editions;
+export const fetchEditions = (workKey: string) =>
+  requestField<CatalogueEdition[]>(
+    `/lookup/works/${workKey}/editions`,
+    'editions',
+  );
 
 // What the book is about, as the catalogue describes it (null if it
 // doesn't), and the genres its subjects point to
@@ -95,12 +85,11 @@ export const fetchWorkDetails = (workKey: string) =>
   }>(`/lookup/works/${workKey}`);
 
 // How the catalogue's readers rate the book; null if none have
-export const fetchWorkRatings = async (workKey: string) =>
-  (
-    await request<{ ratings: CatalogueRatings | null }>(
-      `/lookup/works/${workKey}/ratings`,
-    )
-  ).ratings;
+export const fetchWorkRatings = (workKey: string) =>
+  requestField<CatalogueRatings | null>(
+    `/lookup/works/${workKey}/ratings`,
+    'ratings',
+  );
 
 // Who wrote the book, told of in a language the reader reads (null if
 // neither the catalogue nor Wikipedia says)
@@ -131,7 +120,7 @@ export const fetchSimilarBooks = (workKey: string) =>
 // Lists readers have made on Open Library that hold the book: the most
 // popular few
 export const fetchWorkLists = (workKey: string) =>
-  request<{ lists: ReadersList[] }>(`/lookup/works/${workKey}/lists`);
+  requestField<ReadersList[]>(`/lookup/works/${workKey}/lists`, 'lists');
 
 // Lines from the book, gathered on Wikiquote, and the page they're from
 export const fetchBookQuotes = (title: string, author: string) =>
@@ -140,13 +129,11 @@ export const fetchBookQuotes = (title: string, author: string) =>
   );
 
 // `image` is a data URL, already shrunk in the browser
-export const uploadCover = async (image: string) =>
-  (
-    await request<{ url: string }>('/uploads/cover', {
-      method: 'POST',
-      body: { image },
-    })
-  ).url;
+export const uploadCover = (image: string) =>
+  requestField<string>('/uploads/cover', 'url', {
+    method: 'POST',
+    body: { image },
+  });
 
 // The picture at a link someone found, fetched by the server (sites rarely
 // let the browser read their images), to be shrunk and uploaded like a photo
@@ -157,5 +144,5 @@ export const fetchCoverFromLink = (url: string) =>
 export const discardCover = (url: string) =>
   request<void>('/uploads/cover/discard', { method: 'POST', body: { url } });
 
-export const fetchUploadsEnabled = async () =>
-  (await request<{ enabled: boolean }>('/uploads/status')).enabled;
+export const fetchUploadsEnabled = () =>
+  requestField<boolean>('/uploads/status', 'enabled');

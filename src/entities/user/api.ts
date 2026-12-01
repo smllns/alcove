@@ -1,7 +1,9 @@
-import { ApiError, request } from '@/shared/api/http';
+import { ApiError, request, requestField } from '@/shared/api/http';
 import type { Privacy, Reader, User } from './types';
 
-type UserResponse = { user: User };
+// The user an answer gives back
+const userFrom = (path: string, method: string, body: unknown) =>
+  requestField<User>(path, 'user', { method, body });
 
 export type LoginInput = { email: string; password: string };
 export type RegisterInput = LoginInput & { username: string };
@@ -9,24 +11,18 @@ export type RegisterInput = LoginInput & { username: string };
 // The signed-in user, or null for a guest
 export async function fetchCurrentUser() {
   try {
-    return (await request<UserResponse>('/auth/me')).user;
+    return await requestField<User>('/auth/me', 'user');
   } catch (err) {
     if (err instanceof ApiError && err.status === 401) return null;
     throw err;
   }
 }
 
-export const login = async (input: LoginInput) =>
-  (await request<UserResponse>('/auth/login', { method: 'POST', body: input }))
-    .user;
+export const login = (input: LoginInput) =>
+  userFrom('/auth/login', 'POST', input);
 
-export const register = async (input: RegisterInput) =>
-  (
-    await request<UserResponse>('/auth/register', {
-      method: 'POST',
-      body: input,
-    })
-  ).user;
+export const register = (input: RegisterInput) =>
+  userFrom('/auth/register', 'POST', input);
 
 export const logout = () => request<void>('/auth/logout', { method: 'POST' });
 
@@ -35,82 +31,37 @@ export const logout = () => request<void>('/auth/logout', { method: 'POST' });
 export const forgotPassword = (email: string) =>
   request<void>('/auth/forgot', { method: 'POST', body: { email } });
 
-export const resetPassword = async (token: string, password: string) =>
-  (
-    await request<UserResponse>('/auth/reset', {
-      method: 'POST',
-      body: { token, password },
-    })
-  ).user;
+export const resetPassword = (token: string, password: string) =>
+  userFrom('/auth/reset', 'POST', { token, password });
 
 // Account settings. Each returns the updated user where there is one.
 
-export const updateName = async (name: string) =>
-  (
-    await request<UserResponse>('/account/name', {
-      method: 'PATCH',
-      body: { name },
-    })
-  ).user;
+export const updateName = (name: string) =>
+  userFrom('/account/name', 'PATCH', { name });
 
 // Their favourite books, by id, first to last (up to four of their own)
-export const updateFavourites = async (books: string[]) =>
-  (
-    await request<UserResponse>('/account/favourites', {
-      method: 'PATCH',
-      body: { books },
-    })
-  ).user;
+export const updateFavourites = (books: string[]) =>
+  userFrom('/account/favourites', 'PATCH', { books });
 
 // How many books the reader means to read in `year`, or (null) no goal
-export const updateGoal = async (year: number, books: number | null) =>
-  (
-    await request<UserResponse>('/account/goal', {
-      method: 'PATCH',
-      body: { year, books },
-    })
-  ).user;
+export const updateGoal = (year: number, books: number | null) =>
+  userFrom('/account/goal', 'PATCH', { year, books });
 
-export const updateAbout = async (about: string) =>
-  (
-    await request<UserResponse>('/account/about', {
-      method: 'PATCH',
-      body: { about },
-    })
-  ).user;
+export const updateAbout = (about: string) =>
+  userFrom('/account/about', 'PATCH', { about });
 
 // Their photo, uploaded first, or none
-export const updateAvatar = async (url: string | null) =>
-  (
-    await request<UserResponse>('/account/avatar', {
-      method: 'PATCH',
-      body: { url },
-    })
-  ).user;
+export const updateAvatar = (url: string | null) =>
+  userFrom('/account/avatar', 'PATCH', { url });
 
-export const updatePrivacy = async (change: Partial<Privacy>) =>
-  (
-    await request<UserResponse>('/account/privacy', {
-      method: 'PATCH',
-      body: change,
-    })
-  ).user;
+export const updatePrivacy = (change: Partial<Privacy>) =>
+  userFrom('/account/privacy', 'PATCH', change);
 
-export const updateUsername = async (username: string) =>
-  (
-    await request<UserResponse>('/account/username', {
-      method: 'PATCH',
-      body: { username },
-    })
-  ).user;
+export const updateUsername = (username: string) =>
+  userFrom('/account/username', 'PATCH', { username });
 
-export const updateEmail = async (input: { email: string; password: string }) =>
-  (
-    await request<UserResponse>('/account/email', {
-      method: 'PATCH',
-      body: input,
-    })
-  ).user;
+export const updateEmail = (input: { email: string; password: string }) =>
+  userFrom('/account/email', 'PATCH', input);
 
 // Also signs every other device out
 export const updatePassword = (input: {
@@ -122,9 +73,8 @@ export const deleteAccount = (password: string) =>
   request<void>('/account', { method: 'DELETE', body: { password } });
 
 // Readers by @username or name
-export const searchReaders = async (query: string) =>
-  (
-    await request<{ readers: Reader[] }>(
-      `/users/search?q=${encodeURIComponent(query)}`,
-    )
-  ).readers;
+export const searchReaders = (query: string) =>
+  requestField<Reader[]>(
+    `/users/search?q=${encodeURIComponent(query)}`,
+    'readers',
+  );

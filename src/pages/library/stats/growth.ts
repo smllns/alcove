@@ -9,7 +9,7 @@ import { byOption } from '@/entities/book/tallies';
 // rest has no such day, and doesn't count)
 
 type When = { year: number; month: number };
-export type DaysOf = (book: Book) => When[];
+type DaysOf = (book: Book) => When[];
 
 // A calendar day as the book's details keep it, YYYY-MM-DD
 const when = (day?: string): When | null =>

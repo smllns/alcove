@@ -1,4 +1,4 @@
-import { request } from '@/shared/api/http';
+import { request, requestField } from '@/shared/api/http';
 
 // This device taking alcove's notifications (a heart on the reader's
 // review, a follow, alcove's news), through its browser's push service,
@@ -27,8 +27,8 @@ export function registerWorker() {
 
 // The key push services take alcove's messages by; none when the server
 // sends none
-export const fetchPushKey = async () =>
-  (await request<{ key: string | null }>('/push/key')).key;
+export const fetchPushKey = () =>
+  requestField<string | null>('/push/key', 'key');
 
 // What this device's push service knows it by, if it takes them now
 export async function deviceSubscription() {

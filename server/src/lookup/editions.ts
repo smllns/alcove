@@ -1,12 +1,13 @@
 import type { BookFormat } from '../db.js';
 import { bookFormat, isDigital } from './format.js';
-import { cleanIsbn, coverUrl, fromOpenLibrary, yearOf } from './openLibrary.js';
+import { coverUrl, fromOpenLibrary, yearOf } from './openLibrary.js';
+import { cleanIsbn } from './isbn.js';
 
 // The editions of a book, from Open Library: each printing of it, to pick
 // the reader's copy from
 
 // One specific printing
-export type EditionResult = {
+type EditionResult = {
   editionKey: string;
   title: string;
   subtitle?: string;

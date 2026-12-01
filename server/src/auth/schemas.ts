@@ -2,6 +2,9 @@ import { z } from 'zod';
 
 // Field rules, shared by sign-up and account settings
 
+// What a username may be: 3 to 20 lowercase letters, figures or _
+export const USERNAME = /^[a-z0-9_]{3,20}$/;
+
 // Lowercase, and without the @ it's shown with, should it be typed too
 export const usernameField = z
   .string()
@@ -9,12 +12,7 @@ export const usernameField = z
   .toLowerCase()
   .transform((name) => name.replace(/^@/, ''))
   .pipe(
-    z
-      .string()
-      .regex(
-        /^[a-z0-9_]{3,20}$/,
-        'Use 3 to 20 letters, numbers or underscores.',
-      ),
+    z.string().regex(USERNAME, 'Use 3 to 20 letters, numbers or underscores.'),
   );
 
 export const emailField = z

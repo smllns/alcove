@@ -1,7 +1,7 @@
 import { cn } from '@/shared/lib/cn';
 import { choiceClass } from '@/shared/ui/buttonStyles';
 import { TextField } from '@/shared/ui/TextField';
-import type { DraftForm } from './BookForm';
+import type { DraftForm } from './draft';
 import { startingWith, useOwnAuthors } from './ownNames';
 
 // How many of the reader's writers are offered at once

@@ -133,11 +133,10 @@ export type ReadersListPage = {
   books?: number;
 };
 
-// Who wrote a book, as the catalogue knows them. `wikipedia`: the article
-// the lines about them come from, when they do, to credit.
 // Who wrote a book. `key`: theirs in the catalogue, unless only Wikipedia
-// knows them; `bioLanguage`: what the lines about them are written in,
-// when they're from Wikipedia ("en", "ru")
+// knows them; `wikipedia`: the article the lines about them come from,
+// when they do, to credit; `bioLanguage`: what those lines are written
+// in ("en", "ru")
 export type CatalogueAuthor = {
   key?: string;
   name: string;
@@ -184,10 +183,8 @@ export type CatalogueEdition = {
   coverUrl?: string;
 };
 
-// How the catalogue's readers rate a book: the average out of five, and
-// how many of them rated it
-// How readers rate a book: the catalogue's and alcove's together, and how
-// many of them gave it here
+// How readers rate a book: the average out of five and how many rated it,
+// the catalogue's and alcove's together, and how many of them gave it here
 export type CatalogueRatings = {
   average: number;
   count: number;

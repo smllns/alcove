@@ -1,8 +1,8 @@
-import { ObjectId } from 'mongodb';
+import type { ObjectId } from 'mongodb';
 import { lists, type ListedWorkNode } from '../db.js';
 import type { WantedBook } from '../books/schemas.js';
-import { changeListWorks, getLists } from './repository.js';
-import { TYPED } from './typedKey.js';
+import { changeListWorks, getLists, pullFromAllLists } from './repository.js';
+import { newTypedKey } from './typedKey.js';
 
 // Books wanted that the catalogue doesn't have, typed in by hand and kept
 // in a list (typed-…): put in, changed, and taken out of every list as a
@@ -26,7 +26,7 @@ const listed = (
 // A book typed in put at the end of list `id`: its key, or why it wasn't
 // ('missing', 'full', as changeListWorks)
 export async function putTyped(userId: ObjectId, id: string, book: WantedBook) {
-  const workKey = `${TYPED}${new ObjectId().toHexString()}`;
+  const workKey = newTypedKey();
   const result = await changeListWorks(userId, id, [listed(workKey, book)], []);
   return result === 'changed' ? { workKey } : result;
 }
@@ -67,13 +67,6 @@ export async function takeTyped(userId: ObjectId, workKey: string) {
   const ids = (await getLists(userId))
     .filter((list) => list.works?.some((work) => work.workKey === workKey))
     .map((list) => list.id);
-  if (ids.length)
-    await lists().updateOne(
-      { _id: userId },
-      {
-        $pull: { 'lists.$[].works': { workKey } },
-        $set: { updatedAt: new Date() },
-      },
-    );
+  if (ids.length) await pullFromAllLists(userId, { workKey });
   return ids;
 }

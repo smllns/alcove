@@ -6,7 +6,7 @@ import type { PlaceRef } from './places.js';
 // made: every copy cost one of the storage's few counted operations a
 // month). The last two are files in our own storage.
 export const coverSources = ['openlibrary', 'upload', 'mirror'] as const;
-export type CoverSource = (typeof coverSources)[number];
+type CoverSource = (typeof coverSources)[number];
 export const storedCoverSources: CoverSource[] = ['upload', 'mirror'];
 
 // On the reader's shelf, lent to someone, or someone else's book on loan

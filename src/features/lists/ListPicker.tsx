@@ -1,9 +1,7 @@
 import { useListChoice } from './useListChoice';
-import { cn } from '@/shared/lib/cn';
-import { choiceClass } from '@/shared/ui/buttonStyles';
-import { labelClass } from '@/shared/ui/fieldStyles';
 import { FormError } from '@/shared/ui/FormError';
 import { AddOwnPill } from '@/shared/ui/AddOwnPill';
+import { TogglePills } from '@/shared/ui/TogglePills';
 
 // The reader's lists as pills to toggle the book in and out of, and a new
 // one made on the spot, the book put in it at once
@@ -22,25 +20,19 @@ export function ListPicker({
 
   return (
     // A fieldset grows to its widest pill unless told otherwise
-    <fieldset className='min-w-0'>
-      <legend className={cn('mb-3', labelClass)}>Lists</legend>
-      <div className='flex flex-wrap items-center gap-2'>
-        {lists.map((list) => {
-          const on = chosen.has(list.id);
-          return (
-            <button
-              key={list.id}
-              type='button'
-              aria-pressed={on}
-              onClick={() => toggle(list.id)}
-              // A long name is cut short rather than reach past the screen
-              title={list.name}
-              className={cn(choiceClass(on), 'max-w-full py-1.5')}
-            >
-              <span className='block truncate'>{list.name}</span>
-            </button>
-          );
-        })}
+    <TogglePills
+      className='min-w-0'
+      legend='Lists'
+      // A long name is cut short rather than reach past the screen
+      pills={lists.map((list) => ({
+        key: list.id,
+        label: <span className='block truncate'>{list.name}</span>,
+        on: chosen.has(list.id),
+        title: list.name,
+      }))}
+      onToggle={toggle}
+      pillClassName='max-w-full py-1.5'
+      last={
         <AddOwnPill
           onAdd={(typed) => void addNew(typed).catch(() => {})}
           placeholder='Its name, then Enter'
@@ -50,8 +42,9 @@ export function ListPicker({
         >
           {lists.length ? 'New list' : 'Start a list'}
         </AddOwnPill>
-      </div>
+      }
+    >
       <FormError message={failed} small className='mt-2' />
-    </fieldset>
+    </TogglePills>
   );
 }

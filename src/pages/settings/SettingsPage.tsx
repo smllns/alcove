@@ -2,12 +2,12 @@ import { useLayoutEffect, useState } from 'react';
 import { useLocation } from 'react-router';
 import { useReadingAt } from '@/shared/lib/useReadingAt';
 import { PageContents } from '@/shared/ui/PageContents';
-import { useAuth } from '@/features/auth';
+import { useAuth } from '@/entities/user/useAuth';
 import { paths } from '@/shared/config/paths';
 import { BackToTop } from '@/shared/ui/BackToTop';
 import { BackLink } from '@/shared/ui/BackLink';
 import { InnerPage } from '@/shared/ui/InnerPage';
-import { Eyebrow, PageTitle } from '@/shared/ui/PageHeading';
+import { Eyebrow, PageTitle, Rise } from '@/shared/ui/PageHeading';
 import { TransitionLink } from '@/shared/ui/TransitionLink';
 import { DeleteAccount } from './DeleteAccount';
 import { LibrarySettings } from './LibrarySettings';
@@ -68,17 +68,14 @@ export function SettingsPage() {
               Your account
             </PageTitle>
           </div>
-          <div
-            className='mt-8 animate-rise max-lg:hidden'
-            style={{ animationDelay: '160ms' }}
-          >
+          <Rise delay={160} className='mt-8 max-lg:hidden'>
             <PageContents
               label='Settings'
               parts={parts}
               shown={shown}
               onGo={goTo}
             />
-          </div>
+          </Rise>
         </div>
 
         <div className='flex min-w-0 flex-col gap-10'>
@@ -119,7 +116,7 @@ export function SettingsPage() {
             <LibrarySettings />
           </SettingsGroup>
           <SignInGroup user={user} delay={delay(5)} />
-          <DeleteAccount id='leaving' delay={delay(6)} />
+          <DeleteAccount delay={delay(6)} />
         </div>
       </div>
       <BackToTop after={top} />

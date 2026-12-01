@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { LogOut } from 'lucide-react';
-import { useAuth, useLeaveForHome } from '@/features/auth';
+import { useAuth } from '@/entities/user/useAuth';
+import { useLeaveForHome } from '@/features/auth';
 import { Button } from '@/shared/ui/Button';
 import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
 

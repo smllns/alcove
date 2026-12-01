@@ -3,12 +3,13 @@ import { Navigate, useParams } from 'react-router';
 import type { ReaderPage } from '@/entities/reader/types';
 import { useReader } from '@/entities/reader/queries';
 import { callName } from '@/entities/user/types';
-import { useAuth } from '@/features/auth';
+import { useAuth } from '@/entities/user/useAuth';
 import { paths } from '@/shared/config/paths';
 import { cn } from '@/shared/lib/cn';
+import { SiteFooter } from '@/shared/ui/SiteFooter';
 import { BackLink } from '@/shared/ui/BackLink';
 import { BackToTop } from '@/shared/ui/BackToTop';
-import { FormError } from '@/shared/ui/FormError';
+import { SectionError } from '@/shared/ui/FormError';
 import { Loading } from '@/shared/ui/Loading';
 import { pageWidthClass } from '@/shared/ui/surfaces';
 import { LibraryHeader, LibraryNav } from '@/widgets/library-header';
@@ -18,8 +19,9 @@ import { usePageTitle } from '@/shared/lib/usePageTitle';
 // library's header and tabs (none of them open), the way back, and what's
 // drawn of them (`children`) once they're here, and once that's scrolled
 // away, a way back up. The reader's own goes to `own`, their own page of
-// it, the tab named after them (`title`). `backBeside`: the way back is the page's own to place on a wide
-// screen (over the photo, staying with it); here only on narrower ones.
+// it, the tab named after them (`title`). `backBeside`: the way back is
+// the page's own to place on a wide screen (over the photo, staying with
+// it); here only on narrower ones.
 export function ReaderFrame({
   own,
   title,
@@ -50,10 +52,7 @@ export function ReaderFrame({
           </div>
           <span ref={setTop} aria-hidden className='block h-px' />
           {reader.isError ? (
-            <FormError
-              message={reader.error.message}
-              className='py-10 text-center'
-            />
+            <SectionError message={reader.error.message} />
           ) : !reader.data ? (
             <Loading />
           ) : (
@@ -62,6 +61,7 @@ export function ReaderFrame({
         </div>
       </div>
       <BackToTop after={top} />
+      <SiteFooter />
     </main>
   );
 }

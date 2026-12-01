@@ -1,5 +1,5 @@
 import { useLocation } from 'react-router';
-import { useAuth } from '@/features/auth';
+import { useAuth } from '@/entities/user/useAuth';
 import { useForm } from '@/shared/lib/useForm';
 import { useTransitionNavigate } from '@/shared/lib/useTransitionNavigate';
 import type { AuthMode } from './authCopy';

@@ -191,6 +191,7 @@ src/
   pages/          One folder per screen; page-only components live here
     landing/        Start page: hero, 3D books, preloader
     auth/           Log in and sign up
+    password/       Asking for a reset link, choosing a new password
     welcome/        First steps after signing up: setting up places
     library/        The library's sections, one page for all of them
       views/          Grid, list, search, orders
@@ -216,7 +217,8 @@ src/
     book-search/    Finding a book among one's own or the catalogue's
     list-pile/      A list drawn as a pile of books
   features/       Self-contained pieces of UI with behaviour of their own
-    auth/           Who's signed in, route guards, saving a change to them
+    auth/           Signing in and out (AuthProvider), route guards, a
+                    guest's ask to join
     edit-profile/   Editing the reader's page in place: photo, privacy
     places/         Editing homes, rooms, bookcases and shelves; picking one
     move-books/     Moving books between shelves
@@ -226,9 +228,12 @@ src/
     scan-isbn/      The camera reading a barcode
     remove-book/
     mark-reading/   Where the reader is with a book, from any book: the sheet
-    book-scene/     3D floating books: model, motion, lighting, canvas textures
+    book-scene/     3D floating books: model, motion, lighting, canvas textures;
+                    the landing's demo books and their covers loading
   entities/       Domain types, API calls, query hooks and small UI
     book/  list/  place/  user/  reader/  news/
+                    (user/ also holds who's signed in: useAuth,
+                    useUserChange)
   shared/         No knowledge of books or pages
     api/            fetch wrapper and ApiError
     config/         paths.ts: every address in the app, in one place
@@ -322,8 +327,9 @@ server/src/
   db.ts           Mongo client, collections
   indexes.ts      Each collection's indexes, made as the server connects
   migrations.ts   One-time data changes, each run once and marked in `meta`
-  models/         The documents kept: books, lists, places, follows,
-                  activity, likes, news, the catalogue
+  models/         The documents kept: readers, sessions, books, lists,
+                  places, follows, activity, likes, news, the catalogue,
+                  what's looked up
   auth/           Register, log in, log out, current user; sessions
   account/        Username, name, about, photo, favourites, privacy, email,
                   password; deleting the account
@@ -345,7 +351,8 @@ server/src/
   pages/          The app's page for a reader, a book or a writer, saying
                   what's on it, for link cards and search engines; the
                   sitemap
-  lib/            Password hashing, rate limits, validation, error responses
+  lib/            Password hashing, tokens, rate limits, validation, error
+                  responses, text and collection helpers
 ```
 
 **Privacy** (`users/privacy.ts`): each part of a reader's page (books,
@@ -409,7 +416,7 @@ wrote of a book (`/users/reviews`), their own books (`/users/books/:id`,
 | GET    | `/lists/saved`                        |                                           | `{ saved }`: other readers' lists kept          |
 | PUT    | `/lists/saved`                        | `{ kind, ref, name, books, works }`       | `{ saved }`                                     |
 | DELETE | `/lists/saved?kind=&ref=`             |                                           | `{ saved }`                                     |
-| GET    | `/lookup/search?q=`                   | title, author or ISBN                     | `{ results, isbnEdition }`                      |
+| GET    | `/lookup/search?q=`                   | title, author or ISBN                     | `{ results, isbnEdition, ours }`                |
 | GET    | `/lookup/authors?q=`                  |                                           | `{ authors }`, writers by name                  |
 | GET    | `/lookup/works/:key/editions`         |                                           | `{ editions }`, best first                      |
 | GET    | `/lookup/works/:key/summary`          |                                           | `{ work }`: title, authors, cover               |
@@ -471,12 +478,14 @@ posts, and login/register allow 20 tries per 15 minutes per IP.
 
 In development Vite proxies `/api` to the API, so the browser sees one origin.
 
-On the client, `shared/api/http.ts` wraps fetch, `entities/*/api.ts` have the
-calls and `entities/*/queries.ts` the TanStack Query hooks, and
-`features/auth` holds `AuthProvider`, `useAuth()`, `useUserChange()`, the
-route guards (`RequireAuth`, `GuestOnly`) used in `app/router.tsx`, and for
-guests the ask to join (`JoinHost`, `useMembersOnly`) that comes back to the
-page once they're in (`useComeBack`). What asks only for a reader's own
+On the client, `shared/api/http.ts` wraps fetch (`requestField` for an
+answer that wraps what's wanted in one field, like `{ lists }`),
+`entities/*/api.ts` have the calls and `entities/*/queries.ts` the TanStack
+Query hooks. `entities/user` holds `useAuth()` and `useUserChange()`, and
+`features/auth` holds `AuthProvider`, the route guards (`RequireAuth`,
+`GuestOnly`) used in `app/router.tsx`, and for guests the ask to join
+(`JoinHost`, `useMembersOnly`) that comes back to the page once they're in
+(`useComeBack`). What asks only for a reader's own
 things waits for one to be signed in (`useSignedIn`, `shared/lib/session`).
 
 ## Theme and accessibility
@@ -519,7 +528,9 @@ do.
   turn like pages; My books and Stats drop a sheet while they load.
 - **Within a page**: GSAP (`shared/lib/gsap.ts`) for anything choreographed,
   like books moving between shelves (`features/move-books/useBookMoves.ts`)
-  or a cover flying to its book's page (`features/open-book`).
+  or a cover flying to its book's page (`features/open-book`);
+  `inViewTransition(kind, update)` (`shared/lib/pageTransition.ts`) for a
+  change in place as a View Transition, as the theme's reveal does.
 - **Nothing jumps or blinks**: what comes and goes fades or folds
   (`Collapse`, `SmoothHeight`, `Fold`), anything floating keeps its room, and
   nothing pulses or blinks to draw the eye.
@@ -531,27 +542,39 @@ or logic:
 
 - **Page top**: `<BackLink to=… returns />`, then `<Eyebrow>`, `<PageTitle>`,
   `<Lead>` from `PageHeading`. Each takes `rise={ms}` for the fade-up
-  entrance. `InnerPage` is a whole page one step in from the library;
-  `TitledSection` and `ScaleHeading` head a part of one.
+  entrance; `<Rise delay={ms}>` gives anything else the same entrance, and
+  `PageHeading` sets all three at once. `InnerPage` is a whole page one step
+  in from the library; `TitledSection` and `ScaleHeading` head a part of one.
+  `ShareButton` hands on a page anyone may open (a book, a writer, a list;
+  `useShare` under it).
+  `SiteFooter` ends the start page and the library's pages but the shelves
+  (alcove's name, who made it, LinkedIn, GitHub, mail).
+  `MessagePage` is a page that only says something (not found, an error);
+  `AuthColumn` the column of the sign-in and password pages.
 - **Surfaces** (`surfaces.ts`): `floatingClass` / `capsuleClass` for controls
   over the content, `raisedClass` for menus, `sheetClass` for big frosted
   sheets, `paperClass`, `outlineCardClass`, `pageWidthClass`.
 - **Buttons**: `<Button>` and `<ButtonLink>` with `variant` `primary`,
   `secondary`, `pill`, `solidPill` or `danger`; `IconButton`; `MoreToggle`;
-  `ChoiceCapsule` (`stretch` to fill its row), `ChoiceToggle` and
-  `choiceClass` for choices; `textLinkClass` for words in a line of text
-  that lead somewhere.
+  `ChoiceCapsule` (`stretch` to fill its row), `ChoiceToggle`, `TogglePills`
+  and `choiceClass` for choices; `textLinkClass` for words in a line of text
+  that lead somewhere. `FloatingBar` with `BarPill` and `BarAction` for the
+  bar along the bottom while books are picked.
 - **Over the page**: `Modal` (built on `<dialog>`, moved with GSAP:
   `motion` `rise`, `sheet` or `slide`; from below on a phone, pulled back
   down by its top, `usePullDown`), `ConfirmDialog`, `Drawer`
   (slides in from the right, or the bottom on a phone), `Popover` and
-  `PopoverSearch`, `Tooltip`.
+  `PopoverSearch`, `MenuPopover` (with `usePopoverMenu` from `shared/lib` for
+  its button),
+  `Tooltip`.
 - **Forms**: `useForm(initial, submit)` from `shared/lib/useForm` gives field
   props, server errors per field, a general error and a short "saved" state.
   Fields: `TextField` (`leading` for a fixed start, like `@`),
   `PasswordField`, `TextArea` (`short` to start one line high), `Select`,
-  `DateField`, `FormError`; `Collapse` to reveal extra ones. `errorText(err,
-fallback)` turns a failure into words.
+  `DateField`, `FormError` (`SectionError` for a part that didn't load),
+  `InlineEntryRow` for naming something new in place; `Collapse` to reveal
+  extra ones, `useFoldAway` to fold one away before it goes.
+  `errorText(err, fallback)` turns a failure into words.
 - **Readers and books**: `Avatar` (`sm`, `md`…), `Portrait`, `Stars`,
   `StarRating`; `BookCover`, `BookLine` and `ReadersRating` in
   `entities/book/ui`; `ReaderLine` in `entities/user/ui`.
@@ -559,6 +582,10 @@ fallback)` turns a failure into words.
   drag, long press on touch, Alt+arrows, items sliding into place),
   `usePanZoom` (dragging and pinching, as the sky and the photo cropper do),
   `useMasonry`, `useMeasured`, `useLongPress`, `useSwipeAway`, `useTapAway`.
+- **Remembering and typing**: `readOwn` / `storeOwn` (`shared/lib/storage`)
+  and `useOwnChoice` (`shared/lib/useOwnChoice`) keep a reader's choice on
+  this device; `useTypedQuery`
+  waits for the typing to settle before searching.
 - **Moving between pages**: `TransitionLink` / `ButtonLink` /
   `useTransitionNavigate`; `useGoBack(fallback)` goes back the way the reader
   came. Addresses only from `shared/config/paths.ts`. To end a session and go
@@ -568,7 +595,10 @@ fallback)` turns a failure into words.
 - **Writers**: `writerKey(name)` and `namesWriter` (`entities/book/writers.ts`)
   tell whether two names are one writer; a list worked out from them should
   depend on `useWritersKnown()`, so it's redrawn when alcove learns two names
-  are the same person.
+  are the same person. `inCatalogue`, `isTyped` and `isReadersOwn`
+  (`shared/lib/workKeys`) tell from a work's key where the work is from.
+- **Drawings**: `HatchPattern` (`shared/ui/drawing`) is the hatch an
+  architect's section fills the ground and what's cut through with.
 
 ## Adding a page
 
@@ -576,5 +606,6 @@ Create `src/pages/<name>/<Name>Page.tsx`, add it to `src/app/router.tsx`
 (under `LibraryPages`: inside `RequireAuth` if it's a reader's own, beside
 it if a guest may look at it too) with its address in
 `shared/config/paths.ts`, name its tab (`usePageTitle`), start it with
-`InnerPage` or `LibraryHeader`, and build it from `shared/ui`. Anything another page will need too goes down to
-`widgets/`, `features/`, `entities/` or `shared/`, not into the page folder.
+`InnerPage` or `LibraryHeader`, and build it from `shared/ui`. Anything
+another page will need too goes down to `widgets/`, `features/`, `entities/`
+or `shared/`, not into the page folder.

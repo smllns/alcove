@@ -12,8 +12,9 @@ import type { ListChanges } from './useListChanges';
 // The list a list's page is of (`id` its address's): one of the reader's,
 // or one only being begun (at paths.newList), under a name of its own for
 // now and kept nowhere. That one's made (`make`) once something's done in
-// it, its name typed, a line said about it or a book put in, and its page's address becomes its
-// own, the page staying as it is; left before then, it was never made.
+// it, its name typed, a line said about it or a book put in, and its
+// page's address becomes its own, the page staying as it is; left before
+// then, it was never made.
 // Books put in it before it's made wait with it (`early`, useBegunBooks),
 // and whether it's to be public, public unless chosen otherwise (`open`).
 export function useListBeing(id: string, lists: BookList[] | undefined) {

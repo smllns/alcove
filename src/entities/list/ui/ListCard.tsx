@@ -1,4 +1,4 @@
-import { clothFor } from '@/entities/book/coverImage';
+import { clothFor } from '@/shared/lib/cloth';
 import { cn } from '@/shared/lib/cn';
 import { counted } from '@/shared/lib/plural';
 import { outlineCardClass } from '@/shared/ui/surfaces';

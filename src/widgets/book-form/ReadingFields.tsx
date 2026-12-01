@@ -4,7 +4,7 @@ import type { ReadingState } from '@/entities/book/types';
 import { Choices } from '@/shared/ui/Choices';
 import { Collapse } from '@/shared/ui/Collapse';
 import { DateField } from '@/shared/ui/DateField';
-import type { DraftForm } from './BookForm';
+import type { DraftForm } from './draft';
 import { startOfSpan } from './dayRange';
 
 // Whether the reader has read it, and from when to when (picked as

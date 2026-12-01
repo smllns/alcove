@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getCachedCover, loadCover } from '@/entities/book/covers';
+import { getCachedCover, loadCover } from './covers';
 
 // Usually already cached by a preloader; until it arrives the book wears a typographic cover
 export function useCoverImage(cover: string) {

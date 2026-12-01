@@ -1,12 +1,15 @@
 import { lifespan } from '@/entities/book/authors';
 import type { CatalogueAuthor } from '@/entities/book/types';
 import { cn } from '@/shared/lib/cn';
+import { paths } from '@/shared/config/paths';
+import { ShareButton } from '@/shared/ui/ShareButton';
 import { Spinner } from '@/shared/ui/Spinner';
 import { Portrait } from '@/shared/ui/Portrait';
 
 // Who a writer was, beside their page as a book's cover is beside its: their
 // photo (Portrait), their name, as the reader's books have it, their
-// years and how many of their books the reader has. A spinner after the years
+// years, how many of their books the reader has, and a way to hand the
+// page on. A spinner after the years
 // while they're on their way; every line keeps its place all along, so nothing
 // moves.
 export function AuthorHeading({
@@ -60,6 +63,11 @@ export function AuthorHeading({
       >
         {shelved}
       </p>
+      <ShareButton
+        path={paths.author(name)}
+        title={name}
+        className='mt-4 self-center lg:self-start'
+      />
     </div>
   );
 }

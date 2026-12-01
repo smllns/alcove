@@ -29,6 +29,14 @@ export function objectIdOr(raw: unknown, missing: () => HttpError) {
   return new ObjectId(raw);
 }
 
+// A pattern without the ^ and $ that hold it to the whole of the text
+export const patternBody = (pattern: RegExp) =>
+  pattern.source.replace(/^\^|\$$/g, '');
+
+// Text that's the whole of any one of `patterns`
+export const anyOf = (...patterns: RegExp[]) =>
+  new RegExp(`^(${patterns.map(patternBody).join('|')})$`);
+
 // One of the address's ?key= values as plain text: trimmed, and no longer
 // than `max`, so an endless one costs nothing
 export const queryText = (req: Request, key: string, max: number) =>

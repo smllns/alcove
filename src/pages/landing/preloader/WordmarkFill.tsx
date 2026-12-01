@@ -1,5 +1,5 @@
 import { useImperativeHandle, useLayoutEffect, useRef, type Ref } from 'react';
-import { gsap } from 'gsap';
+import { gsap } from '@/shared/lib/gsap';
 import { prefersReducedMotion } from '@/shared/lib/motion';
 import { WAVE_AMP, WAVE_PERIOD, wavePath } from './wave';
 

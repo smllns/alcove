@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/shared/lib/cn';
+import { SiteFooter } from '@/shared/ui/SiteFooter';
 import { pageWidthClass } from '@/shared/ui/surfaces';
 import { BackLink } from '@/shared/ui/BackLink';
 import { LibraryHeader, LibraryNav } from '@/widgets/library-header';
@@ -12,6 +13,7 @@ export function BookFrame({
   wide = false,
   backdrop,
   backBeside = false,
+  footed = false,
   children,
 }: {
   // Where Back goes when there's nowhere to go back to
@@ -22,7 +24,10 @@ export function BookFrame({
   // Back is the page's own to place on a wide screen (beside the content
   // rather than above it); it's here only on narrower ones
   backBeside?: boolean;
-  children: ReactNode;
+  // With alcove's line at the foot (a book's or a writer's page; not a
+  // form)
+  footed?: boolean;
+  children?: ReactNode;
 }) {
   return (
     <main className='bg-paper relative isolate min-h-screen text-ink'>
@@ -46,6 +51,7 @@ export function BookFrame({
           {children}
         </div>
       </div>
+      {footed && <SiteFooter />}
     </main>
   );
 }

@@ -17,12 +17,10 @@ export async function addBooks(
   if (!inputs.length) return;
   const now = Date.now();
   await books().insertMany(
-    inputs.map((input, i): BookDoc => {
-      return {
-        ...newBookDoc(userId, input, new Date(now + i)),
-        ...(importId && { importId }),
-      };
-    }),
+    inputs.map((input, i): BookDoc => ({
+      ...newBookDoc(userId, input, new Date(now + i)),
+      ...(importId && { importId }),
+    })),
   );
 }
 

@@ -1,11 +1,12 @@
-import type { HomeBooks } from '@/entities/place/arrange';
+import { booksOfHome, type HomeBooks } from '@/entities/place/arrange';
 import { BookStack, Bookcase } from './BookShapes';
-import { booksIn, figures, stacked, stampOf } from './libraryStats';
-import { Ground, LevelMark, SectionDefs, WallWindows } from './drawing';
+import { figures, stacked, stampOf } from './libraryStats';
+import { Ground, LevelMark, SectionSheet } from './drawing';
 import { RoomLamp } from './RoomLamp';
 import { TitleBlock } from './TitleBlock';
 import { useDrawingWidth } from './useDrawingWidth';
-import { UNDER, WALL, useDrawingIds } from './drawingKit';
+import { FloorSlab, OuterWalls, Partition, WallWindows } from './walls';
+import { WALL, useDrawingIds } from './drawingKit';
 import { atticOf, furnish } from '@/shared/ui/drawing/decor';
 import { ROOF, ROOMS_PER_STOREY, STOREY, inHome } from './measured';
 
@@ -43,7 +44,7 @@ export function HomeSection({ home }: { home: HomeBooks }) {
   const storeys = Math.max(1, Math.ceil(names.length / ROOMS_PER_STOREY));
   const top = G - storeys * STOREY * M;
   const ridge = top - ROOF * M;
-  const books = booksIn(home);
+  const books = booksOfHome(home);
   const found = figures(books);
   // Lit in the colour its lamp is in the places
   const roomIds = home.rooms.map(({ room }) => room.id);
@@ -52,7 +53,7 @@ export function HomeSection({ home }: { home: HomeBooks }) {
   // Wider on a wide column: the stack midway across what's beside the home
   const { svg, width } = useDrawingWidth(BASE);
   const sx = SX + (width - BASE) / 2;
-  const stack = stacked(books, M, G - ridge + M);
+  const stack = stacked(found.height, M, G - ridge + M);
   const reach = inHome(stack.tall / M, names);
   const stackTop = G - stack.drawn;
   const first = Math.min(ridge, stackTop) - 24;
@@ -60,14 +61,14 @@ export function HomeSection({ home }: { home: HomeBooks }) {
   const drop = (eaves * ROOF * M) / (WIDE / 2);
 
   return (
-    <svg
-      ref={svg}
-      viewBox={`0 ${first} ${width} ${G + UNDER - first}`}
-      role='img'
-      aria-label={`${home.home.name} in section, the books kept there stacked up beside it`}
-      className='block w-full overflow-visible'
+    <SectionSheet
+      svg={svg}
+      ids={ids}
+      first={first}
+      width={width}
+      ground={G}
+      label={`${home.home.name} in section, the books kept there stacked up beside it`}
     >
-      <SectionDefs ids={ids} />
       <RoomLamp
         id={ids.lamp('attic')}
         // Hanging from the middle of the ridge
@@ -135,11 +136,10 @@ export function HomeSection({ home }: { home: HomeBooks }) {
               {name}
             </text>
             {i % ROOMS_PER_STOREY > 0 && (
-              <rect
-                x={x - 1.2}
+              <Partition
+                x={x}
                 y={ceiling}
-                width='2.4'
-                height={STOREY * M}
+                tall={STOREY * M}
                 fill='var(--poche)'
               />
             )}
@@ -148,17 +148,9 @@ export function HomeSection({ home }: { home: HomeBooks }) {
       })}
       <g fill='var(--poche)'>
         {Array.from({ length: storeys }, (_, f) => (
-          <rect
-            key={f}
-            x={X - WALL}
-            y={G - (f + 1) * STOREY * M - 3.5}
-            width={WIDE + 2 * WALL}
-            height='7'
-          />
+          <FloorSlab key={f} x={X} wide={WIDE} y={G - (f + 1) * STOREY * M} />
         ))}
-        {[X - WALL, X + WIDE].map((x) => (
-          <rect key={x} x={x} y={top} width={WALL} height={G - top} />
-        ))}
+        <OuterWalls x={X} wide={WIDE} top={top} ground={G} />
       </g>
       <WallWindows
         walls={[X - WALL, X + WIDE]}
@@ -192,6 +184,6 @@ export function HomeSection({ home }: { home: HomeBooks }) {
         value={`${(stack.tall / M).toFixed(2)} m`}
         gold
       />
-    </svg>
+    </SectionSheet>
   );
 }

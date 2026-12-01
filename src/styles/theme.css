@@ -25,6 +25,10 @@
   --button-text: #f7f5ef;
   /* Channels only, so it can take an alpha: rgb(var(--glow) / 0.8) */
   --glow: 247 237 218;
+  /* The pink neon the footer's links light up in */
+  --neon: 236 72 153;
+  /* …and words lit pink, still readable on the paper */
+  --neon-ink: #a81d64;
   --selection: #dce2cc;
   --danger: #a3412c;
   /* Stars: gold, lighter at the top, with a warm glow around */
@@ -79,6 +83,8 @@
   --button-hover: #f0ebe3;
   --button-text: #1b1815;
   --glow: 34 30 27;
+  --neon: 255 105 180;
+  --neon-ink: #ff7cc0;
   --selection: #4a433b;
   --danger: #e3907b;
   /* Dimmer papers, as under a lamp */
@@ -115,6 +121,8 @@
   --color-faint: var(--faint);
   --color-accent: var(--accent);
   --color-line: var(--line);
+  --color-neon: rgb(var(--neon));
+  --color-neon-ink: var(--neon-ink);
   --color-surface: var(--surface);
   --color-button: var(--button);
   --color-button-hover: var(--button-hover);

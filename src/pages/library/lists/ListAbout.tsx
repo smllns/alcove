@@ -3,7 +3,7 @@ import { cn } from '@/shared/lib/cn';
 import { Collapse } from '@/shared/ui/Collapse';
 import { Fold } from '@/shared/ui/Fold';
 import { InlineEditor } from '@/shared/ui/InlineEditor';
-import { editBoxClass } from './ListName';
+import { editBoxClass } from './editBoxStyles';
 
 // What's said about a list as it's set under its name, folded if it's long
 const aboutClass =

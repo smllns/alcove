@@ -1,13 +1,19 @@
 import { z } from 'zod';
 import { coverHost, importBatch, wantedBookSchema } from '../books/schemas.js';
+import { BOOK_KEY } from '../books/shelvedWork.js';
 import {
+  anyOf,
   boundedText,
   list,
   maybe,
   nameOf,
   optionalText,
   OBJECT_ID,
+  patternBody,
 } from '../lib/validation.js';
+import { WORK_KEY } from '../lookup/openLibrary.js';
+import { LIST_ID, OWNER } from '../lookup/readersLists.js';
+import { TYPED_KEY } from './typedKey.js';
 
 // As long as what's said about a list may be
 const ABOUT_MAX = 300;
@@ -39,14 +45,21 @@ const TOO_MANY = 'That’s a lot of books at once.';
 
 // A book from the catalogue's work, or one kept as it came from another
 // site or typed in (typed-…)
-const LISTED_KEY = /^(OL\d+W|typed-[0-9a-f]{24})$/;
+const LISTED_KEY = anyOf(WORK_KEY, TYPED_KEY);
+
+// A book's writers, as many as there may be
+const authors = list(
+  z.string().trim().max(200),
+  20,
+  'That’s a lot of authors.',
+);
 
 // A book from the catalogue, as a search found it, or one kept as it came
 // (put back after being taken out), with the ISBN it came with
-export const listedWorkSchema = z.object({
+const listedWorkSchema = z.object({
   workKey: z.string().regex(LISTED_KEY),
   title: z.string().trim().min(1).max(500),
-  authors: list(z.string().trim().max(200), 20, 'That’s a lot of authors.'),
+  authors,
   coverUrl: maybe(z.url().refine(coverHost, 'That cover can’t be used.')),
   firstPublishYear: maybe(z.number().int().min(-5000).max(3000)),
   editionCount: maybe(z.number().int().min(0)),
@@ -68,8 +81,13 @@ export const listWorksSchema = z.object({
 // A book in the pile of a list kept from another reader: one of the
 // catalogue's, or one of that reader's own (book-…)
 const pileWorkSchema = listedWorkSchema.extend({
-  workKey: z.string().regex(/^(OL\d+W|book-[0-9a-f]{24})$/),
+  workKey: z.string().regex(anyOf(WORK_KEY, BOOK_KEY)),
 });
+
+// A list made on Open Library, by its maker and its id: owner/OL…L
+const READERS_REF = new RegExp(
+  `^${patternBody(OWNER)}/${patternBody(LIST_ID)}$`,
+);
 
 // Another reader's list kept: theirs here (by its id) or one made on Open
 // Library (owner/id), as it is now, with the first of its books
@@ -86,7 +104,7 @@ export const savedListSchema = z.discriminatedUnion('kind', [
   }),
   z.object({
     kind: z.literal('readers'),
-    ref: z.string().regex(/^[\w.-]{1,100}\/OL\d+L$/),
+    ref: z.string().regex(READERS_REF),
     ...savedBase,
   }),
 ]);
@@ -96,7 +114,7 @@ export const savedListSchema = z.discriminatedUnion('kind', [
 export const wantedSchema = importBatch(
   z.object({
     title: z.string().trim().min(1).max(300),
-    authors: list(z.string().trim().max(200), 20, 'That’s a lot of authors.'),
+    authors,
     isbn: optionalText(20),
   }),
 );

@@ -7,6 +7,7 @@ import {
   type SearchDoc,
   type WorkResult,
 } from './openLibrary.js';
+import { uniqueBy } from '../lib/collections.js';
 
 // How many keys are asked for in one search
 const BATCH = 50;
@@ -40,11 +41,8 @@ export async function worksByKeys(keys: string[]) {
         if (editions.includes(edition)) found.set(edition, work);
     }
   }
-  const seen = new Set<string>();
-  return keys.flatMap((key) => {
-    const work = found.get(key);
-    if (!work || seen.has(work.workKey)) return [];
-    seen.add(work.workKey);
-    return [work];
-  });
+  return uniqueBy(
+    keys.flatMap((key) => found.get(key) ?? []),
+    (work) => work.workKey,
+  );
 }

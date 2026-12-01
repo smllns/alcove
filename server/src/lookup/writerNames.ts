@@ -1,21 +1,20 @@
 import type { ObjectId } from 'mongodb';
 import { books, writerNames } from '../db.js';
+import { tidyName } from '../lib/text.js';
 
 // The names a writer goes by, however readers and the catalogue write them
 // ("Annie Ernaux", "Анни Эрно"), known as one writer by their item on
-// Wikidata: each name noted as it's found to be theirs, for every reader
-
-// What a name is said as here: as written, spaces tidied
-const tidy = (name: string) => name.trim().replace(/\s+/g, ' ');
+// Wikidata: each name noted as it's found to be theirs, for every reader,
+// as written, its spaces tidied
 
 // Whether `name` is already noted as the writer whose item is `item`
 export const nameNoted = async (item: string, name: string) =>
-  Boolean(await writerNames().findOne({ _id: tidy(name), item }));
+  Boolean(await writerNames().findOne({ _id: tidyName(name), item }));
 
 // `names` found to be the writer whose item is `item`; whether any of them
 // wasn't known to be theirs before
 export async function noteWriterNames(item: string, names: string[]) {
-  const said = [...new Set(names.map(tidy).filter(Boolean))];
+  const said = [...new Set(names.map(tidyName).filter(Boolean))];
   if (!said.length) return false;
   const done = await writerNames().bulkWrite(
     said.map((name) => ({
@@ -33,7 +32,7 @@ export async function noteWriterNames(item: string, names: string[]) {
 // theirs, in a group for each writer of more than one
 export async function sameWriters(names: string[]) {
   const asked = await writerNames()
-    .find({ _id: { $in: names.map(tidy) } })
+    .find({ _id: { $in: names.map(tidyName) } })
     .toArray();
   const items = [...new Set(asked.map((each) => each.item))];
   if (!items.length) return [];

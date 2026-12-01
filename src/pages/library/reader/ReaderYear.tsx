@@ -1,6 +1,7 @@
 import type { Book } from '@/entities/book/types';
 import type { ReaderPage } from '@/entities/reader/types';
 import { pagesOf } from '@/entities/book/pages';
+import { plural } from '@/shared/lib/plural';
 import {
   MonthShelf,
   readingYear,
@@ -35,7 +36,7 @@ export function ReaderYear({
     year,
   );
   const figures = [
-    { label: read.length === 1 ? 'Book' : 'Books', value: read.length },
+    { label: plural(read.length, 'Book'), value: read.length },
     ...(pages > 0
       ? [{ label: 'Pages', value: pages.toLocaleString('en') }]
       : []),

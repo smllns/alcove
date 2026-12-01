@@ -1,6 +1,6 @@
 import { useState, type ComponentProps, type ReactNode } from 'react';
 import { X } from 'lucide-react';
-import { useMediaQuery } from '@/shared/lib/useMediaQuery';
+import { HOVER, useMediaQuery } from '@/shared/lib/useMediaQuery';
 import { ConfirmDialog } from './ConfirmDialog';
 import { cn } from '@/shared/lib/cn';
 import { Tooltip } from './Tooltip';
@@ -35,7 +35,7 @@ export function HoverAction({
   // To place it, in a corner say
   className?: string;
 }) {
-  const touch = useMediaQuery('(hover: none)');
+  const touch = !useMediaQuery(HOVER);
   const [asking, setAsking] = useState(false);
 
   return (

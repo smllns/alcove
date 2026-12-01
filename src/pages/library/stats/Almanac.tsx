@@ -4,7 +4,7 @@ import { useReadingAt } from '@/shared/lib/useReadingAt';
 import { counted } from '@/shared/lib/plural';
 import { numeral } from '@/shared/lib/numerals';
 import { labelClass } from '@/shared/ui/fieldStyles';
-import { Eyebrow, PageTitle } from '@/shared/ui/PageHeading';
+import { Eyebrow, PageTitle, Rise } from '@/shared/ui/PageHeading';
 import { Chapter } from './Chapter';
 import { ChapterPill } from './ChapterPill';
 import { startsOf } from './sections';
@@ -18,7 +18,7 @@ export type Part = {
 };
 
 // The almanac's parts, each its name and its chapters, in order
-export type Section = { title: string; parts: Part[] };
+type Section = { title: string; parts: Part[] };
 
 // Where a chapter is, for the contents to lead to
 const idOf = (key: string) => `stats-${key}`;
@@ -64,12 +64,9 @@ export function Almanac({
         <PageTitle size='xs' rise={60} className='mt-2'>
           In numbers
         </PageTitle>
-        <div
-          className='mt-8 animate-rise max-lg:hidden'
-          style={{ animationDelay: '120ms' }}
-        >
+        <Rise delay={120} className='mt-8 max-lg:hidden'>
           <StatsContents sections={contents} shown={shown} onGo={goTo} />
-        </div>
+        </Rise>
       </div>
       <div className='grid min-w-0 gap-x-14 xl:grid-cols-2'>
         {sections.map(({ title, parts }, s) => (

@@ -22,7 +22,7 @@ import {
 } from '@/shared/lib/offlineCopy';
 import { setSignedIn } from '@/shared/lib/session';
 import { keepFor } from '@/shared/lib/storage';
-import { AuthContext, type AuthState } from './AuthContext';
+import { AuthContext, type AuthState } from '@/entities/user/AuthContext';
 
 const guest: AuthState = { status: 'guest', user: null };
 
@@ -86,15 +86,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // Signing out drops every cached answer, so the next person on this
   // browser never glimpses someone else's shelves
+  const becomeGuest = useCallback(() => {
+    queryClient.clear();
+    keepFor('');
+    setState(guest);
+  }, [queryClient]);
+
   const logout = useCallback(async () => {
     // This device no longer told what's for them
     await turnPushOff().catch(() => {});
     await userApi.logout();
     await forgetKept();
-    queryClient.clear();
-    keepFor('');
-    setState(guest);
-  }, [queryClient]);
+    becomeGuest();
+  }, [becomeGuest]);
 
   // The reader changed (their name, what they say of themselves, their
   // photo, who sees what): their own page shows it at once
@@ -107,11 +111,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [queryClient],
   );
   const forgetUser = useCallback(() => {
-    queryClient.clear();
     void forgetKept();
-    keepFor('');
-    setState(guest);
-  }, [queryClient]);
+    becomeGuest();
+  }, [becomeGuest]);
 
   const value = useMemo(
     () => ({ ...state, login, register, logout, replaceUser, forgetUser }),

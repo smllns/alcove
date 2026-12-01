@@ -6,10 +6,6 @@ import { Popover } from '@/shared/ui/Popover';
 import { SmoothHeight } from '@/shared/ui/SmoothHeight';
 import { denseRaisedClass, solidRaisedClass } from '@/shared/ui/surfaces';
 
-// One row in it: a book found, to tap
-export const foundRowClass =
-  'flex w-full items-center gap-3 rounded-2xl p-2 text-left transition-colors duration-300 ease-soft hover:bg-ink/4 active:bg-ink/6';
-
 // What a search found on a phone, dropping down under the search. Tapping
 // in it keeps the field typed in, so the keyboard stays up till one's
 // picked. Over what's below it, as wide as the box it's set in (a

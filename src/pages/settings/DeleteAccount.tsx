@@ -1,22 +1,18 @@
 import { useState, type SubmitEvent } from 'react';
 import { deleteAccount } from '@/entities/user/api';
-import { useAuth, useLeaveForHome } from '@/features/auth';
+import { useAuth } from '@/entities/user/useAuth';
+import { useLeaveForHome } from '@/features/auth';
 import { useForm } from '@/shared/lib/useForm';
 import { Button } from '@/shared/ui/Button';
 import { Collapse } from '@/shared/ui/Collapse';
 import { FormError } from '@/shared/ui/FormError';
+import { Rise } from '@/shared/ui/PageHeading';
 import { PasswordField } from '@/shared/ui/PasswordField';
+import { HeadlineRow } from './HeadlineRow';
 
 // Set apart at the foot of the settings, in a thin red frame. Two steps:
 // ask, then confirm with the password.
-export function DeleteAccount({
-  id,
-  delay,
-}: {
-  // Where the index leads to (PageContents)
-  id: string;
-  delay: number;
-}) {
+export function DeleteAccount({ delay }: { delay: number }) {
   const { forgetUser } = useAuth();
   const leaveForHome = useLeaveForHome();
   const [confirming, setConfirming] = useState(false);
@@ -31,30 +27,28 @@ export function DeleteAccount({
   };
 
   return (
-    <section
-      id={id}
-      className='scroll-mt-28 animate-rise rounded-[24px] border border-danger/35 px-5 py-5 sm:px-6'
-      style={{ animationDelay: `${delay}ms` }}
+    <Rise
+      as='section'
+      id='leaving'
+      delay={delay}
+      className='scroll-mt-28 rounded-[24px] border border-danger/35 px-5 py-5 sm:px-6'
     >
-      <div className='flex flex-wrap items-center gap-x-6 gap-y-4'>
-        <div className='min-w-0 flex-1'>
-          <h2 className='font-serif text-xl tracking-[-0.01em] text-danger'>
-            Delete account
-          </h2>
-          <p className='mt-1 text-sm text-muted'>
-            Your account and your whole library. This can’t be undone.
-          </p>
-        </div>
-        <Button
-          variant='danger'
-          aria-expanded={confirming}
-          onClick={() => setConfirming(true)}
-          disabled={confirming}
-          className='shrink-0'
-        >
-          Delete
-        </Button>
-      </div>
+      <HeadlineRow
+        title='Delete account'
+        line='Your account and your whole library. This can’t be undone.'
+        danger
+        action={
+          <Button
+            variant='danger'
+            aria-expanded={confirming}
+            onClick={() => setConfirming(true)}
+            disabled={confirming}
+            className='shrink-0'
+          >
+            Delete
+          </Button>
+        }
+      />
 
       <Collapse open={confirming}>
         <form
@@ -93,6 +87,6 @@ export function DeleteAccount({
           </div>
         </form>
       </Collapse>
-    </section>
+    </Rise>
   );
 }

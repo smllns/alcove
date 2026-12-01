@@ -4,7 +4,9 @@ import { foldMotion } from '@/shared/lib/foldMotion';
 import { useEditCopy } from '@/entities/book/queries';
 import { useBookQuotes } from '@/entities/book/catalogueQueries';
 import type { Book } from '@/entities/book/types';
-import { Collapse, COLLAPSE_MS } from '@/shared/ui/Collapse';
+import { COLLAPSE_MS } from '@/shared/lib/collapseTiming';
+import { useFoldAway } from '@/shared/lib/useFoldAway';
+import { Collapse } from '@/shared/ui/Collapse';
 import { Fold } from '@/shared/ui/Fold';
 import { FormError } from '@/shared/ui/FormError';
 import { AddButton } from '@/shared/ui/ListControls';
@@ -29,20 +31,15 @@ export function QuoteSuggestions({ book }: { book: Book }) {
   const [all, setAll] = useState(false);
   const list = useRef<HTMLUListElement>(null);
   // Kept, and folding away before it moves over
-  const [leaving, setLeaving] = useState<string | null>(null);
+  const [leaving, foldAway] = useFoldAway<string>();
   const kept = (pending ?? book.copy)?.quotes ?? [];
   // Not those kept already, even once trimmed or added to
   const offered = (found.data?.quotes ?? []).filter(
     (q) => !kept.some((k) => k.includes(q) || q.includes(k)),
   );
 
-  const keep = (quote: string) => {
-    setLeaving(quote);
-    window.setTimeout(() => {
-      save({ quotes: [...kept, quote] });
-      setLeaving(null);
-    }, COLLAPSE_MS);
-  };
+  const keep = (quote: string) =>
+    foldAway(quote, () => save({ quotes: [...kept, quote] }));
 
   return (
     <Arriving ready={offered.length > 0}>

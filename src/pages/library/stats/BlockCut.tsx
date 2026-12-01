@@ -1,6 +1,6 @@
 import { BLOCK_STOREYS, PARAPET, STOREY } from './measured';
 import { FLAT, G, M, STAIR, TALL, WALL, WIDE, X } from './blockMeasures';
-import { WallWindow } from './drawing';
+import { FloorSlab, OuterWalls, Partition, WallWindow } from './walls';
 
 // What's cut through solid: the floors, the walls either side of the
 // stair, the outer walls with a window to each storey, the flat roof's
@@ -9,32 +9,15 @@ export function BlockCut() {
   const top = G - TALL - PARAPET * M;
   return (
     <g fill='var(--poche)'>
-      {[X - WALL, X + WIDE].map((x) => (
-        <rect key={x} x={x} y={top} width={WALL} height={G - top} />
-      ))}
+      <OuterWalls x={X} wide={WIDE} top={top} ground={G} />
       {Array.from({ length: BLOCK_STOREYS }, (_, f) => {
         const ceiling = G - (f + 1) * STOREY * M;
         const window = [ceiling + STOREY * M * 0.3, STOREY * M * 0.4];
         return (
           <g key={f}>
-            <rect
-              x={X - WALL}
-              y={ceiling - 3.5}
-              width={WIDE + 2 * WALL}
-              height='7'
-            />
-            <rect
-              x={X + FLAT - 1.2}
-              y={ceiling}
-              width='2.4'
-              height={STOREY * M}
-            />
-            <rect
-              x={X + FLAT + STAIR - 1.2}
-              y={ceiling}
-              width='2.4'
-              height={STOREY * M}
-            />
+            <FloorSlab x={X} wide={WIDE} y={ceiling} />
+            <Partition x={X + FLAT} y={ceiling} tall={STOREY * M} />
+            <Partition x={X + FLAT + STAIR} y={ceiling} tall={STOREY * M} />
             {[X - WALL, X + WIDE].map((x) => (
               <WallWindow key={x} x={x} y={window[0]} tall={window[1]} />
             ))}

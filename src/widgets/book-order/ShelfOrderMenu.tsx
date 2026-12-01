@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { ArrowDownUp, Check } from 'lucide-react';
 import { flushSync } from 'react-dom';
 import { cn } from '@/shared/lib/cn';
@@ -7,6 +7,7 @@ import { labelClass } from '@/shared/ui/fieldStyles';
 import { Popover } from '@/shared/ui/Popover';
 import { optionClass } from '@/shared/ui/selectOptions';
 import { capsuleClass } from '@/shared/ui/surfaces';
+import { usePopoverMenu } from '@/shared/lib/usePopoverMenu';
 import {
   fades,
   shelfOrders,
@@ -79,8 +80,7 @@ export function ShelfOrderMenu({
   onFade?: (fade: ShelfFade) => void;
   className?: string;
 }) {
-  const trigger = useRef<HTMLButtonElement>(null);
-  const [open, setOpen] = useState(false);
+  const { open, setOpen, trigger, triggerProps } = usePopoverMenu();
   const chosen = orders.find((o) => o.value === order) ?? orders[0];
   const label = chosen.label;
   const way = chosen.ways[reversed ? 1 : 0];
@@ -88,12 +88,9 @@ export function ShelfOrderMenu({
   return (
     <div className={cn('flex animate-rise', capsuleClass, className)}>
       <button
-        ref={trigger}
+        {...triggerProps}
         type='button'
-        aria-haspopup='menu'
-        aria-expanded={open}
         aria-label={`Order: ${label}, ${way}`}
-        onClick={() => setOpen(!open)}
         className={softClass(
           open || order !== 'added' || reversed || fade !== 'none',
           'flex h-8 items-center gap-2 px-3 text-xs font-medium',

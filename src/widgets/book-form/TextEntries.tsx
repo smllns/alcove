@@ -1,8 +1,8 @@
 import { Collapse } from '@/shared/ui/Collapse';
 import { AddButton, RemoveButton } from '@/shared/ui/ListControls';
 import { TextArea } from '@/shared/ui/TextArea';
-import type { DraftForm } from './BookForm';
-import { entryId, foldAway, numbered, type TextEntry } from './entries';
+import type { DraftForm } from './draft';
+import { entryList, type TextEntry } from './entries';
 
 type TextEntriesProps = {
   form: DraftForm;
@@ -29,13 +29,12 @@ export function TextEntries({
   addFirst,
   addMore,
 }: TextEntriesProps) {
-  const rows = numbered(entries);
-  const live = rows.some((row) => row.place >= 0);
-
-  const remove = (id: number) => {
-    foldAway(onChange, id);
-    form.clearErrorsUnder(`copy.${name}.`);
-  };
+  const { rows, live, remove, edit, add } = entryList(
+    form,
+    name,
+    entries,
+    onChange,
+  );
 
   return (
     <div>
@@ -48,10 +47,7 @@ export function TextEntries({
               value={entry.text}
               error={form.errors[`copy.${name}.${place}`]}
               onChange={(e) => {
-                const text = e.target.value;
-                onChange((list) =>
-                  list.map((x) => (x.id === entry.id ? { ...x, text } : x)),
-                );
+                edit(entry.id, { text: e.target.value });
                 form.clearError(`copy.${name}.${place}`);
               }}
               action={
@@ -64,11 +60,7 @@ export function TextEntries({
           </div>
         </Collapse>
       ))}
-      <AddButton
-        onClick={() =>
-          onChange((list) => [...list, { id: entryId(), text: '' }])
-        }
-      >
+      <AddButton onClick={() => add({ text: '' })}>
         {live ? addMore : addFirst}
       </AddButton>
     </div>

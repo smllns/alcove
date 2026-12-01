@@ -1,10 +1,10 @@
-import { fromWikimedia } from './wikimedia.js';
+import { mediaWiki } from './wikimedia.js';
 
 // Asking Wikidata, where a person or a book is one item with its names in
 // every language, what's said of it (claims, as "born" P569 or "written
 // by" P50), and its articles in each Wikipedia
 
-const API = 'https://www.wikidata.org/w/api.php';
+const SITE = 'https://www.wikidata.org';
 
 type Values = Record<string, { value: string } | { value: string }[]>;
 type Claim = {
@@ -18,9 +18,7 @@ export type Entity = {
 };
 
 export const wikidata = <T>(params: Record<string, string>) =>
-  fromWikimedia<T>(
-    `${API}?${new URLSearchParams({ format: 'json', ...params })}`,
-  );
+  mediaWiki<T>(SITE, { format: 'json', ...params });
 
 // Items by their ids, with what `props` asks for ("labels|claims"), and
 // any more of the request (`more`: the languages, the wikis to link to)
@@ -56,3 +54,10 @@ export const english = (entity: Entity) => {
   const label = entity.labels?.en;
   return Array.isArray(label) ? label[0]?.value : label?.value;
 };
+
+// Every name an item has, in every language, its labels then its other
+// names (aliases)
+export const namesOf = ({ labels = {}, aliases = {} }: Entity = {}) =>
+  [...Object.values(labels), ...Object.values(aliases)]
+    .flat()
+    .map((each) => each.value);

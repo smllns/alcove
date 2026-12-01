@@ -1,6 +1,6 @@
 import { usePeople } from '@/entities/reader/queries';
 import { ReaderLine } from '@/entities/user/ui/ReaderLine';
-import { useAuth } from '@/features/auth';
+import { useAuth } from '@/entities/user/useAuth';
 import { paths } from '@/shared/config/paths';
 import { Drawer } from '@/shared/ui/Drawer';
 import { FormError } from '@/shared/ui/FormError';

@@ -1,13 +1,15 @@
 import { ApiError } from '@/shared/api/http';
 import { FormError } from '@/shared/ui/FormError';
 import { Notice } from '@/shared/ui/Notice';
-import type { DraftForm } from './BookForm';
+import type { DraftForm } from './draft';
 import { emptyFields } from './draft';
 
 // Everything an error can be about and still be shown beside its field
 const shownBeside = (key: string) =>
   key in emptyFields ||
-  /^copy\.((quotes|notes)\.\d+|links\.\d+\.(label|url))$/.test(key);
+  /^copy\.((quotes|notes)\.\d+|links\.\d+\.(label|url)|reads\.\d+\.finished)$/.test(
+    key,
+  );
 
 // Above the buttons: the question asked when the book is already on the
 // shelves (is this a second copy?), or else whatever went wrong that has

@@ -5,8 +5,9 @@ import { Collapse } from '@/shared/ui/Collapse';
 import { DateField } from '@/shared/ui/DateField';
 import { labelClass } from '@/shared/ui/fieldStyles';
 import { AddButton, RemoveButton } from '@/shared/ui/ListControls';
-import type { DraftForm } from './BookForm';
-import { entryId, foldAway, numbered, type ReadEntry } from './entries';
+import type { DraftForm } from './draft';
+import { endsBefore } from './dayRange';
+import { entryList, type ReadEntry } from './entries';
 
 type EarlierReadsProps = {
   form: DraftForm;
@@ -18,21 +19,14 @@ type EarlierReadsProps = {
 // each from the day they began to the day they finished, or put it down
 // (either left empty when it's not remembered), added and taken away here
 export function EarlierReads({ form, entries, onChange }: EarlierReadsProps) {
-  const rows = numbered(entries);
-  const live = rows.some((row) => row.place >= 0);
-  const remove = (id: number) => {
-    foldAway(onChange, id);
-    form.clearErrorsUnder('copy.reads.');
-  };
+  const list = entryList(form, 'reads', entries, onChange);
 
   return (
     <div>
-      {live && <p className={`mb-4 ${labelClass}`}>Read before</p>}
-      {rows.map(({ entry, place }, i) => {
+      {list.live && <p className={`mb-4 ${labelClass}`}>Read before</p>}
+      {list.rows.map(({ entry, place }, i) => {
         const edit = (change: Partial<ReadEntry>) => {
-          onChange((list) =>
-            list.map((x) => (x.id === entry.id ? { ...x, ...change } : x)),
-          );
+          list.edit(entry.id, change);
           form.clearErrorsUnder(`copy.reads.${place}.`);
         };
         return (
@@ -50,7 +44,7 @@ export function EarlierReads({ form, entries, onChange }: EarlierReadsProps) {
                     label='Didn’t finish'
                   />
                   <RemoveButton
-                    onClick={() => remove(entry.id)}
+                    onClick={() => list.remove(entry.id)}
                     label='Remove this read'
                   />
                 </div>
@@ -64,9 +58,9 @@ export function EarlierReads({ form, entries, onChange }: EarlierReadsProps) {
                     // The finish cleared once the start's moved past it
                     edit({
                       started,
-                      ...(started &&
-                        entry.finished &&
-                        entry.finished < started && { finished: '' }),
+                      ...(endsBefore(started, entry.finished) && {
+                        finished: '',
+                      }),
                     })
                   }
                 />
@@ -84,14 +78,9 @@ export function EarlierReads({ form, entries, onChange }: EarlierReadsProps) {
         );
       })}
       <AddButton
-        onClick={() =>
-          onChange((list) => [
-            ...list,
-            { id: entryId(), started: '', finished: '', dnf: false },
-          ])
-        }
+        onClick={() => list.add({ started: '', finished: '', dnf: false })}
       >
-        {live ? 'Another time before' : 'Read it before? Add that time'}
+        {list.live ? 'Another time before' : 'Read it before? Add that time'}
       </AddButton>
     </div>
   );

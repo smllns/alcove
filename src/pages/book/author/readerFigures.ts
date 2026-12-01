@@ -33,3 +33,5 @@ export function readerFigures(theirs: Book[]) {
     )[0],
   };
 }
+
+export type ReaderFigures = ReturnType<typeof readerFigures>;

@@ -1,11 +1,8 @@
 import { useRef, type PointerEvent } from 'react';
+import { flung, smoothedSpeed, TAP } from './fling';
 
-// How far it's carried, up or down, before letting go puts it away; or
-// how fast it's flung (px per ms), however short the way
+// How far it's carried, up or down, before letting go puts it away
 const AWAY = 110;
-const FLING = 0.5;
-// Further than this, it was carried, not tapped
-const TAP = 8;
 
 type Drag = {
   id: number;
@@ -77,8 +74,7 @@ export function useSwipeAway(away: () => void) {
       if (Math.hypot(dx, dy) > TAP) moved.current = true;
       if (!moved.current) return;
       const dt = e.timeStamp - d.at;
-      // How fast, smoothed a little over the last few moves
-      if (dt > 0) d.v = d.v * 0.4 + ((dy - d.dy) / dt) * 0.6;
+      if (dt > 0) d.v = smoothedSpeed(d.v, dy - d.dy, dt);
       d.dy = dy;
       d.at = e.timeStamp;
       place(dx, dy);
@@ -88,12 +84,7 @@ export function useSwipeAway(away: () => void) {
       if (!d || e.pointerId !== d.id) return;
       drag.current = null;
       if (!moved.current) return;
-      // A fling counts only going the way it's carried, and only if fresh
-      const flung =
-        e.timeStamp - d.at < 100 &&
-        Math.abs(d.v) > FLING &&
-        Math.sign(d.v) === Math.sign(d.dy);
-      if (Math.abs(d.dy) > AWAY || flung) away();
+      if (Math.abs(d.dy) > AWAY || flung(d.v, d.dy, d.at, e.timeStamp)) away();
       else settle();
     },
     onPointerCancel: () => {

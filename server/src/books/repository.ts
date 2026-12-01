@@ -111,6 +111,19 @@ export async function ownCopies(userId: ObjectId, works: string[]) {
   );
 }
 
+// `works` from the catalogue, each with the reader's copy of it, where
+// they have one (ownCopies)
+export async function withOwnCopies<T extends { workKey: string }>(
+  userId: ObjectId,
+  works: T[],
+) {
+  const owned = await ownCopies(
+    userId,
+    works.map((work) => work.workKey),
+  );
+  return works.map((work) => ({ ...work, ...owned.get(work.workKey) }));
+}
+
 export const findBook = (userId: ObjectId, id: ObjectId) =>
   books().findOne({ _id: id, userId });
 

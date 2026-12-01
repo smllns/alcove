@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useEditCopy } from '@/entities/book/queries';
 import type { Book } from '@/entities/book/types';
-import { Collapse, COLLAPSE_MS } from '@/shared/ui/Collapse';
+import { Collapse } from '@/shared/ui/Collapse';
+import { useFoldAway } from '@/shared/lib/useFoldAway';
 import { Fold } from '@/shared/ui/Fold';
 import { plural } from '@/shared/lib/plural';
 import { RemoveAction } from '@/shared/ui/HoverAction';
@@ -38,7 +39,7 @@ export function PassageQuotes({ book }: { book: Book }) {
   const quotes = (pending ?? book.copy)?.quotes ?? [];
   // Whether a new one is being written
   const [adding, setAdding] = useState(false);
-  const [leaving, setLeaving] = useState<string | null>(null);
+  const [leaving, foldAway] = useFoldAway<string>();
   // Simply there, rather than growing in: those on the page from the start,
   // and one just written in place (the box it was written in held its
   // room already)
@@ -55,13 +56,8 @@ export function PassageQuotes({ book }: { book: Book }) {
   };
 
   // Folded away first, then taken off the list
-  const takeOff = (quote: string) => {
-    setLeaving(quote);
-    window.setTimeout(() => {
-      save({ quotes: quotes.filter((q) => q !== quote) });
-      setLeaving(null);
-    }, COLLAPSE_MS);
-  };
+  const takeOff = (quote: string) =>
+    foldAway(quote, () => save({ quotes: quotes.filter((q) => q !== quote) }));
 
   const editor = (initial: string) => (
     <InlineEditor

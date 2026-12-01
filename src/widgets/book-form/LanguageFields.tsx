@@ -2,8 +2,8 @@ import { languageOptions } from '@/entities/book/languages';
 import { Collapse } from '@/shared/ui/Collapse';
 import { Select } from '@/shared/ui/Select';
 import { TextField } from '@/shared/ui/TextField';
-import type { DraftForm } from './BookForm';
-import { isTranslation, withLanguage } from './draft';
+import type { DraftForm } from './draft';
+import { isTranslation, withLanguage } from './draftLanguage';
 
 // The language of this edition and the one it was written in, which starts
 // out the same. When they differ, it's a translation: who translated it,

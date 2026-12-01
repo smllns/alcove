@@ -1,3 +1,4 @@
+import { cached } from './cache.js';
 import { fromOpenLibrary } from './openLibrary.js';
 
 // A writer the catalogue knows, as a search finds them
@@ -44,3 +45,7 @@ export async function searchAuthors(
     }))
     .sort((a, b) => b.workCount - a.workCount);
 }
+
+// The first few of them, kept for a week
+export const cachedAuthors = (query: string) =>
+  cached(`authors1:${query.toLowerCase()}`, 7, () => searchAuthors(query));

@@ -1,4 +1,5 @@
 import { books, users, type ActivityDoc } from '../db.js';
+import { calledBy } from '../users/repository.js';
 import { pushOn, pushTo, type Message } from './send.js';
 
 // What readers are told on their devices: what was done for them alone (a
@@ -19,7 +20,7 @@ export async function tellDone(event: Done) {
       books().findOne({ _id: event.book }, { projection: { title: 1 } }),
   ]);
   if (!who?.username) return;
-  const name = who.name || `@${who.username}`;
+  const name = calledBy(who);
   const told: Partial<Record<Done['kind'], Message | null>> = {
     liked: book && {
       title: `${name} liked your review`,

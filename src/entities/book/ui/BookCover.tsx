@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/shared/lib/cn';
-import { clothFor, sizedCover, type CoverSize } from '../coverImage';
+import { clothFor } from '@/shared/lib/cloth';
+import { sizedCover, type CoverSize } from '../coverImage';
 import { useCoverPicture } from '../useCoverPicture';
 
 type BookCoverProps = {

@@ -1,7 +1,7 @@
 import { RemoveButton } from '@/shared/ui/ListControls';
 import { Reveal } from '@/shared/ui/Reveal';
 import { TextField } from '@/shared/ui/TextField';
-import type { DraftForm } from './BookForm';
+import type { DraftForm } from './draft';
 
 // Which series the book belongs to, and which book of it this is
 export function SeriesFields({ form }: { form: DraftForm }) {

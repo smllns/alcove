@@ -1,7 +1,5 @@
 import { Undo2 } from 'lucide-react';
 import { useState } from 'react';
-import type { ImportCounts } from '@/entities/book/importApi';
-import type { WantedCounts } from '@/entities/list/api';
 import { WANT_LIST } from '@/entities/list/names';
 import { paths } from '@/shared/config/paths';
 import { counted, plural } from '@/shared/lib/plural';
@@ -9,8 +7,7 @@ import { UndoImportDialog } from '@/features/import-books';
 import { Button } from '@/shared/ui/Button';
 import { ButtonLink } from '@/shared/ui/ButtonLink';
 import { dangerPillClass } from '@/shared/ui/buttonStyles';
-
-export type Brought = { books?: ImportCounts; wanted?: WantedCounts };
+import type { Brought } from './brought';
 
 // "1 book was", "3 books were"
 const were = (n: number) => `${counted(n, 'book')} ${plural(n, 'was', 'were')}`;

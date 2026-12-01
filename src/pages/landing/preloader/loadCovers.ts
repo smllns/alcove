@@ -1,4 +1,4 @@
-import { loadCover } from '@/entities/book/covers';
+import { loadCover } from '@/features/book-scene';
 import { wait } from '@/shared/lib/motion';
 
 // Loads covers into the shared cache, reporting each as it lands. A cover that

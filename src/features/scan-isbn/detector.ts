@@ -5,7 +5,7 @@ import { isbnFrom } from './isbn';
 // isn't in Safari, so one built on zxing for every browser alike, its
 // WebAssembly served with the app (not fetched from a CDN), loaded only
 // once the camera is first asked for
-export type Detector = {
+type Detector = {
   detect: (source: ImageBitmapSource) => Promise<{ rawValue: string }[]>;
 };
 

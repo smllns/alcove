@@ -1,8 +1,8 @@
-import { createHash, randomBytes } from 'node:crypto';
 import type { CookieOptions, Response } from 'express';
 import type { ObjectId } from 'mongodb';
 import { config } from '../config.js';
 import { sessions } from '../db.js';
+import { hashToken, newToken } from '../lib/token.js';
 
 // Sessions are random tokens in an httpOnly cookie. Only a hash of the token
 // is stored, so a leaked database can't be used to log in.
@@ -12,9 +12,6 @@ const SESSION_MS = SESSION_DAYS * 24 * 60 * 60 * 1000;
 // Sliding expiry: refresh the session at most once a day while it's in use
 const REFRESH_AFTER_MS = 24 * 60 * 60 * 1000;
 
-const hashToken = (token: string) =>
-  createHash('sha256').update(token).digest('hex');
-
 const cookieOptions: CookieOptions = {
   httpOnly: true,
   sameSite: 'lax',
@@ -23,7 +20,7 @@ const cookieOptions: CookieOptions = {
 };
 
 export async function startSession(res: Response, userId: ObjectId) {
-  const token = randomBytes(32).toString('base64url');
+  const token = newToken();
   const now = new Date();
   await sessions().insertOne({
     _id: hashToken(token),

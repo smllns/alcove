@@ -1,4 +1,5 @@
 import { updatePassword } from '@/entities/user/api';
+import { newPasswordField } from '@/entities/user/accountFields';
 import { useForm } from '@/shared/lib/useForm';
 import { FormError } from '@/shared/ui/FormError';
 import { PasswordField } from '@/shared/ui/PasswordField';
@@ -21,12 +22,7 @@ export function PasswordForm() {
         autoComplete='current-password'
         {...form.field('currentPassword')}
       />
-      <PasswordField
-        label='New password'
-        autoComplete='new-password'
-        hint='At least 8 characters.'
-        {...form.field('newPassword')}
-      />
+      <PasswordField {...newPasswordField} {...form.field('newPassword')} />
       <FormError message={form.formError} />
       <SaveButton
         status={form.status}

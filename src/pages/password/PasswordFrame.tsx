@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react';
 import { paths } from '@/shared/config/paths';
 import { ThemeToggle } from '@/shared/theme';
-import { BackLink } from '@/shared/ui/BackLink';
-import { Eyebrow, Lead, PageTitle } from '@/shared/ui/PageHeading';
+import { AuthColumn } from '@/shared/ui/AuthColumn';
 import { SiteHeader } from '@/shared/ui/SiteHeader';
 
 // Around the pages for a forgotten password, as logging in is laid out:
@@ -24,22 +23,15 @@ export function PasswordFrame({
       <SiteHeader>
         <ThemeToggle />
       </SiteHeader>
-      <section className='mx-auto w-full max-w-sm flex-1 px-6 pb-16 pt-3 sm:pt-6'>
-        <BackLink to={paths.login} />
-        <Eyebrow rise={80}>{eyebrow}</Eyebrow>
-        <PageTitle rise={160} className='mt-3 sm:mt-4'>
-          {title}
-        </PageTitle>
-        <Lead rise={240} className='mt-4 sm:mt-5'>
-          {lead}
-        </Lead>
-        <div
-          className='mt-8 animate-rise sm:mt-10'
-          style={{ animationDelay: '320ms' }}
-        >
-          {children}
-        </div>
-      </section>
+      <AuthColumn
+        back={paths.login}
+        eyebrow={eyebrow}
+        title={title}
+        lead={lead}
+        className='flex-1 px-6 pb-16 pt-3 sm:pt-6'
+      >
+        {children}
+      </AuthColumn>
     </main>
   );
 }

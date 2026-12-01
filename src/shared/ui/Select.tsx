@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { useId, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { cn } from '@/shared/lib/cn';
 import { FieldNote } from './FieldNote';
@@ -6,7 +6,8 @@ import { labelClass } from './fieldStyles';
 import { Popover } from './Popover';
 import { PopoverSearch } from './PopoverSearch';
 import { Option } from './SelectOption';
-import { jumpTo, type SelectOption } from './selectOptions';
+import type { SelectOption } from './selectOptions';
+import { useListboxKeys } from './useListboxKeys';
 
 export type { SelectOption };
 
@@ -80,37 +81,17 @@ export function Select<T extends string>({
     close();
   };
 
-  // Into the menu as it opens; the active option kept in view
-  useEffect(() => {
-    if (open) (search.current ?? list.current)?.focus();
-  }, [open]);
-  useEffect(() => {
-    if (!open) return;
-    list.current
-      ?.querySelector(`[data-index="${active}"]`)
-      ?.scrollIntoView({ block: 'nearest' });
-  }, [open, active]);
-
-  const onListKey = (e: KeyboardEvent) => {
-    const last = shown.length - 1;
-    const moves: Record<string, () => void> = {
-      ArrowDown: () => setActive((i) => Math.min(i + 1, last)),
-      ArrowUp: () => setActive((i) => Math.max(i - 1, 0)),
-      Home: () => setActive(0),
-      End: () => setActive(last),
-      Enter: () => pick(shown[active]),
-      Tab: () => setOpen(false),
-    };
-    if (moves[e.key]) {
-      if (e.key !== 'Tab') e.preventDefault();
-      moves[e.key]();
-      return;
-    }
-    if (!searchable) {
-      const next = jumpTo(shown, e.key, active);
-      if (next !== null) setActive(next);
-    }
-  };
+  const onListKey = useListboxKeys({
+    open,
+    setOpen,
+    list,
+    search,
+    shown,
+    active,
+    setActive,
+    searchable,
+    pick,
+  });
 
   return (
     <div

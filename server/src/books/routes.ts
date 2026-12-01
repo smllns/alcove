@@ -1,5 +1,5 @@
 import { Router, type Request } from 'express';
-import { currentUser } from '../auth/middleware.js';
+import { currentUserId } from '../auth/middleware.js';
 import { HttpError } from '../lib/errors.js';
 import { objectIdOr, parseBody } from '../lib/validation.js';
 import { getLists, ownLists, WANT_LIST } from '../lists/repository.js';
@@ -24,16 +24,14 @@ import { addBookSchema, bookInputSchema, type BookInput } from './schemas.js';
 import { rememberAdded, rememberChanged } from '../catalogue/repository.js';
 import { begun } from './copy.js';
 import { withShared } from './fromReaders.js';
-import { exportRouter } from './export.js';
-import { importsRouter } from './imports.js';
+import { exportRouter } from './exportRoutes.js';
+import { importRouter } from './importRoutes.js';
 
 // A reader's own books. Mounted behind requireUser.
 export const booksRouter = Router();
 // Books brought over from another site, before the routes by id
-booksRouter.use(importsRouter);
+booksRouter.use(importRouter);
 booksRouter.use(exportRouter);
-
-const me = (req: Request) => currentUser(req)._id;
 
 const notOnShelves = () =>
   new HttpError(404, 'not_found', 'That book isn’t on your shelves.');
@@ -60,8 +58,8 @@ booksRouter.get('/', async (req, res) => {
   // Only the books being read, for the shelves to show first
   const reading = req.query.reading === 'reading' ? 'reading' : undefined;
   const [page, total] = await Promise.all([
-    listBooks(me(req), { limit, after, reading }),
-    countBooks(me(req)),
+    listBooks(currentUserId(req), { limit, after, reading }),
+    countBooks(currentUserId(req)),
   ]);
   res.json({
     books: page.items.map(toPublicBook),
@@ -75,8 +73,8 @@ booksRouter.get('/', async (req, res) => {
 async function ownRefsOnly<T extends BookInput>(req: Request, input: T) {
   const place = input.copy?.place;
   const [homes, lists] = await Promise.all([
-    place && getPlaces(me(req)),
-    input.lists.length > 0 && getLists(me(req)),
+    place && getPlaces(currentUserId(req)),
+    input.lists.length > 0 && getLists(currentUserId(req)),
   ]);
   if (place && homes) input.copy!.place = resolvePlace(homes, place);
   if (lists) input.lists = ownLists(lists, input.lists);
@@ -98,7 +96,7 @@ async function claimWanted<T extends BookInput>(
 ) {
   if (typed) return claimTyped(req, input, typed);
   const work = input.openLibrary?.work;
-  if (!work || !(await takeWanted(me(req), work))) return input;
+  if (!work || !(await takeWanted(currentUserId(req), work))) return input;
   return unwanted({
     ...input,
     lists: [...new Set([...input.lists, WANT_LIST])],
@@ -112,7 +110,7 @@ async function claimTyped<T extends BookInput>(
   input: T,
   typed: string,
 ) {
-  const ids = await takeTyped(me(req), typed);
+  const ids = await takeTyped(currentUserId(req), typed);
   return unwanted({ ...input, lists: [...new Set([...input.lists, ...ids])] });
 }
 
@@ -131,10 +129,10 @@ booksRouter.post('/', async (req, res) => {
   );
   const input = await claimWanted(req, asked, typed);
   if (!anotherCopy) {
-    const same = await findSameBook(me(req), input);
+    const same = await findSameBook(currentUserId(req), input);
     if (same) throw alreadyShelved(same);
   }
-  const book = await addBook(me(req), await withShared(input));
+  const book = await addBook(currentUserId(req), await withShared(input));
   warmLists(book);
   await rememberAdded([input]);
   res.status(201).json({ book: toPublicBook(book) });
@@ -143,31 +141,35 @@ booksRouter.post('/', async (req, res) => {
 // The reader's own copy of a work from the catalogue, if they have it
 booksRouter.get('/by-work/:workKey', async (req, res) => {
   const workKey = String(req.params.workKey);
-  const owned = await ownCopies(me(req), [workKey]);
+  const owned = await ownCopies(currentUserId(req), [workKey]);
   res.json({ bookId: owned.get(workKey)?.bookId ?? null });
 });
 
 booksRouter.get('/:id', async (req, res) => {
-  const book = await findBook(me(req), objectId(req.params.id));
+  const book = await findBook(currentUserId(req), objectId(req.params.id));
   if (!book) throw notOnShelves();
   res.json({ book: toPublicBook(book) });
 });
 
 booksRouter.put('/:id', async (req, res) => {
   const input = await ownRefsOnly(req, parseBody(bookInputSchema, req.body));
-  const updated = await updateBook(me(req), objectId(req.params.id), input);
+  const updated = await updateBook(
+    currentUserId(req),
+    objectId(req.params.id),
+    input,
+  );
   if (!updated) throw notOnShelves();
   const { book, old } = updated;
   warmLists(book, old);
   await rememberChanged(input);
   // A cover of ours it no longer shows, unless another book still does
   if (old.cover && old.cover.url !== book.cover?.url)
-    await discardCover(me(req), old.cover.url).catch(() => {});
+    await discardCover(currentUserId(req), old.cover.url).catch(() => {});
   res.json({ book: toPublicBook(book) });
 });
 
 booksRouter.delete('/:id', async (req, res) => {
-  const book = await deleteBook(me(req), objectId(req.params.id));
+  const book = await deleteBook(currentUserId(req), objectId(req.params.id));
   if (!book) throw notOnShelves();
   if (book.cover && storedCoverSources.includes(book.cover.source))
     await deleteCover(book.cover.url).catch(() => {});

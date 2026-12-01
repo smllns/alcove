@@ -10,8 +10,9 @@ import type { GroupPage } from './useBooksDrawer';
 // a phone, where nothing's hovered, as the feed opens: its name, how
 // many, and the books one under another, each its cover, title and
 // author (and `detail`), to open; and the way to the group's own `page`,
-// if it has one
+// if it has one. Not there at all on a screen that hovers (`hover`).
 export function BooksDrawer({
+  hover,
   open,
   title,
   books,
@@ -19,6 +20,7 @@ export function BooksDrawer({
   detail,
   page,
 }: {
+  hover?: boolean;
   open: boolean;
   title: string;
   books: Book[];
@@ -26,6 +28,7 @@ export function BooksDrawer({
   detail?: (book: Book) => string;
   page?: GroupPage;
 }) {
+  if (hover) return null;
   return (
     <Drawer open={open} onClose={onClose} title={title}>
       <div className='px-6 pb-6 pt-4'>

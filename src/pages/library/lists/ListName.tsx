@@ -2,10 +2,7 @@ import { useState } from 'react';
 import { cn } from '@/shared/lib/cn';
 import { useMediaQuery } from '@/shared/lib/useMediaQuery';
 import { InlineEditor } from '@/shared/ui/InlineEditor';
-
-// Round what's said of a list as it's being changed in place, soft
-export const editBoxClass =
-  '-mx-3 rounded-2xl px-3 transition-colors duration-500 ease-soft';
+import { editBoxClass } from './editBoxStyles';
 
 // A list's name as its page's title, and while the list's being changed
 // (`editing`), the box to change it in, a soft field fading in under it:

@@ -2,11 +2,11 @@ import { cn } from '@/shared/lib/cn';
 import { pageWidthClass } from '@/shared/ui/surfaces';
 import { usePlaces } from '@/entities/place/queries';
 import { callName } from '@/entities/user/types';
-import { useAuth } from '@/features/auth';
+import { useAuth } from '@/entities/user/useAuth';
 import { PlacesEditor, PlacesExample } from '@/features/places';
 import { useTransitionNavigate } from '@/shared/lib/useTransitionNavigate';
 import { Button } from '@/shared/ui/Button';
-import { Eyebrow, PageTitle } from '@/shared/ui/PageHeading';
+import { Eyebrow, PageTitle, Rise } from '@/shared/ui/PageHeading';
 import { SiteHeader } from '@/shared/ui/SiteHeader';
 import { Loading } from '@/shared/ui/Loading';
 import { paths } from '@/shared/config/paths';
@@ -47,20 +47,22 @@ export function WelcomePage() {
           Where do your books live?
         </PageTitle>
         {/* Bigger and darker than a usual lead: this is what the page is for */}
-        <p
-          className='mt-5 max-w-3xl animate-rise text-lg leading-8 text-ink-soft sm:text-xl sm:leading-9'
-          style={{ animationDelay: '160ms' }}
+        <Rise
+          as='p'
+          delay={160}
+          className='mt-5 max-w-3xl text-lg leading-8 text-ink-soft sm:text-xl sm:leading-9'
         >
           Tell us where your books are kept, and we’ll sort your library the
           same way. You’ll always know which shelf a book is on.
-        </p>
+        </Rise>
 
         {/* One column on phones; on a laptop the steps, the example and the
             editor sit side by side, so it all fits without scrolling */}
         <div className='mt-10 grid items-start gap-10 lg:grid-cols-2 lg:gap-x-12 xl:grid-cols-[minmax(0,0.85fr)_minmax(0,19rem)_minmax(0,1.15fr)] xl:gap-x-14'>
-          <ol
-            className='grid animate-rise gap-6 sm:grid-cols-3 lg:grid-cols-1'
-            style={{ animationDelay: '200ms' }}
+          <Rise
+            as='ol'
+            delay={200}
+            className='grid gap-6 sm:grid-cols-3 lg:grid-cols-1'
           >
             {steps.map((step, i) => (
               <li key={step.title} className='flex gap-4'>
@@ -77,16 +79,16 @@ export function WelcomePage() {
                 </div>
               </li>
             ))}
-          </ol>
+          </Rise>
 
           <PlacesExample
             className='animate-rise lg:col-start-1 lg:row-start-2 xl:col-start-2 xl:row-start-1'
             style={{ animationDelay: '280ms' }}
           />
 
-          <div
-            className='animate-rise lg:col-start-2 lg:row-span-2 lg:row-start-1 xl:col-start-3 xl:row-span-1'
-            style={{ animationDelay: '320ms' }}
+          <Rise
+            delay={320}
+            className='lg:col-start-2 lg:row-span-2 lg:row-start-1 xl:col-start-3 xl:row-span-1'
           >
             {places.isPending ? (
               <Loading />
@@ -104,7 +106,7 @@ export function WelcomePage() {
                 }
               />
             )}
-          </div>
+          </Rise>
         </div>
       </div>
     </main>

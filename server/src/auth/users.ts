@@ -1,8 +1,8 @@
 import { ObjectId } from 'mongodb';
-import { users, type UserDoc } from '../db.js';
+import { users, type PrivacyNode, type UserDoc } from '../db.js';
 import { HttpError, isDuplicateKey } from '../lib/errors.js';
 import { isAdmin } from '../news/repository.js';
-import { privacyOf, type Privacy } from '../users/privacy.js';
+import { privacyOf } from '../users/privacy.js';
 
 // What the client is allowed to see about a user
 export type PublicUser = {
@@ -14,7 +14,7 @@ export type PublicUser = {
   createdAt: string;
   // A line or two about themselves, and who sees what of their page
   about: string | null;
-  privacy: Privacy;
+  privacy: PrivacyNode;
   // Their photo, if they've uploaded one
   avatarUrl: string | null;
   // Their favourite books, by id, first to last

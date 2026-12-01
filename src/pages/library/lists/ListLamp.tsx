@@ -34,10 +34,11 @@ const THINNEST = 4;
 // at how many are `marked` (on the reader's shelves, say), those lying at
 // the bottom and the rest paler above them. Under the floor, how many
 // books there are in all, and in `tone` how many are marked, with
-// `label` (none, for nothing marked to say: a guest has no shelves). The lamp's light is the page's (ListFrame), coming on as a
-// room's lamp does once the page has opened, and its books are there
-// (not `waiting` for them). Pointed at, the pile loosens a touch, as the
-// lists' piles do (pileLean).
+// `label` (none, for nothing marked to say: a guest has no shelves). The
+// lamp's light is the page's (ListFrame), coming on as a room's lamp does
+// once the page has opened, and its books are there (not `waiting` for
+// them). Pointed at, the pile loosens a touch, as the lists' piles do
+// (pileLean).
 export function ListLamp({
   books,
   marked,

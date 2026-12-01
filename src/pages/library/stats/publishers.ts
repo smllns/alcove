@@ -32,7 +32,7 @@ const SAME: Record<string, string> = { act: 'ast', inostranka: 'azbuka' };
 // without case, accents, punctuation, spaces or words like Publishers and
 // Ltd, so "Harper Collins Publishers Ltd" and "HarperCollins" are one, and
 // "Индивидуум" and "Individuum". A name of those words only is kept whole.
-export function publisherKey(name: string) {
+function publisherKey(name: string) {
   return told(ownWords(name).join(''));
 }
 

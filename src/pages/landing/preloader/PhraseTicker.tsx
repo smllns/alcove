@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
-import { gsap } from 'gsap';
+import { gsap } from '@/shared/lib/gsap';
 import { prefersReducedMotion } from '@/shared/lib/motion';
 
 // Cycles through short lines, each sliding up into place and out again

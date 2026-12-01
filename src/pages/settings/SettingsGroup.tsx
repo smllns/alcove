@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Rise } from '@/shared/ui/PageHeading';
 import { sheetClass } from '@/shared/ui/surfaces';
 
 // One group of settings: its name, and under it a sheet of the settings
@@ -20,11 +21,7 @@ export function SettingsGroup({
   children: ReactNode;
 }) {
   return (
-    <section
-      id={id}
-      className='scroll-mt-28 animate-rise'
-      style={{ animationDelay: `${delay}ms` }}
-    >
+    <Rise as='section' id={id} delay={delay} className='scroll-mt-28'>
       <div className='mb-3 flex items-baseline justify-between gap-4 px-1'>
         <h2 className='font-serif text-[1.375rem] tracking-[-0.02em]'>
           {title}
@@ -32,6 +29,6 @@ export function SettingsGroup({
         {aside}
       </div>
       <div className={sheetClass}>{children}</div>
-    </section>
+    </Rise>
   );
 }

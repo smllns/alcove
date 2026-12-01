@@ -1,5 +1,5 @@
 import { useEffect, useRef, type RefObject } from 'react';
-import { gsap } from 'gsap';
+import { gsap } from '@/shared/lib/gsap';
 
 // Slow, staggered entrance for the page chrome and hero. Built paused on mount,
 // so everything waits hidden behind the preloader, and plays once `play` is true.

@@ -1,10 +1,9 @@
 import { Check, Layers } from 'lucide-react';
-import { useBooks } from '@/entities/book/queries';
 import { everRead } from '@/entities/book/reads';
 import { seriesSlots, type SeriesSlot } from '@/entities/book/seriesSlots';
 import type { Book } from '@/entities/book/types';
 import { BookCover } from '@/entities/book/ui/BookCover';
-import { useShelf } from '@/entities/book/useShelf';
+import { useAllBooks } from '@/entities/book/useShelf';
 import { BookLink } from '@/features/open-book';
 import { cn } from '@/shared/lib/cn';
 import { Tooltip } from '@/shared/ui/Tooltip';
@@ -16,7 +15,7 @@ const coverClass = 'w-9 sm:w-10';
 // covers, in order, opening their pages, a dashed place for each one they
 // haven't got, this one lifted and ringed, and a tick under those read
 export function SeriesShelf({ book }: { book: Book }) {
-  const shelf = useShelf(useBooks(), '', true);
+  const shelf = useAllBooks();
   const series = book.series;
   if (!series) return null;
   const slots = seriesSlots(book, shelf.all);

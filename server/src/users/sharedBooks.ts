@@ -2,7 +2,8 @@ import type { Filter, ObjectId } from 'mongodb';
 import { wantedBookSchema } from '../books/schemas.js';
 import { asShelved, shelvedProjection } from '../books/shelvedWork.js';
 import { books, type BookDoc } from '../db.js';
-import { escapedForRegex, titleKey } from '../lib/text.js';
+import { uniqueBy } from '../lib/collections.js';
+import { containing, titleKey } from '../lib/text.js';
 import { strangersSee } from './privacy.js';
 
 // A writer's books as alcove's readers have them, for a writer the
@@ -54,13 +55,7 @@ async function sharedBooks(filter: Filter<BookDoc>, me: ObjectId) {
         Number(Boolean(a.openLibrary?.work)) ||
       Number(Boolean(b.cover)) - Number(Boolean(a.cover)),
   );
-  const seen = new Set<string>();
-  return ranked.filter((book) => {
-    const key = titleKey(book.title);
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
+  return uniqueBy(ranked, (book) => titleKey(book.title));
 }
 
 // Books with a writer of `name`'s last name (of two letters or more), as a
@@ -68,7 +63,7 @@ async function sharedBooks(filter: Filter<BookDoc>, me: ObjectId) {
 export function bySurname(name: string) {
   const surname = name.trim().split(/\s+/).at(-1);
   if (!surname || surname.length < 2) return null;
-  return { authors: { $regex: escapedForRegex(surname), $options: 'i' } };
+  return { authors: containing(surname) };
 }
 
 export async function sharedBooksBy(name: string, me: ObjectId) {
@@ -79,7 +74,7 @@ export async function sharedBooksBy(name: string, me: ObjectId) {
 // Readers' own books the catalogue doesn't know whose title or writer has
 // `query` in it, for a search, each with all that's said of it
 export async function sharedBooksMatching(query: string, me: ObjectId) {
-  const regex = { $regex: escapedForRegex(query.trim()), $options: 'i' };
+  const regex = containing(query.trim());
   const found = await sharedBooks(
     {
       'openLibrary.work': { $exists: false },

@@ -1,24 +1,46 @@
-import { seedOf } from '@/shared/lib/seed';
-import { WALL, type Ids } from './drawingKit';
+import type { ReactNode, RefObject } from 'react';
+import { HatchPattern } from '@/shared/ui/drawing/HatchPattern';
+import { UNDER, type Ids } from './drawingKit';
 
 // The pieces the stats' sections through a building are drawn with, as
 // the places draw a home (places.css): what's cut through solid, the
 // ground hatched, everything else in a fine line, only the books and the
 // light in colour
 
-export function SectionDefs({ ids }: { ids: Ids }) {
+// The sheet a section's drawn on: `width` across (useDrawingWidth, `svg`
+// to measure it by), from `first` at its top down past the ground at
+// `ground` to room for the title block, named for those who can't see it
+// (`label`)
+export function SectionSheet({
+  svg,
+  ids,
+  first,
+  width,
+  ground,
+  label,
+  children,
+}: {
+  svg: RefObject<SVGSVGElement | null>;
+  ids: Ids;
+  first: number;
+  width: number;
+  ground: number;
+  label: string;
+  children: ReactNode;
+}) {
   return (
-    <defs>
-      <pattern
-        id={ids.hatch}
-        width='7'
-        height='7'
-        patternUnits='userSpaceOnUse'
-        patternTransform='rotate(45)'
-      >
-        <line y2='7' stroke='var(--hatch)' />
-      </pattern>
-    </defs>
+    <svg
+      ref={svg}
+      viewBox={`0 ${first} ${width} ${ground + UNDER - first}`}
+      role='img'
+      aria-label={label}
+      className='block w-full overflow-visible'
+    >
+      <defs>
+        <HatchPattern id={ids.hatch} />
+      </defs>
+      {children}
+    </svg>
   );
 }
 
@@ -85,54 +107,5 @@ export function LevelMark({
         </text>
       )}
     </g>
-  );
-}
-
-// A window cut through an outer wall at `x`: the opening, its sill and
-// head, and the glass between
-export function WallWindow({
-  x,
-  y,
-  tall,
-}: {
-  x: number;
-  y: number;
-  tall: number;
-}) {
-  return (
-    <g>
-      <rect x={x} y={y} width={WALL} height={tall} fill='var(--bg-mid)' />
-      <path
-        d={`M${x} ${y}h${WALL}M${x} ${y + tall}h${WALL}M${x + WALL / 2} ${y}v${tall}`}
-        stroke='var(--fine)'
-        strokeWidth='0.6'
-      />
-    </g>
-  );
-}
-
-// A window in the outer walls (at `walls`) of some storeys, each `storey`
-// tall from the ground at `ground`, picked by the home (`seed`)
-export function WallWindows({
-  walls,
-  ground,
-  storey,
-  storeys,
-  seed,
-}: {
-  walls: number[];
-  ground: number;
-  storey: number;
-  storeys: number;
-  seed: string;
-}) {
-  return Array.from({ length: storeys }, (_, f) =>
-    walls.map((x, side) => {
-      if (seedOf(`${seed}:${f}:${side}`) > 0.7) return null;
-      const y = ground - (f + 1) * storey + storey * 0.3;
-      return (
-        <WallWindow key={`${f}${side}`} x={x} y={y} tall={storey * 0.38} />
-      );
-    }),
   );
 }

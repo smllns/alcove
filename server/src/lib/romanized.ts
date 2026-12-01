@@ -1,3 +1,5 @@
+import { hasCyrillic } from './text.js';
+
 // Russian put in Latin letters the way libraries do it (ALA-LC, as Open
 // Library has much of it: "Zolushka beremennai︠a︡", "Kniga mërtvykh"), put
 // back in Cyrillic: "Золушка беременная", "Книга мёртвых". The library way
@@ -23,9 +25,9 @@ const MACRON = char(0x304);
 // either half of one, a soft or hard sign, a breve, caron or dot over a
 // letter
 const MARKS = [TIE, TIE_LEFT, TIE_RIGHT, SOFT, HARD, BREVE, CARON, DOT];
-export const looksRomanized = (text: string) => {
+const looksRomanized = (text: string) => {
   // Cyrillic already (whose й has a breve too): not put in Latin letters
-  if (/\p{Script=Cyrillic}/u.test(text)) return false;
+  if (hasCyrillic(text)) return false;
   const apart = text.normalize('NFD');
   return MARKS.some((mark) => apart.includes(mark));
 };
@@ -80,7 +82,7 @@ const LEFT_OVER = new RegExp(
   'g',
 );
 
-export function fromRomanized(text: string) {
+function fromRomanized(text: string) {
   // One way of writing each: a tie as one mark after its first letter, an
   // untied ending tied, ʹ for an apostrophe
   let tidy = text.normalize('NFD').split(TIE_LEFT).join(TIE);

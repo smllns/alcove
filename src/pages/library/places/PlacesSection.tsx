@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { usePlaces } from '@/entities/place/queries';
-import { FormError } from '@/shared/ui/FormError';
+import { SectionError } from '@/shared/ui/FormError';
 import { Loading } from '@/shared/ui/Loading';
 import { ComingSoon } from '../ComingSoon';
 import { isPhysical } from '@/entities/book/nonPhysical';
@@ -21,9 +21,8 @@ export function PlacesSection({ shelf }: { shelf: Shelf }) {
   if (places.isPending) return <Loading />;
   if (places.isError)
     return (
-      <FormError
+      <SectionError
         message={`Your places didn’t load. ${places.error.message}`}
-        className='py-10 text-center'
       />
     );
 
@@ -33,7 +32,7 @@ export function PlacesSection({ shelf }: { shelf: Shelf }) {
   // With no places, the way to name them is always here
   if (!homes.length)
     return <SetUpPlaces books={physical.length} counts={counts} />;
-  if (!physical.length) return <ComingSoon section='places' />;
+  if (!physical.length) return <ComingSoon />;
   // Each book counts in its home too, so a home's count is all of them
   if (homes.some((home) => counts[home.id]))
     return <PlacesView homes={homes} books={physical} />;

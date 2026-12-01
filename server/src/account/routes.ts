@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import { Router, type Response } from 'express';
 import { ObjectId } from 'mongodb';
 import { currentUser } from '../auth/middleware.js';
 import { endAllSessions, endOtherSessions } from '../auth/sessions.js';
@@ -52,6 +52,10 @@ async function confirmPassword(user: UserDoc, password: string, field: string) {
   }
 }
 
+// The reader's account as it now is, as the client sees it
+const sendUser = (res: Response, user: UserDoc | null) =>
+  res.json({ user: toPublicUser(user!) });
+
 const emailTaken = () =>
   new HttpError(409, 'email_taken', 'That email already has an account.', {
     email: 'That email already has an account.',
@@ -60,13 +64,13 @@ const emailTaken = () =>
 accountRouter.patch('/name', async (req, res) => {
   const { name } = parseBody(nameSchema, req.body);
   const user = await updateUser(currentUser(req)._id, { name });
-  res.json({ user: toPublicUser(user!) });
+  sendUser(res, user);
 });
 
 accountRouter.patch('/about', async (req, res) => {
   const { about } = parseBody(aboutSchema, req.body);
   const user = await updateUser(currentUser(req)._id, { about });
-  res.json({ user: toPublicUser(user!) });
+  sendUser(res, user);
 });
 
 // Their photo changed, or taken away; the one before thrown away
@@ -78,7 +82,7 @@ accountRouter.patch('/avatar', async (req, res) => {
   const user = await updateUser(me._id, { avatarUrl: url ?? '' });
   if (me.avatarUrl && me.avatarUrl !== url)
     await discardCover(me._id, me.avatarUrl).catch(() => {});
-  res.json({ user: toPublicUser(user!) });
+  sendUser(res, user);
 });
 
 // Their favourite books, chosen among their own
@@ -94,14 +98,14 @@ accountRouter.patch('/favourites', async (req, res) => {
   if (theirs !== ids.length)
     throw new HttpError(400, 'not_yours', 'Choose from your own books.');
   const user = await updateUser(me._id, { favourites: ids });
-  res.json({ user: toPublicUser(user!) });
+  sendUser(res, user);
 });
 
 // How many books they mean to read in a year, or no goal for it
 accountRouter.patch('/goal', async (req, res) => {
   const { year, books: goal } = parseBody(goalSchema, req.body);
   const user = await setGoal(currentUser(req)._id, year, goal);
-  res.json({ user: toPublicUser(user!) });
+  sendUser(res, user);
 });
 
 // Who sees what; a page opened to everyone lets in all who were asking
@@ -111,14 +115,14 @@ accountRouter.patch('/privacy', async (req, res) => {
   const privacy = { ...privacyOf(me), ...change };
   const user = await updateUser(me._id, { privacy });
   if (change.page === 'open') await letAllIn(me._id);
-  res.json({ user: toPublicUser(user!) });
+  sendUser(res, user);
 });
 
 accountRouter.patch('/username', async (req, res) => {
   const { username } = parseBody(usernameSchema, req.body);
   const user = await updateUser(currentUser(req)._id, { username });
   if (!user) throw usernameTaken('That username is taken.');
-  res.json({ user: toPublicUser(user) });
+  sendUser(res, user);
 });
 
 accountRouter.patch('/email', passwordAttempts, async (req, res) => {
@@ -126,7 +130,7 @@ accountRouter.patch('/email', passwordAttempts, async (req, res) => {
   await confirmPassword(currentUser(req), password, 'password');
   const user = await updateUser(currentUser(req)._id, { email });
   if (!user) throw emailTaken();
-  res.json({ user: toPublicUser(user) });
+  sendUser(res, user);
 });
 
 accountRouter.patch('/password', passwordAttempts, async (req, res) => {

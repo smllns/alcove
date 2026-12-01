@@ -12,7 +12,7 @@ export const isAdmin = (user: Pick<UserDoc, 'email'>) =>
   config.admins.has(user.email.toLowerCase());
 
 // A piece of news as anyone may read it
-export const toPublicNews = (doc: NewsDoc) => ({
+const toPublicNews = (doc: NewsDoc) => ({
   id: doc._id.toHexString(),
   title: doc.title,
   body: doc.body,

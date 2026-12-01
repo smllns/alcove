@@ -1,6 +1,7 @@
-import { HttpError } from '../lib/errors.js';
+import { uniqueBy } from '../lib/collections.js';
 import { cachedStale, warm } from './cache.js';
 import { fromOpenLibrary } from './openLibrary.js';
+import { noneIfMissing } from './params.js';
 import { LIST_PATH, seedsKept } from './readersLists.js';
 
 // A book's lists on Open Library, which it takes its time over (see
@@ -30,19 +31,15 @@ async function workLists(workKey: string) {
     `/works/${workKey}/lists.json?limit=50`,
     LISTS_WAIT_MS,
   );
-  const seen = new Set<string>();
-  const candidates = entries
+  const named = entries
     .filter((list) => list.url && list.name?.trim())
-    .sort((a, b) => (b.seed_count ?? 0) - (a.seed_count ?? 0))
-    .filter((list) => {
-      const name = list
-        .name!.trim()
-        .toLowerCase()
-        .replace(/[^\p{L}\p{N}]+/gu, ' ');
-      if (seen.has(name)) return false;
-      seen.add(name);
-      return true;
-    })
+    .sort((a, b) => (b.seed_count ?? 0) - (a.seed_count ?? 0));
+  const candidates = uniqueBy(named, (list) =>
+    list
+      .name!.trim()
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}]+/gu, ' '),
+  )
     .flatMap((list) => {
       const [, owner, id] = LIST_PATH.exec(list.url!) ?? [];
       return owner && id ? [{ owner, id, name: list.name!.trim() }] : [];
@@ -59,11 +56,8 @@ async function workLists(workKey: string) {
 }
 
 // A work the catalogue doesn't know has no lists
-const lookUp = (workKey: string) =>
-  workLists(workKey).catch((err: unknown) => {
-    if (err instanceof HttpError && err.status === 404) return { lists: [] };
-    throw err;
-  });
+const lookUp = async (workKey: string) =>
+  (await workLists(workKey).catch(noneIfMissing)) ?? { lists: [] };
 
 export const listsOfWork = (workKey: string) =>
   cachedStale(keyOf(workKey), DAYS, () => lookUp(workKey));

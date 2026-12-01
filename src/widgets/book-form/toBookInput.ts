@@ -1,13 +1,13 @@
 import type { BookInput, WantedBook } from '@/entities/book/types';
 import {
   isNonPhysical,
-  isTranslation,
   placeOf,
   type DraftExtras,
   type DraftFields,
 } from './draft';
+import { isTranslation } from './draftLanguage';
 import { sources } from '@/entities/book/acquired';
-import { tidyLists, type DraftLists } from './entries';
+import type { DraftLists } from './entries';
 
 // The draft as the API wants it: text turned into numbers and lists, blanks
 // left out, and only what's on show (a translator only for a translation).
@@ -36,9 +36,9 @@ const names = (value: string) =>
 export function toBookInput(
   fields: DraftFields,
   extras: DraftExtras,
-  lists: DraftLists,
+  // Tidied already (tidyLists), as the form shows them once saving
+  { quotes, notes, links, reads }: DraftLists,
 ): BookInput {
-  const { quotes, notes, links, reads } = tidyLists(lists);
   const place = placeOf(fields);
   return {
     title: fields.title.trim(),

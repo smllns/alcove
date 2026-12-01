@@ -8,7 +8,8 @@ import { cn } from '@/shared/lib/cn';
 import { Spinner } from '@/shared/ui/Spinner';
 import { catalogueCover } from './catalogue';
 import { CoverLinkField } from './CoverLinkField';
-import { thumb, ThumbButton } from './CoverThumb';
+import { ThumbButton } from './CoverThumb';
+import { thumbClass } from './thumbStyles';
 import { useCoverUpload } from './useCoverUpload';
 import { FormError } from '@/shared/ui/FormError';
 
@@ -91,7 +92,7 @@ export function CoverPicker({
               onClick={() => upload.choose(catalogueCover(url))}
               aria-label='Use this cover'
               className={cn(
-                thumb,
+                thumbClass,
                 cover?.url === url ? 'ring-2 ring-ink' : 'ring-0',
               )}
             >

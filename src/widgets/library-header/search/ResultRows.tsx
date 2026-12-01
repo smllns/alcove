@@ -1,19 +1,17 @@
 import type { ReactNode } from 'react';
-import type { AuthorFound, Book, CatalogueWork } from '@/entities/book/types';
+import type { Book, CatalogueWork } from '@/entities/book/types';
 import { BookLine } from '@/entities/book/ui/BookLine';
 import { ownBookLine } from '@/entities/book/ui/ownBookLine';
 import type { Reader } from '@/entities/user/types';
 import { ReaderLine } from '@/entities/user/ui/ReaderLine';
 import { cn } from '@/shared/lib/cn';
-import { counted } from '@/shared/lib/plural';
-import { RoundPhoto } from '@/shared/ui/RoundPhoto';
 
 const rowClass =
   'group flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-left transition-colors duration-300 ease-soft hover:bg-ink/6 focus-visible:bg-ink/6 focus-visible:outline-none';
 
 // A row found, fading in as it comes, and saying what it does on the
 // right as it's hovered (or all along, `noted`)
-export function Row({
+function Row({
   onClick,
   hint,
   noted = false,
@@ -56,6 +54,33 @@ export function Row({
         <div className='flex items-center gap-3 px-3 py-2'>{inner}</div>
       )}
     </li>
+  );
+}
+
+// A row of something named: its round `mark`, its name and a line beneath
+export function NamedRow({
+  mark,
+  name,
+  detail,
+  hint,
+  order,
+  onOpen,
+}: {
+  mark: ReactNode;
+  name: string;
+  detail: string;
+  hint: string;
+  order: number;
+  onOpen: () => void;
+}) {
+  return (
+    <Row onClick={onOpen} hint={hint} order={order}>
+      {mark}
+      <span className='min-w-0'>
+        <span className='block truncate text-sm text-ink'>{name}</span>
+        <span className='block truncate text-xs text-muted'>{detail}</span>
+      </span>
+    </Row>
   );
 }
 
@@ -130,50 +155,6 @@ export function ReaderRow({
       order={order}
     >
       <ReaderLine reader={reader} />
-    </Row>
-  );
-}
-
-// A writer's photo from the catalogue, small and round; their initial in
-// a ring while it loads, and in its place if there's none
-function AuthorPhoto({ author }: { author: AuthorFound }) {
-  return (
-    <span className='relative grid size-9 shrink-0 place-items-center overflow-hidden rounded-full border border-line bg-surface font-serif text-sm text-ink-soft'>
-      {author.name.charAt(0)}
-      <RoundPhoto
-        url={`https://covers.openlibrary.org/a/olid/${author.key}-M.jpg?default=false`}
-        lazy
-        className='absolute inset-0 size-full'
-      />
-    </span>
-  );
-}
-
-// A writer, leading on to their books
-export function AuthorRow({
-  author,
-  order,
-  onOpen,
-}: {
-  author: AuthorFound;
-  order: number;
-  onOpen: () => void;
-}) {
-  const years = [author.born, author.died].filter(Boolean).join(' – ');
-  const facts = [
-    years,
-    author.topWork,
-    author.workCount > 1 && counted(author.workCount, 'book'),
-  ].filter(Boolean);
-  return (
-    <Row onClick={onOpen} hint='Their books' order={order}>
-      <AuthorPhoto author={author} />
-      <span className='min-w-0'>
-        <span className='block truncate text-sm text-ink'>{author.name}</span>
-        <span className='block truncate text-xs text-muted'>
-          {facts.join(' · ')}
-        </span>
-      </span>
     </Row>
   );
 }

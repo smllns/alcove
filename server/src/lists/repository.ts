@@ -142,6 +142,19 @@ export async function changeListWorks(
   return 'changed';
 }
 
+// The books `match` finds taken out of every one of the reader's lists
+export const pullFromAllLists = (
+  userId: ObjectId,
+  match: Partial<ListedWorkNode>,
+) =>
+  lists().updateOne(
+    { _id: userId },
+    {
+      $pull: { 'lists.$[].works': match },
+      $set: { updatedAt: new Date() },
+    },
+  );
+
 // Of `ids`, those of lists the reader has, once each
 export const ownLists = (all: BookListNode[], ids: string[]) => {
   const known = new Set(all.map((list) => list.id));

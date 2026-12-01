@@ -3,13 +3,14 @@ import { spineSize } from '@/entities/book/spine';
 import type { Book } from '@/entities/book/types';
 import { cn } from '@/shared/lib/cn';
 import { useMeasured } from '@/shared/lib/useMeasured';
-import { HOVER, useMediaQuery } from '@/shared/lib/useMediaQuery';
 import type { Tally } from '@/entities/book/tallies';
-import { BooksDrawer } from '@/widgets/book-cards';
-import { HoverBooks } from '@/widgets/book-cards';
+import {
+  BooksDrawer,
+  HoverBooks,
+  RisingSpine,
+  useBooksDrawer,
+} from '@/widgets/book-cards';
 import { LedgerWithMore } from './Ledger';
-import { RisingSpine } from '@/widgets/book-cards';
-import { useBooksDrawer } from '@/widgets/book-cards';
 
 // How tall the spines stand against their formats, in the finer lines less
 const TALL = 0.6;
@@ -35,7 +36,6 @@ export function SpineLedger({
   // What's said of each book in a line's card, if anything
   detail?: (book: Book) => string;
 }) {
-  const hover = useMediaQuery(HOVER);
   const drawer = useBooksDrawer();
   // The books counted, each once, for each line's share
   const sorted = new Set(rows.flatMap((row) => row.books)).size;
@@ -46,14 +46,14 @@ export function SpineLedger({
         items={rows}
         noun={noun}
         drawn
-        hover={hover}
+        hover={drawer.hover}
         onOpen={open}
         row={(line, fine, place) => (
           <li key={line.name}>
             <HoverBooks
               heading={line.name}
               books={line.books}
-              hover={hover}
+              hover={drawer.hover}
               onOpen={() => open(line)}
               detail={detail}
             >
@@ -67,7 +67,7 @@ export function SpineLedger({
           </li>
         )}
       />
-      {!hover && <BooksDrawer {...drawer} detail={detail} />}
+      <BooksDrawer {...drawer} detail={detail} />
     </>
   );
 }

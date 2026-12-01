@@ -31,6 +31,38 @@ export type HomeBooks = {
 const sum = (each: { count: number }[]) =>
   each.reduce((total, one) => total + one.count, 0);
 
+// The books of a bookcase: those lying on it, then those on its shelves,
+// or (`shelvesFirst`) the other way round
+const booksOfUnit = ({ loose, shelves }: UnitBooks, shelvesFirst: boolean) => {
+  const shelved = shelves.flatMap((shelf) => shelf.books);
+  return shelvesFirst ? [...shelved, ...loose] : [...loose, ...shelved];
+};
+
+// Every book in a room: bookcase by bookcase, then those lying in it
+export const booksOfRoom = (
+  { units, loose }: Pick<RoomBooks, 'units' | 'loose'>,
+  shelvesFirst = false,
+) => [...units.flatMap((unit) => booksOfUnit(unit, shelvesFirst)), ...loose];
+
+// Every book kept in a home, wherever in it: those in no room, then room
+// by room, those lying in it before its bookcases'
+export const booksOfHome = (home: HomeBooks) => [
+  ...home.loose,
+  ...home.rooms.flatMap(({ units, loose }) => [
+    ...loose,
+    ...units.flatMap((unit) => booksOfUnit(unit, false)),
+  ]),
+];
+
+// A home's books in no room, opened as a room of their own (LOOSE): the
+// attic, in the drawing
+export const atticRoom = ({ loose }: Pick<HomeBooks, 'loose'>) => ({
+  name: 'Not sorted',
+  units: [] as UnitBooks[],
+  loose,
+  count: loose.length,
+});
+
 export function arrange(homes: Home[], books: Book[]) {
   // Books by the deepest place they're in; a place since removed is left
   // for the one above it

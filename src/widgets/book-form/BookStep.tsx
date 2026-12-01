@@ -7,7 +7,7 @@ import { Reveal } from '@/shared/ui/Reveal';
 import { TextField } from '@/shared/ui/TextField';
 import { AboutField } from './AboutField';
 import { AverageRatingField } from './AverageRatingField';
-import type { DraftForm } from './BookForm';
+import type { DraftForm } from './draft';
 import { AuthorsField } from './AuthorsField';
 import { EditionSelect } from './EditionSelect';
 import { GenrePicker } from './GenrePicker';

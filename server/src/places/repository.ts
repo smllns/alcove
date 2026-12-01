@@ -62,25 +62,28 @@ export async function savePlaces(userId: ObjectId, input: PlacesInput) {
   return { homes, created };
 }
 
+// Books placed in any of the places `gone`, placed only as far up as
+// what's left
 async function unplaceBooks(userId: ObjectId, gone: string[]) {
-  const where = (level: keyof PlaceRef) => ({
-    userId,
-    [`copy.place.${level}`]: { $in: gone },
-  });
-  await books().updateMany(where('home'), { $unset: { 'copy.place': '' } });
-  await books().updateMany(where('room'), {
-    $unset: {
-      'copy.place.room': '',
-      'copy.place.unit': '',
-      'copy.place.shelf': '',
+  // The books placed in a gone place at `level`, without `fields`
+  const unset = (level: keyof PlaceRef, fields: string[]) => ({
+    updateMany: {
+      filter: { userId, [`copy.place.${level}`]: { $in: gone } },
+      update: {
+        $unset: Object.fromEntries(fields.map((field) => [field, ''] as const)),
+      },
     },
   });
-  await books().updateMany(where('unit'), {
-    $unset: { 'copy.place.unit': '', 'copy.place.shelf': '' },
-  });
-  await books().updateMany(where('shelf'), {
-    $unset: { 'copy.place.shelf': '' },
-  });
+  // Each only takes away, so the order they're done in doesn't matter
+  await books().bulkWrite(
+    [
+      unset('home', ['copy.place']),
+      unset('room', ['copy.place.room', 'copy.place.unit', 'copy.place.shelf']),
+      unset('unit', ['copy.place.unit', 'copy.place.shelf']),
+      unset('shelf', ['copy.place.shelf']),
+    ],
+    { ordered: false },
+  );
 }
 
 // How many books are in each place, counting a book in every level it's in

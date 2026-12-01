@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { DAY_MS } from '@/shared/lib/dates';
 import { keepWhileTyping } from '@/shared/lib/keepWhileTyping';
 import {
   fetchBookQuotes,
@@ -110,7 +111,7 @@ export const useBookQuotes = (title: string, author = '') =>
   useQuery({
     queryKey: catalogueKeys.quotes(title, author),
     queryFn: () => fetchBookQuotes(title, author),
-    staleTime: 24 * 60 * 60 * 1000,
+    staleTime: DAY_MS,
   });
 
 // What the catalogue says a book is about, fetched only when asked for

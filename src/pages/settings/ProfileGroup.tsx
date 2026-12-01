@@ -1,4 +1,4 @@
-import { useBooks } from '@/entities/book/queries';
+import { useBookTotal } from '@/entities/book/queries';
 import { callName, handle, type User } from '@/entities/user/types';
 import { paths } from '@/shared/config/paths';
 import { counted } from '@/shared/lib/plural';
@@ -11,7 +11,7 @@ import { SettingsGroup } from './SettingsGroup';
 // and found by, and how many books they keep here. All of it, and who sees
 // what of their page, is changed on the page itself.
 export function ProfileGroup({ user, delay }: { user: User; delay: number }) {
-  const total = useBooks().data?.pages[0]?.total;
+  const total = useBookTotal();
   const facts = [
     user.name && user.username && handle(user.username),
     total !== undefined && counted(total, 'book'),

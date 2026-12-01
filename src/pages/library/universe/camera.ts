@@ -1,3 +1,4 @@
+import { HOVER } from '@/shared/lib/useMediaQuery';
 import type { Bounds } from './layout';
 
 // How big the sky is on screen, in pixels
@@ -28,7 +29,7 @@ const clampZoom = (zoom: number, least = MIN_ZOOM) =>
 // in the sky: anywhere on a screen with a pointer, not too far on a touch
 // screen
 export const farthestZoom = (typicalWidth: number) =>
-  typicalWidth && matchMedia('(hover: none)').matches
+  typicalWidth && !matchMedia(HOVER).matches
     ? Math.max(FARTHEST_TOUCH_WIDTH / typicalWidth, MIN_ZOOM)
     : MIN_ZOOM;
 
@@ -69,3 +70,37 @@ export function fitted(
     y: top + FIT_ENDS + room / 2 - ((bounds.minY + bounds.maxY) / 2) * zoom,
   };
 }
+
+// How wide a typical cover should look at the start, at the least: big
+// enough to know the book by, on a phone, and a little bigger again where
+// there's room (a sky WIDE or wider). A library too big to fit at this
+// size opens on the heart of its galaxy, the rest of it past the edges, a
+// drag away; a new book never makes the others smaller.
+const READABLE_WIDTH = 52;
+const READABLE_WIDTH_WIDE = 64;
+const WIDE = 768;
+
+// The sky as it opens, in a sky of `box`'s size: every book in view,
+// unless that would make a typical cover (`typicalWidth` across, in the
+// sky) look smaller than readable
+export const opening = (
+  box: Size,
+  insetTop: number,
+  bounds: Bounds,
+  typicalWidth: number,
+) =>
+  fitted(
+    box,
+    insetTop,
+    bounds,
+    typicalWidth
+      ? (box.width < WIDE ? READABLE_WIDTH : READABLE_WIDTH_WIDE) / typicalWidth
+      : MIN_ZOOM,
+  );
+
+// The sky's own size, unscaled: it may be growing or shrinking into view
+// as it comes or goes
+export const sizeOf = (el: HTMLElement): Size => ({
+  width: el.clientWidth,
+  height: el.clientHeight,
+});

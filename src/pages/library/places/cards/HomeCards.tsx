@@ -1,4 +1,4 @@
-import { LOOSE, type HomeBooks } from '@/entities/place/arrange';
+import { LOOSE, atticRoom, type HomeBooks } from '@/entities/place/arrange';
 import { RoomCard } from './RoomCard';
 
 // A home as plain cards rather than drawn: a card for each of its rooms,
@@ -26,13 +26,7 @@ export function HomeCards({
         />
       ))}
       {loose.length > 0 && (
-        <RoomCard
-          name='Not sorted'
-          units={[]}
-          loose={loose}
-          count={loose.length}
-          onOpen={() => onOpen(LOOSE)}
-        />
+        <RoomCard {...atticRoom({ loose })} onOpen={() => onOpen(LOOSE)} />
       )}
     </div>
   );

@@ -3,7 +3,7 @@ import { cn } from '@/shared/lib/cn';
 import { useLongPress } from '@/shared/lib/useLongPress';
 import { BookCard, type CardSize } from './BookCard';
 import { MoreBooks, type Paging } from './MoreBooks';
-import { shelfItem } from '.';
+import { shelfItem } from './shelfItem';
 
 // Fixed-width columns, as many as there's room for; a short shelf sits
 // centred. Phones get a set number of columns instead.

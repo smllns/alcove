@@ -3,7 +3,7 @@ import { Collapse } from '@/shared/ui/Collapse';
 import { DateField } from '@/shared/ui/DateField';
 import { TextField } from '@/shared/ui/TextField';
 import { sources, ways } from '@/entities/book/acquired';
-import type { DraftForm } from './BookForm';
+import type { DraftForm } from './draft';
 
 // How the book came to the reader, from whom, and when. All optional.
 export function AcquiredFields({ form }: { form: DraftForm }) {

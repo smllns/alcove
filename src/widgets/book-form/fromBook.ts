@@ -1,18 +1,16 @@
 import type { Book } from '@/entities/book/types';
 import { ways } from '@/entities/book/acquired';
-import { inCatalogue } from '@/entities/book/catalogueBook';
+import { inCatalogue } from '@/shared/lib/workKeys';
 import {
   emptyFields,
   type DraftExtras,
   type DraftFields,
-  fieldText,
+  fieldText as text,
 } from './draft';
 import { entryId, type DraftLists } from './entries';
 
 // A book on the shelves, back as a draft of the form to change it: the
 // other way round from toBookInput
-
-const text = fieldText;
 
 // One of the usual ways it came, or the reader's own words for it
 const usual = (how: string) =>

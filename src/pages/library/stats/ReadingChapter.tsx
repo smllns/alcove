@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import type { Book } from '@/entities/book/types';
 import { counted } from '@/shared/lib/plural';
-import { noteClass, sayClass } from './Chapter';
+import { noteClass, sayClass } from './chapterStyles';
+import { CountingNote } from './CountingNote';
 import { byMonth, finishedOn, monthsSoFar, yearsOf } from './growth';
 import { pagesOf } from '@/entities/book/pages';
 import { MonthPages } from './MonthPages';
@@ -15,8 +16,9 @@ import {
 import { startToFinish, unpagedNote } from './readingSayings';
 import { ScaleHeading } from '@/shared/ui/ScaleHeading';
 import { monthly } from './sayings';
-import { YearGoal } from './YearGoal';
+import { useChosenYear } from './useChosenYear';
 import { YearSwitch } from './YearSwitch';
+import { YearGoal } from './YearGoal';
 
 // A year of reading, the year chosen over it with the reader's goal for
 // it (YearGoal), every drawing on the same
@@ -40,8 +42,7 @@ export function ReadingChapter({
       ),
     [books, spans],
   );
-  const [chosen, setChosen] = useState<number>();
-  const year = chosen ?? years[0];
+  const [year, setYear] = useChosenYear(years);
   const dated = books.filter((book) => finishedOn(book).length).length;
   if (!years.length)
     return (
@@ -71,7 +72,7 @@ export function ReadingChapter({
         {monthly(months, year, soFar, true)}
         {span.laid.length > 0 && <> {startToFinish(span.average, span.rows)}</>}
       </p>
-      <YearSwitch years={years} year={year} onChange={setChosen} />
+      <YearSwitch years={years} year={year} onChange={setYear} />
       <YearGoal year={year} read={finished} />
       <YearSpans found={span} year={year} className='mt-7' />
       <div className='mt-8'>
@@ -93,9 +94,11 @@ export function ReadingChapter({
         <p className={noteClass}>
           {undated && (
             <>
-              Counting {dated.toLocaleString('en')} of the{' '}
-              {counted(books.length, 'book')} you’ve read, those with the day
-              you finished them.{' '}
+              <CountingNote
+                dated={dated}
+                of={<>the {counted(books.length, 'book')} you’ve read</>}
+                those='the day you finished them'
+              />{' '}
             </>
           )}
           {unspanned && (

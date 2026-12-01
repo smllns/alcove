@@ -1,4 +1,4 @@
-import { request } from '@/shared/api/http';
+import { request, requestField } from '@/shared/api/http';
 import type { CatalogueWork } from '@/entities/book/types';
 import type {
   FollowState,
@@ -11,31 +11,27 @@ import type {
 const at = (username: string) =>
   `/users/readers/${encodeURIComponent(username)}`;
 
-export const fetchReader = async (username: string) =>
-  (await request<{ reader: ReaderPage }>(at(username))).reader;
+export const fetchReader = (username: string) =>
+  requestField<ReaderPage>(at(username), 'reader');
 
 // One of a reader's books the catalogue doesn't know, as alcove has it
-export const fetchReaderBook = async (id: string) =>
-  (await request<{ work: CatalogueWork }>(`/users/books/${id}`)).work;
+export const fetchReaderBook = (id: string) =>
+  requestField<CatalogueWork>(`/users/books/${id}`, 'work');
 
 // Followed (or asked to be), or no longer; what that came to
-export const setFollowing = async (username: string, on: boolean) =>
-  (
-    await request<{ follow: FollowState }>(`${at(username)}/follow`, {
-      method: on ? 'POST' : 'DELETE',
-    })
-  ).follow;
+export const setFollowing = (username: string, on: boolean) =>
+  requestField<FollowState>(`${at(username)}/follow`, 'follow', {
+    method: on ? 'POST' : 'DELETE',
+  });
 
-export const fetchPeople = async (
+export const fetchPeople = (
   username: string,
   side: 'followers' | 'following',
-) =>
-  (await request<{ readers: ListedReader[] }>(`${at(username)}/${side}`))
-    .readers;
+) => requestField<ListedReader[]>(`${at(username)}/${side}`, 'readers');
 
 // Those asking to follow the reader, each let in or turned away
-export const fetchAsking = async () =>
-  (await request<{ readers: ListedReader[] }>('/users/asking')).readers;
+export const fetchAsking = () =>
+  requestField<ListedReader[]>('/users/asking', 'readers');
 
 export const answerAsking = (username: string, yes: boolean) =>
   request<void>(`/users/asking/${encodeURIComponent(username)}`, {
@@ -45,20 +41,19 @@ export const answerAsking = (username: string, yes: boolean) =>
 
 // What other readers wrote of a book: by its work in the catalogue, or its
 // title and writer
-export const fetchReviews = async (book: {
+export const fetchReviews = (book: {
   work?: string;
   title: string;
   author?: string;
 }) =>
-  (
-    await request<{ reviews: ReaderReview[] }>(
-      `/users/reviews?${new URLSearchParams({
-        ...(book.work && { work: book.work }),
-        title: book.title,
-        ...(book.author && { author: book.author }),
-      })}`,
-    )
-  ).reviews;
+  requestField<ReaderReview[]>(
+    `/users/reviews?${new URLSearchParams({
+      ...(book.work && { work: book.work }),
+      title: book.title,
+      ...(book.author && { author: book.author }),
+    })}`,
+    'reviews',
+  );
 
 // A heart on another reader's review, or taken back
 export const likeReview = (id: string, on: boolean) =>

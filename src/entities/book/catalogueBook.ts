@@ -1,10 +1,8 @@
-import type { Book, CatalogueWork } from './types';
+import { paths } from '@/shared/config/paths';
+import { inCatalogue, isReadersOwn } from '@/shared/lib/workKeys';
+import type { AddBookState, Book, CatalogueWork } from './types';
 
 const PREFIX = 'work-';
-
-// Whether a work is one the catalogue has a page for: not another reader's
-// own book (book-…) nor one kept only by its title (typed-…)
-export const inCatalogue = (workKey: string) => /^OL\d+W$/.test(workKey);
 
 // A work from the catalogue as a book, for its page: what the catalogue
 // says of it (or, one typed in by hand, all the reader said of it), and
@@ -46,15 +44,17 @@ export const workOfBook = (book: Book): CatalogueWork | undefined =>
       }
     : undefined;
 
-// Whether a work is one kept in lists as it came from another site or
-// typed in by hand (typed-…), not the catalogue's
-export const isTyped = (workKey: string) => workKey.startsWith('typed-');
-
-// Whether it's another reader's own book the catalogue doesn't know
-// (book-…), as alcove has it from their shelves; and that book's id
-const READERS = 'book-';
-export const isReadersOwn = (workKey: string) => workKey.startsWith(READERS);
-export const readersOwnId = (workKey: string) => workKey.slice(READERS.length);
+// The key anyone may open a book's page by, signed in or not: the
+// catalogue's work, or the reader's own book as alcove has it (book-…, as
+// the server's workKeyOf makes it); none for one typed in by hand, which
+// only its list knows
+export const publicWorkKey = (book: Book): string | undefined => {
+  const work = workOfBook(book);
+  if (!work) return book.openLibrary?.work ?? `book-${book.id}`;
+  return inCatalogue(work.workKey) || isReadersOwn(work.workKey)
+    ? work.workKey
+    : undefined;
+};
 
 // A book another reader has (on their page, in the feed) as a work from the
 // catalogue, to open it by: one the catalogue doesn't know opens what's
@@ -73,3 +73,16 @@ export const asWork = (book: {
   firstPublishYear: book.firstPublishedYear,
   editionCount: 0,
 });
+
+// Where a book opens: the reader's own copy (`ownId`), if they have one,
+// or else its page as a work from the catalogue, handed what's known of it
+export const bookOrWorkLink = (
+  ownId: string | undefined,
+  work: CatalogueWork,
+) =>
+  ownId
+    ? { to: paths.book(ownId), state: undefined }
+    : {
+        to: paths.work(work.workKey),
+        state: { work } satisfies AddBookState,
+      };

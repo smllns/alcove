@@ -1,7 +1,7 @@
 import { nameWords, soundsSame, spellings } from '../lib/sounds.js';
 import { cached } from './cache.js';
-import { searchAuthors } from './authors.js';
-import { inLatin } from '../lib/text.js';
+import { cachedAuthors, searchAuthors } from './authors.js';
+import { hasCyrillic, inLatin } from '../lib/text.js';
 import { words } from './wikipedia.js';
 
 // Writers found in the catalogue by their name, for their key there (and
@@ -19,7 +19,7 @@ import { words } from './wikipedia.js';
 const WEIGHED = 20;
 
 export async function soundAlike(name: string) {
-  if (!/\p{Script=Cyrillic}/u.test(name)) return undefined;
+  if (!hasCyrillic(name)) return undefined;
   const surname = nameWords(name).at(-1);
   if (!surname) return undefined;
   const query = spellings(surname).join(' OR ');
@@ -34,9 +34,7 @@ export async function soundAlike(name: string) {
 // with the most books whose name has every word of it, in either alphabet
 export async function catalogueKey(english: string) {
   const wanted = words(english);
-  const found = await cached(`authors1:${english.toLowerCase()}`, 7, () =>
-    searchAuthors(english),
-  );
+  const found = await cachedAuthors(english);
   // The catalogue may keep its main record in Cyrillic ("Александр
   // Иванович Куприн", with 112 books, over "Aleksandr Kuprín" with 23)
   return found.find((each) => {

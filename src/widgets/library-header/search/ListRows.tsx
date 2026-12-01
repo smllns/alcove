@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Library } from 'lucide-react';
-import { Row } from './ResultRows';
+import { NamedRow } from './ResultRows';
 
 // A round mark in place of a photo, for things that have none
 function Mark({ children }: { children: ReactNode }) {
@@ -25,14 +25,17 @@ export function ListRow({
   onOpen: () => void;
 }) {
   return (
-    <Row onClick={onOpen} hint='Open' order={order}>
-      <Mark>
-        <Library size={15} />
-      </Mark>
-      <span className='min-w-0'>
-        <span className='block truncate text-sm text-ink'>{name}</span>
-        <span className='block truncate text-xs text-muted'>{detail}</span>
-      </span>
-    </Row>
+    <NamedRow
+      mark={
+        <Mark>
+          <Library size={15} />
+        </Mark>
+      }
+      name={name}
+      detail={detail}
+      hint='Open'
+      order={order}
+      onOpen={onOpen}
+    />
   );
 }

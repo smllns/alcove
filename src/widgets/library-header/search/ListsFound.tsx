@@ -3,6 +3,7 @@ import { readersListOpening, savedOpening } from '@/entities/list/opening';
 import type { ListOpenState } from '@/entities/list/types';
 import { paths } from '@/shared/config/paths';
 import { counted } from '@/shared/lib/plural';
+import { firstFew } from './firstFew';
 import { ListRow } from './ListRows';
 import { SearchSection } from './SearchSection';
 import type { ListsFoundResult } from './useListsFound';
@@ -26,14 +27,11 @@ export function ListsFound({
   const [whole, setWhole] = useState<string[]>([]);
   const shown = <T,>(items: T[], kind: string) => {
     const all = !few || whole.includes(kind + found.query);
-    return {
-      items: all ? items : items.slice(0, few),
-      more:
-        !all && items.length > few
-          ? (onSeeAll ??
-            (() => setWhole((now) => [...now, kind + found.query])))
-          : undefined,
-    };
+    return firstFew(
+      items,
+      all ? undefined : few,
+      onSeeAll ?? (() => setWhole((now) => [...now, kind + found.query])),
+    );
   };
   const mine = shown(found.mine, 'mine');
   const saved = shown(found.saved, 'saved');

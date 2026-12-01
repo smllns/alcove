@@ -22,3 +22,12 @@ export function FormError({
     </p>
   );
 }
+
+// A whole section that didn't load, said in its place, in the middle
+export function SectionError({
+  message,
+}: {
+  message: string | null | undefined;
+}) {
+  return <FormError message={message} className='py-10 text-center' />;
+}

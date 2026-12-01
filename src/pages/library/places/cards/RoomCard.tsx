@@ -3,7 +3,7 @@ import { cn } from '@/shared/lib/cn';
 import { counted } from '@/shared/lib/plural';
 import { captionClass } from '@/shared/ui/fieldStyles';
 import { sheetClass } from '@/shared/ui/surfaces';
-import type { RoomBooks } from '@/entities/place/arrange';
+import { booksOfRoom, type RoomBooks } from '@/entities/place/arrange';
 
 // The most covers a card shows
 const SHOWN = 7;
@@ -23,13 +23,8 @@ export function RoomCard({
   name: string;
   onOpen: () => void;
 }) {
-  const books = [
-    ...units.flatMap((unit) => [
-      ...unit.shelves.flatMap((shelf) => shelf.books),
-      ...unit.loose,
-    ]),
-    ...loose,
-  ];
+  // Those on its shelves first, for the covers shown
+  const books = booksOfRoom({ units, loose }, true);
   return (
     <button
       type='button'

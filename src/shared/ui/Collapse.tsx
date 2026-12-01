@@ -1,8 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { cn } from '@/shared/lib/cn';
-
-// How long opening and closing take, for anyone waiting on it to finish
-export const COLLAPSE_MS = 700;
+import { COLLAPSE_MS } from '@/shared/lib/collapseTiming';
 // Something arriving on its own (`arriving`): its room opens over this
 // long, evenly; what's in it fades in a little after the room has begun
 // to open, and goes before the room closes

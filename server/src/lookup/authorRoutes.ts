@@ -1,6 +1,6 @@
 import { Router, type Request } from 'express';
 import { currentUser, viewerId } from '../auth/middleware.js';
-import { ownCopies } from '../books/repository.js';
+import { withOwnCopies } from '../books/repository.js';
 import { queryText } from '../lib/validation.js';
 import { unmarked, writerAbout, workAuthor } from './author.js';
 import { authorWorks } from './authorWorks.js';
@@ -126,13 +126,7 @@ authorRouter.get('/authors/:authorKey/works', async (req, res) => {
   const works = await cached(`authorworks6:${author}`, 7, () =>
     authorWorks(author),
   );
-  const owned = await ownCopies(
-    viewerId(req),
-    works.map((work) => work.workKey),
-  );
-  res.json({
-    works: works.map((work) => ({ ...work, ...owned.get(work.workKey) })),
-  });
+  res.json({ works: await withOwnCopies(viewerId(req), works) });
 });
 
 // Words of the writer's own, from Wikiquote, by the name the catalogue

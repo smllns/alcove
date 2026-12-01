@@ -1,4 +1,4 @@
-import type { ShowcaseBook } from '@/entities/book/demo';
+import type { ShowcaseBook } from './demo';
 
 // Demo books for marketing pages: the ten floating around the landing page,
 // and where each one hangs.

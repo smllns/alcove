@@ -1,6 +1,4 @@
-import { flushSync } from 'react-dom';
-import { reducedMotionNow } from '@/shared/lib/motion';
-import { setPageTransition } from '@/shared/lib/pageTransition';
+import { inViewTransition } from '@/shared/lib/pageTransition';
 
 // How much of the circle's radius is solid before its soft edge begins
 // (handed to the mask in transitions.css as --reveal-solid)
@@ -10,11 +8,6 @@ const SOLID = 0.82;
 // of `origin` in a circle, its edge soft rather than cut, evenly from start
 // to end. Falls back to a plain update where unsupported.
 export function circularReveal(origin: HTMLElement, update: () => void) {
-  if (!document.startViewTransition || reducedMotionNow()) {
-    update();
-    return;
-  }
-
   const { left, top, width, height } = origin.getBoundingClientRect();
   const x = left + width / 2;
   const y = top + height / 2;
@@ -27,9 +20,8 @@ export function circularReveal(origin: HTMLElement, update: () => void) {
     '--reveal-solid',
     `${SOLID * 100}%`,
   );
-  setPageTransition('theme');
-  const transition = document.startViewTransition(() => flushSync(update));
-  transition.ready
+  const transition = inViewTransition('theme', update);
+  transition?.ready
     .then(() => {
       // A square mask centred on the origin, grown till its solid middle
       // covers the farthest corner

@@ -1,7 +1,7 @@
 import { useReader } from '@/entities/reader/queries';
-import { useAuth } from '@/features/auth';
+import { useAuth } from '@/entities/user/useAuth';
 import { ProfileEditor } from '@/features/edit-profile';
-import { FormError } from '@/shared/ui/FormError';
+import { SectionError } from '@/shared/ui/FormError';
 import { Loading } from '@/shared/ui/Loading';
 import { ReaderView } from './ReaderView';
 
@@ -19,9 +19,6 @@ export function ProfileSection() {
         {user && <ProfileEditor user={user} />}
       </div>
     );
-  if (reader.isError)
-    return (
-      <FormError message={reader.error.message} className='py-10 text-center' />
-    );
+  if (reader.isError) return <SectionError message={reader.error.message} />;
   return reader.data ? <ReaderView page={reader.data} /> : <Loading />;
 }

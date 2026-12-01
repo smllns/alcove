@@ -8,8 +8,11 @@ import { TransitionLink } from '@/shared/ui/TransitionLink';
 import { softClass } from '@/shared/ui/buttonStyles';
 import { useTabPill } from './useTabPill';
 import { callName } from '@/entities/user/types';
-import { useAuth } from '@/features/auth';
+import { useAuth } from '@/entities/user/useAuth';
 import { Avatar } from '@/shared/ui/Avatar';
+
+// The sections that come in under a sheet, being slow to build
+const curtained = (key: SectionKey) => key === 'all' || key === 'stats';
 
 // The parts of the library: a small capsule floating over the shelves,
 // which stays in view while the books scroll by underneath. Switching
@@ -23,9 +26,6 @@ import { Avatar } from '@/shared/ui/Avatar';
 // within the library (a book's), no tab is `current`, and each leads back
 // out to its section the way the reader goes back. Last, set apart by a
 // thin line, the reader's own circle, leading to their profile.
-// The sections that come in under a sheet, being slow to build
-const curtained = (key: SectionKey) => key === 'all' || key === 'stats';
-
 export function LibraryNav({ current }: { current?: SectionKey }) {
   const { user } = useAuth();
   const list = useRef<HTMLUListElement>(null);
@@ -127,7 +127,7 @@ export function LibraryNav({ current }: { current?: SectionKey }) {
                 )}
               >
                 {me ? (
-                  <Avatar name={callName(user)} url={user?.avatarUrl} />
+                  <Avatar name={callName(user)} url={user.avatarUrl} />
                 ) : (
                   section.label
                 )}

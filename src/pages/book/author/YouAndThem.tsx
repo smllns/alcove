@@ -1,16 +1,15 @@
 import type { ReactNode } from 'react';
-import type { Book } from '@/entities/book/types';
 import { paths } from '@/shared/config/paths';
 import { Rating } from '@/shared/ui/Rating';
 import { TransitionLink } from '@/shared/ui/TransitionLink';
 import { TitledSection } from '@/shared/ui/TitledSection';
-import { readerFigures } from './readerFigures';
+import type { ReaderFigures } from './readerFigures';
 
 // The reader and a writer in a few large numbers, as the stats tell them
 // (readerFigures): since when, how many read, how many pages, and their
 // favourite, which opens its page. Pages only once some are known.
-export function YouAndThem({ theirs }: { theirs: Book[] }) {
-  const { since, dated, read, of, pages, favourite } = readerFigures(theirs);
+export function YouAndThem({ figures }: { figures: ReaderFigures }) {
+  const { since, dated, read, of, pages, favourite } = figures;
   return (
     <TitledSection title='You and them'>
       <dl className='grid grid-cols-2 border-t border-line sm:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]'>

@@ -1,5 +1,6 @@
 import { PlacesEditor } from '@/features/places';
 import { counted } from '@/shared/lib/plural';
+import { Rise } from '@/shared/ui/PageHeading';
 import { SectionIntro } from '../SectionIntro';
 
 // No places yet: the ones to name, right here, a home ready to start
@@ -25,17 +26,14 @@ export function SetUpPlaces({
           shelves. Then add your books, each straight onto its shelf.
         </SectionIntro>
       )}
-      <div
-        className='mt-10 w-full max-w-xl animate-rise sm:mt-12'
-        style={{ animationDelay: '180ms' }}
-      >
+      <Rise delay={180} className='mt-10 w-full max-w-xl sm:mt-12'>
         <PlacesEditor
           homes={[]}
           counts={counts}
           startBlank
           submitLabel='Save places'
         />
-      </div>
+      </Rise>
     </div>
   );
 }

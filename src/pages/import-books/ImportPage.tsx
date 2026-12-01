@@ -10,11 +10,13 @@ import {
   type Imported,
   type Source,
 } from '@/features/import-books';
+import { errorText } from '@/shared/lib/errorText';
 import { FormError } from '@/shared/ui/FormError';
 import { InnerPage } from '@/shared/ui/InnerPage';
-import { Eyebrow, Lead, PageTitle } from '@/shared/ui/PageHeading';
+import { PageHeading, Rise } from '@/shared/ui/PageHeading';
 import { ChooseExport } from './ChooseExport';
-import { ImportDone, type Brought } from './ImportDone';
+import type { Brought } from './brought';
+import { ImportDone } from './ImportDone';
 import { ImportPreview } from './ImportPreview';
 import { ImportProgress } from './ImportProgress';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
@@ -54,9 +56,16 @@ export function ImportPage() {
     setFound(result);
   };
 
-  // How far one part has got, told as it goes
-  const track = (wanted: boolean, of: number) => (done: number) =>
-    setGoing({ wanted, done, of });
+  // One part brought over by `run`, how far it's got told as it goes
+  const bringPart = <T,>(
+    wanted: boolean,
+    of: number,
+    run: (onBatch: (done: number) => void) => Promise<T>,
+  ) => {
+    const onBatch = (done: number) => setGoing({ wanted, done, of });
+    onBatch(0);
+    return run(onBatch);
+  };
 
   const bring = async (all: Imported[]) => {
     const books = toBring(all);
@@ -64,28 +73,18 @@ export function ImportPage() {
     const done: Brought = {};
     setFailed(undefined);
     try {
-      if (books.length) {
-        const onBatch = track(false, books.length);
-        onBatch(0);
-        done.books = await importBooks.mutateAsync({
-          books,
-          importId,
-          onBatch,
-        });
-      }
-      if (want.length) {
-        const onBatch = track(true, want.length);
-        onBatch(0);
-        done.wanted = await importWanted.mutateAsync({
-          books: want,
-          importId,
-          onBatch,
-        });
-      }
+      if (books.length)
+        done.books = await bringPart(false, books.length, (onBatch) =>
+          importBooks.mutateAsync({ books, importId, onBatch }),
+        );
+      if (want.length)
+        done.wanted = await bringPart(true, want.length, (onBatch) =>
+          importWanted.mutateAsync({ books: want, importId, onBatch }),
+        );
       setBrought(done);
     } catch (error) {
       setFailed(
-        `It stopped partway: ${(error as Error).message} What came over is in your library. Bring the file again for the rest.`,
+        `It stopped partway: ${errorText(error, 'something went wrong.')} What came over is in your library. Bring the file again for the rest.`,
       );
     } finally {
       setGoing(null);
@@ -94,15 +93,12 @@ export function ImportPage() {
 
   return (
     <InnerPage width='lg'>
-      <Eyebrow rise={0}>Bring your books</Eyebrow>
-      <PageTitle rise={80} className='mt-3 sm:mt-4'>
-        Move your library
-      </PageTitle>
-      <Lead rise={160} className='mt-4 mb-10 sm:mt-5 sm:mb-12'>
-        Everything you’ve shelved on Goodreads or StoryGraph: what you’ve read
-        and when, your stars and your reviews, and what you want to read.
-      </Lead>
-      <div className='animate-rise' style={{ animationDelay: '240ms' }}>
+      <PageHeading
+        eyebrow='Bring your books'
+        title='Move your library'
+        lead='Everything you’ve shelved on Goodreads or StoryGraph: what you’ve read and when, your stars and your reviews, and what you want to read.'
+      />
+      <Rise delay={240}>
         {brought ? (
           <ImportDone
             brought={brought}
@@ -134,7 +130,7 @@ export function ImportPage() {
         ) : (
           <ChooseExport onText={read} error={problem} />
         )}
-      </div>
+      </Rise>
     </InnerPage>
   );
 }

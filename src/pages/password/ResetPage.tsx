@@ -1,6 +1,7 @@
 import { useSearchParams } from 'react-router';
 import { resetPassword } from '@/entities/user/api';
-import { useAuth } from '@/features/auth';
+import { useAuth } from '@/entities/user/useAuth';
+import { newPasswordField } from '@/entities/user/accountFields';
 import { paths } from '@/shared/config/paths';
 import { useForm } from '@/shared/lib/useForm';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
@@ -47,9 +48,7 @@ export function ResetPage() {
     >
       <form onSubmit={form.onSubmit} noValidate className='flex flex-col'>
         <PasswordField
-          label='New password'
-          autoComplete='new-password'
-          hint='At least 8 characters.'
+          {...newPasswordField}
           required
           {...form.field('password')}
         />

@@ -4,6 +4,7 @@ import { SectionNotes } from './SectionNotes';
 import { SectionWall } from './SectionWall';
 import { AtticLight } from './AtticLight';
 import { EAVES, RIDGE, SLAB, UNDER, WALL } from '@/shared/ui/drawing/section';
+import { HatchPattern } from '@/shared/ui/drawing/HatchPattern';
 import { useMeasured } from '@/shared/lib/useMeasured';
 
 // The house drawn as an architect's section through it, over its rooms
@@ -82,15 +83,7 @@ export function HouseSketch({
         height={ground + UNDER}
       >
         <defs>
-          <pattern
-            id='section-hatch'
-            width='7'
-            height='7'
-            patternUnits='userSpaceOnUse'
-            patternTransform='rotate(45)'
-          >
-            <line y2='7' stroke='var(--hatch)' strokeWidth='0.8' />
-          </pattern>
+          <HatchPattern id='section-hatch' strokeWidth='0.8' />
         </defs>
         {/* The roof, cut along its pitch, and the slab it stands on */}
         <path

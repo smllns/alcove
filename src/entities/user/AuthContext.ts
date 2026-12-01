@@ -1,6 +1,6 @@
 import { createContext } from 'react';
-import type { LoginInput, RegisterInput } from '@/entities/user/api';
-import type { User } from '@/entities/user/types';
+import type { LoginInput, RegisterInput } from './api';
+import type { User } from './types';
 
 export type AuthState =
   | { status: 'loading'; user: null }

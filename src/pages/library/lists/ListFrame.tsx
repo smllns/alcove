@@ -4,7 +4,8 @@ import { cn } from '@/shared/lib/cn';
 import { usePageTurned } from '@/shared/lib/usePageTurned';
 import { BackLink } from '@/shared/ui/BackLink';
 import { BackToTop } from '@/shared/ui/BackToTop';
-import { Eyebrow, PageTitle } from '@/shared/ui/PageHeading';
+import { SiteFooter } from '@/shared/ui/SiteFooter';
+import { Eyebrow, PageTitle, Rise } from '@/shared/ui/PageHeading';
 import { pageWidthClass, sheetClass } from '@/shared/ui/surfaces';
 import { LibraryHeader, LibraryNav } from '@/widgets/library-header';
 import { lightOf } from '@/shared/ui/drawing/decor';
@@ -85,22 +86,8 @@ export function ListFrame({
                     behind the way back and the sheet, never over them */}
                 <div className='relative -z-10 animate-rise'>{ruler}</div>
                 {/* Under the pile, as a book's are under its cover */}
-                {actions && (
-                  <div
-                    className='animate-rise'
-                    style={{ animationDelay: '120ms' }}
-                  >
-                    {actions}
-                  </div>
-                )}
-                {search && !loading && (
-                  <div
-                    className='animate-rise'
-                    style={{ animationDelay: '160ms' }}
-                  >
-                    {search}
-                  </div>
-                )}
+                {actions && <Rise delay={120}>{actions}</Rise>}
+                {search && !loading && <Rise delay={160}>{search}</Rise>}
               </div>
               <div
                 className={cn(
@@ -116,17 +103,10 @@ export function ListFrame({
                     title
                   )}
                 </PageTitle>
-                {!loading && about && (
-                  <div
-                    className='animate-rise'
-                    style={{ animationDelay: '90ms' }}
-                  >
-                    {about}
-                  </div>
-                )}
-                <div
-                  className='mt-4 flex animate-rise flex-wrap items-center justify-between gap-x-4 gap-y-2'
-                  style={{ animationDelay: '120ms' }}
+                {!loading && about && <Rise delay={90}>{about}</Rise>}
+                <Rise
+                  delay={120}
+                  className='mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2'
                 >
                   <p ref={setTop} className='text-[0.9375rem] text-muted'>
                     {loading ? (
@@ -136,7 +116,7 @@ export function ListFrame({
                     )}
                   </p>
                   {!loading && order}
-                </div>
+                </Rise>
                 {/* The search before the pile, up where a phone's keyboard
                     leaves it in sight, so the page needn't move for it */}
                 {search && !loading && (
@@ -144,18 +124,19 @@ export function ListFrame({
                 )}
                 <div className='relative -z-10 mt-8 lg:hidden'>{ruler}</div>
                 {actions && <div className='mt-6 lg:hidden'>{actions}</div>}
-                <div
-                  className='mt-10 animate-rise border-t border-line/70 pt-10'
-                  style={{ animationDelay: '200ms' }}
+                <Rise
+                  delay={200}
+                  className='mt-10 border-t border-line/70 pt-10'
                 >
                   {children}
-                </div>
+                </Rise>
               </div>
             </div>
           )}
         </div>
       </div>
       <BackToTop after={top} />
+      <SiteFooter />
     </main>
   );
 }

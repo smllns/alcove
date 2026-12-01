@@ -17,9 +17,8 @@ const said: Record<PushState, string> = {
 
 // Notifications on this device: a heart on the reader's review, a new
 // follower, a request to follow them, a loan coming due, and alcove's
-// news. On an iPhone
-// they come only to alcove opened from the home screen, which is said
-// here, with how.
+// news. On an iPhone they come only to alcove opened from the home
+// screen, which is said here, with how.
 export function NotificationsGroup({ delay }: { delay: number }) {
   const { state, busy, error, turn } = usePushSwitch();
   const switchable = state === 'on' || state === 'off';

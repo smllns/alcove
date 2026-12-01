@@ -4,7 +4,7 @@ import {
 } from '@/entities/book/catalogueQueries';
 import { AddButton } from '@/shared/ui/ListControls';
 import { TextArea } from '@/shared/ui/TextArea';
-import type { DraftForm } from './BookForm';
+import type { DraftForm } from './draft';
 
 // What the book is about, in a few lines. A book from the catalogue comes
 // with the catalogue's description already filled in; one without it (an

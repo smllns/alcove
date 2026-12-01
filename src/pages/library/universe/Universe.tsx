@@ -7,25 +7,25 @@ import {
   type ReactNode,
 } from 'react';
 import type { Book } from '@/entities/book/types';
+import { leaveForBook } from '@/features/open-book';
 import type { ShelfShow } from '@/widgets/book-order';
+import { paths } from '@/shared/config/paths';
+import { cn } from '@/shared/lib/cn';
+import { useFadeSwap } from '@/shared/lib/useFadeSwap';
+import { useTransitionNavigate } from '@/shared/lib/useTransitionNavigate';
 import { boundsOf } from './layout';
-import { useSkyLayout } from './useSkyLayout';
-import { letGo } from './leaving';
+import { letGo, starAt } from './leaving';
+import { useSkyShape } from './shape';
 import { SkyControls } from './SkyControls';
 import { SkyDust } from './SkyDust';
 import { SkyLinks } from './SkyLinks';
 import { SkyLoading } from './SkyLoading';
-import { useSkyShape } from './shape';
+import { SkyNotice } from './SkyNotice';
 import { SkyStar } from './SkyStar';
 import { SkyVeil } from './SkyVeil';
-import { useSkyCamera } from './useSkyCamera';
 import { useCoversIn } from './useCoversIn';
-import { leaveForBook } from '@/features/open-book';
-import { useTransitionNavigate } from '@/shared/lib/useTransitionNavigate';
-import { cn } from '@/shared/lib/cn';
-import { useFadeSwap } from '@/shared/lib/useFadeSwap';
-import { floatingClass } from '@/shared/ui/surfaces';
-import { paths } from '@/shared/config/paths';
+import { useSkyCamera } from './useSkyCamera';
+import { useSkyLayout } from './useSkyLayout';
 
 // How long the stars take to fade out, other books chosen, before the new
 // ones fade in (duration-450 and duration-800 below)
@@ -87,9 +87,7 @@ export function Universe({
   const pointed = useRef<HTMLElement | null>(null);
   const pointAt = (e: PointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== 'mouse') return;
-    const star = (e.target as Element)
-      .closest<HTMLElement>('.star-body')
-      ?.closest<HTMLElement>('[data-star]');
+    const star = starAt(e.target as Element);
     if (pointed.current && pointed.current !== star) letGo(pointed.current);
     pointed.current = star ?? null;
     sky.current?.toggleAttribute('data-pointing', Boolean(star));
@@ -100,9 +98,7 @@ export function Universe({
   const navigate = useTransitionNavigate();
   // A book tapped (not dragged past) opens
   const open = (target: Element) => {
-    const star = target
-      .closest<HTMLElement>('.star-body')
-      ?.closest<HTMLElement>('[data-star]');
+    const star = starAt(target);
     const id = star?.dataset.star;
     if (!id) return;
     leaveForBook(id, star);
@@ -177,21 +173,7 @@ export function Universe({
         ))}
       </div>
       <SkyLoading ready={shown} insetTop={insetTop} />
-      {notice && (
-        <div
-          className='pointer-events-none absolute inset-x-0 z-2 flex justify-center px-6'
-          style={{ top: insetTop + 24 }}
-        >
-          <div
-            className={cn(
-              'animate-rise rounded-full px-5 py-2.5 text-sm text-ink-soft',
-              floatingClass,
-            )}
-          >
-            {notice}
-          </div>
-        </div>
-      )}
+      {notice && <SkyNotice insetTop={insetTop}>{notice}</SkyNotice>}
       <SkyControls
         shape={shape}
         onShape={nextShape}

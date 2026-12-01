@@ -4,6 +4,7 @@ import { ownBookLine } from '@/entities/book/ui/ownBookLine';
 import { Spinner } from '@/shared/ui/Spinner';
 import { BookLink } from '@/features/open-book';
 import { FoundPanel, foundRowClass } from '@/widgets/book-search';
+import { nothingMatches } from './nothingMatches';
 
 // What a search found, as a list dropping down under the search field. On
 // a phone, where the keyboard leaves too little of the page in view to
@@ -35,9 +36,7 @@ export function SearchResults({
           <Spinner />
         </div>
       ) : (
-        <p className='px-3 py-4 text-sm text-muted'>
-          Nothing on your shelves matches “{search}”.
-        </p>
+        <p className='px-3 py-4 text-sm text-muted'>{nothingMatches(search)}</p>
       )}
     </FoundPanel>
   );

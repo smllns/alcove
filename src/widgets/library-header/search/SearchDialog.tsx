@@ -3,7 +3,7 @@ import { Search, X } from 'lucide-react';
 import type { AddBookState } from '@/entities/book/types';
 import { paths } from '@/shared/config/paths';
 import { cn } from '@/shared/lib/cn';
-import { useDebouncedValue } from '@/shared/lib/useDebouncedValue';
+import { useTypedQuery } from '@/shared/lib/useDebouncedValue';
 import { useTransitionNavigate } from '@/shared/lib/useTransitionNavigate';
 import { choiceClass } from '@/shared/ui/buttonStyles';
 import { IconButton } from '@/shared/ui/IconButton';
@@ -41,9 +41,8 @@ export function SearchDialog({
   const [text, setText] = useState('');
   const [kind, setKind] = useState<SearchKind>('all');
   // Looked for once typing pauses; nothing at once when it's all cleared
-  const typed = useDebouncedValue(text.trim(), 300);
-  const query = text.trim() ? typed : '';
-  const found = useSearch(query, kind, text.trim() !== query);
+  const { query, pending } = useTypedQuery(text);
+  const found = useSearch(query, kind, pending);
   const navigate = useTransitionNavigate();
 
   // Somewhere found: the dialog goes, and then the page turns to it

@@ -5,7 +5,11 @@ import { Button } from '@/shared/ui/Button';
 import { textLinkClass } from '@/shared/ui/buttonStyles';
 import { Collapse } from '@/shared/ui/Collapse';
 import { PasswordField } from '@/shared/ui/PasswordField';
-import { usernameField } from '@/entities/user/usernameField';
+import {
+  emailField,
+  newPasswordField,
+  usernameField,
+} from '@/entities/user/accountFields';
 import { TextField } from '@/shared/ui/TextField';
 import { Typewriter } from '@/shared/ui/Typewriter';
 import { authCopy, type AuthMode } from './authCopy';
@@ -36,19 +40,17 @@ export function AuthForm({ mode, typeDelay = 0 }: AuthFormProps) {
       </Collapse>
 
       <TextField
-        label='Email'
-        type='email'
-        autoComplete='email'
-        inputMode='email'
-        required
+        {...emailField}
         className='pb-6 sm:pb-7'
         {...form.field('email')}
       />
 
       <PasswordField
         label='Password'
-        autoComplete={registering ? 'new-password' : 'current-password'}
-        hint={registering ? 'At least 8 characters.' : undefined}
+        autoComplete={
+          registering ? newPasswordField.autoComplete : 'current-password'
+        }
+        hint={registering ? newPasswordField.hint : undefined}
         required
         {...form.field('password')}
       />

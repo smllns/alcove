@@ -1,12 +1,13 @@
 import { useRef, useState } from 'react';
-import { bookMatches } from '@/entities/book/matches';
 import type { Book } from '@/entities/book/types';
 import { BookLine } from '@/entities/book/ui/BookLine';
 import { ownBookLine } from '@/entities/book/ui/ownBookLine';
 import { cn } from '@/shared/lib/cn';
 import { PHONE, useMediaQuery } from '@/shared/lib/useMediaQuery';
-import { BookSearch } from '.';
-import { FoundBy, foundRowClass } from './FoundPanel';
+import { BookSearch } from './BookSearch';
+import { FoundBy } from './FoundPanel';
+import { foundRowClass } from './foundStyles';
+import { useListSearch } from './useListSearch';
 
 // The most books found shown at once
 const SHOWN = 8;
@@ -31,13 +32,15 @@ export function ShelfFinder({
   className?: string;
 }) {
   const field = useRef<HTMLLabelElement>(null);
-  const [query, setQuery] = useState('');
+  const {
+    query,
+    setQuery,
+    asked,
+    found: matching,
+  } = useListSearch(books, (book) => book);
   const [open, setOpen] = useState(false);
   const phone = useMediaQuery(PHONE);
-  const asked = query.trim();
-  const found = asked
-    ? books.filter((book) => bookMatches(book, asked)).slice(0, SHOWN)
-    : [];
+  const found = asked ? matching.slice(0, SHOWN) : [];
   const pick = (book: Book) => {
     setOpen(false);
     setQuery('');
@@ -73,7 +76,7 @@ export function ShelfFinder({
     <FoundBy
       field={search}
       anchor={field}
-      open={open && Boolean(asked)}
+      open={open && asked}
       onClose={() => setOpen(false)}
       width={340}
       className={className}

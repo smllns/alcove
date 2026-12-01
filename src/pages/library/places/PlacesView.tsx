@@ -7,7 +7,7 @@ import { easeChange } from '@/shared/lib/easeChange';
 import { scrollPageTo } from '@/shared/lib/pageScroll';
 import { useGoBack } from '@/shared/lib/useGoBack';
 import { setPageTransition } from '@/shared/lib/pageTransition';
-import { LOOSE, arrange } from '@/entities/place/arrange';
+import { LOOSE, arrange, atticRoom } from '@/entities/place/arrange';
 import { atticOf, furnish } from '@/shared/ui/drawing/decor';
 import { HomeCards } from './cards/HomeCards';
 import { HomeEditor } from './HomeEditor';
@@ -42,12 +42,7 @@ export function PlacesView({ homes, books }: { homes: Home[]; books: Book[] }) {
   const inRoom = home.rooms.find(({ room }) => room.id === roomId);
   const room =
     roomId === LOOSE
-      ? {
-          name: 'Not sorted',
-          units: [],
-          loose: home.loose,
-          count: home.loose.length,
-        }
+      ? atticRoom(home)
       : inRoom && { name: inRoom.room.name, ...inRoom };
 
   // Another home or room in place of the one shown, the one fading into

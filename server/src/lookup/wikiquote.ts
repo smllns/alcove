@@ -1,11 +1,11 @@
 import { boldParts, plainText } from './wikitext.js';
 import { unaccented } from '../lib/text.js';
-import { fromWikimedia } from './wikimedia.js';
+import { mediaWiki, pageTitle } from './wikimedia.js';
 
 // Wikiquote (en.wikiquote.org): quotations gathered by the Wikimedia
 // community, free to reuse with credit (CC BY-SA). A well-known book has a
 // page of its own; others are a section on their author's page.
-const API = 'https://en.wikiquote.org/w/api.php';
+const SITE = 'https://en.wikiquote.org';
 
 // As many as are offered for a book
 const MAX = 8;
@@ -13,12 +13,10 @@ const MAX = 8;
 const SHORTEST = 25;
 const LONGEST = 320;
 
-export type BookQuotes = { quotes: string[]; source: string | null };
+type BookQuotes = { quotes: string[]; source: string | null };
 
 const api = <T>(params: Record<string, string>) =>
-  fromWikimedia<T>(
-    `${API}?${new URLSearchParams({ format: 'json', formatversion: '2', ...params })}`,
-  );
+  mediaWiki<T>(SITE, { format: 'json', formatversion: '2', ...params });
 
 // Titles and names compared without case, accents or punctuation:
 // "J.R.R. Tolkien" is "J. R. R. Tolkien", "Mr Fox" is "Mr. Fox"
@@ -103,8 +101,7 @@ function sectionAbout(wikitext: string, title: string) {
   return lines.slice(start + 1, end < 0 ? undefined : end);
 }
 
-const pageUrl = (page: string) =>
-  `https://en.wikiquote.org/wiki/${encodeURIComponent(page.replace(/ /g, '_'))}`;
+const pageUrl = (page: string) => `${SITE}/wiki/${pageTitle(page)}`;
 
 // Quotes from the book: its own page if it has one (and it's by this
 // author), else its section on the author's page

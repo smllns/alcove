@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
 import { cn } from '@/shared/lib/cn';
 
 // The heading block every page opens with: a small spaced-out eyebrow, a big
@@ -16,6 +16,7 @@ type TextProps = {
 const riseStyle = (rise?: number): CSSProperties | undefined =>
   rise === undefined ? undefined : { animationDelay: `${rise}ms` };
 
+// The small spaced-out line over the title
 export function Eyebrow({ children, className, rise }: TextProps) {
   return (
     <p
@@ -66,6 +67,7 @@ export function PageTitle({
   );
 }
 
+// The quiet line under the title
 export function Lead({ children, className, rise }: TextProps) {
   return (
     <p
@@ -78,5 +80,52 @@ export function Lead({ children, className, rise }: TextProps) {
     >
       {children}
     </p>
+  );
+}
+
+// Anything else on the page rising in its turn with them, `delay` ms in;
+// any other attributes (an id, aria-…) passed on to it
+export function Rise({
+  children,
+  delay,
+  className,
+  as: Tag = 'div',
+  ...rest
+}: Omit<HTMLAttributes<HTMLElement>, 'style'> & {
+  children: ReactNode;
+  delay: number;
+  as?: 'div' | 'p' | 'ol' | 'ul' | 'li' | 'section';
+}) {
+  return (
+    <Tag
+      {...rest}
+      className={cn('animate-rise', className)}
+      style={riseStyle(delay)}
+    >
+      {children}
+    </Tag>
+  );
+}
+
+// The three together, one after another, over a page's own content
+export function PageHeading({
+  eyebrow,
+  title,
+  lead,
+}: {
+  eyebrow: ReactNode;
+  title: ReactNode;
+  lead: ReactNode;
+}) {
+  return (
+    <>
+      <Eyebrow rise={0}>{eyebrow}</Eyebrow>
+      <PageTitle rise={80} className='mt-3 sm:mt-4'>
+        {title}
+      </PageTitle>
+      <Lead rise={160} className='mt-4 mb-10 sm:mt-5 sm:mb-12'>
+        {lead}
+      </Lead>
+    </>
   );
 }

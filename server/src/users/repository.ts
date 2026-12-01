@@ -1,10 +1,11 @@
 import type { ObjectId } from 'mongodb';
+import { USERNAME } from '../auth/schemas.js';
 import { users, type UserDoc } from '../db.js';
-import { escapedForRegex } from '../lib/text.js';
+import { containing, escapedForRegex } from '../lib/text.js';
 
 // What any reader may see of another: how they're found and called, read
 // off them so
-export const listed = {
+const listed = {
   projection: { username: 1, name: 1, avatarUrl: 1 },
 } as const;
 export const asReader = (
@@ -14,6 +15,18 @@ export const asReader = (
   name: user.name || null,
   avatarUrl: user.avatarUrl || null,
 });
+
+// As another reader sees them called: by their name, or their username
+export const calledBy = (
+  user: { name?: string | null; username?: string } | null | undefined,
+) => user?.name || (user?.username ? `@${user.username}` : 'A reader');
+
+// The reader whose username `raw` is (any case), or null when it can't be
+// one or no one has it
+export async function readerByUsername(raw: string) {
+  const username = raw.toLowerCase();
+  return USERNAME.test(username) ? users().findOne({ username }) : null;
+}
 
 // The readers of `ids` who have a username, in that order, as any reader
 // may see them; and each one's own, by id, for what else is read of them
@@ -59,7 +72,7 @@ export async function searchReaders(query: string, me: ObjectId) {
           .find(
             {
               username: { $type: 'string' },
-              name: { $regex: escapedForRegex(plain), $options: 'i' },
+              name: containing(plain),
               _id: { $nin: byHandle.map((user) => user._id) },
             },
             { ...listed, limit: MOST - byHandle.length },

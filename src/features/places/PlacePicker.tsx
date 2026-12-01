@@ -1,4 +1,9 @@
 import { useState } from 'react';
+import {
+  placeLevels as order,
+  placeNodes,
+  type PlaceLevel as Level,
+} from '@/entities/place/names';
 import { usePlaces, useSavePlaces } from '@/entities/place/queries';
 import type { Home } from '@/entities/place/types';
 import { cn } from '@/shared/lib/cn';
@@ -6,9 +11,8 @@ import { Button } from '@/shared/ui/Button';
 import { Collapse } from '@/shared/ui/Collapse';
 import { labelClass } from '@/shared/ui/fieldStyles';
 import { FormError } from '@/shared/ui/FormError';
-import { RemoveButton } from '@/shared/ui/ListControls';
+import { InlineEntryRow } from '@/shared/ui/InlineEntryRow';
 import { Select } from '@/shared/ui/Select';
-import { TextField } from '@/shared/ui/TextField';
 import { addChild, fromHomes, levels, pathTo, toHomes } from './tree';
 
 // A book's place while it's being picked; '' where nothing is chosen
@@ -19,18 +23,13 @@ export type PlaceChoice = {
   shelf: string;
 };
 
-const order = ['home', 'room', 'unit', 'shelf'] as const;
-type Level = (typeof order)[number];
-
 const NEW = '__new';
 const NONE = '__none';
 const TEMP_ID = 'new-picked';
 
 // The choices at each level, given what's chosen above it
 function optionsAt(homes: Home[], choice: PlaceChoice) {
-  const home = homes.find((h) => h.id === choice.home);
-  const room = home?.rooms.find((r) => r.id === choice.room);
-  const unit = room?.units.find((u) => u.id === choice.unit);
+  const { home, room, unit } = placeNodes(homes, choice);
   return {
     home: homes,
     room: home?.rooms ?? [],
@@ -162,31 +161,28 @@ export function PlacePicker({
       </Collapse>
 
       <Collapse open={creating !== null}>
-        <div className='flex items-end gap-3 pt-5'>
-          <TextField
-            className='flex-1'
-            label={`New ${creatingLabel?.label.toLowerCase() ?? 'place'}`}
-            placeholder={creatingLabel?.placeholder}
-            value={newName}
-            onChange={(e) => setNewName(e.target.value)}
-            onKeyDown={(e) => {
-              // Enter adds the place rather than submitting the book
-              if (e.key === 'Enter') {
-                e.preventDefault();
-                void create();
-              }
-            }}
-          />
-          <Button
-            variant='pill'
-            onClick={() => void create()}
-            loading={save.isPending}
-            disabled={!newName.trim()}
-          >
-            Add
-          </Button>
-          <RemoveButton onClick={() => setCreating(null)} label='Cancel' />
-        </div>
+        {/* Enter adds the place rather than submitting the book */}
+        <InlineEntryRow
+          gap='gap-3'
+          className='flex-1'
+          label={`New ${creatingLabel?.label.toLowerCase() ?? 'place'}`}
+          placeholder={creatingLabel?.placeholder}
+          value={newName}
+          onChange={(e) => setNewName(e.target.value)}
+          onEnter={() => void create()}
+          action={
+            <Button
+              variant='pill'
+              onClick={() => void create()}
+              loading={save.isPending}
+              disabled={!newName.trim()}
+            >
+              Add
+            </Button>
+          }
+          closeLabel='Cancel'
+          onClose={() => setCreating(null)}
+        />
         <FormError message={save.error?.message ?? null} />
       </Collapse>
 

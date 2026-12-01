@@ -9,7 +9,7 @@ import { PHONE, useMediaQuery } from '@/shared/lib/useMediaQuery';
 import { useTransitionNavigate } from '@/shared/lib/useTransitionNavigate';
 import { labelClass } from '@/shared/ui/fieldStyles';
 import { Button } from '@/shared/ui/Button';
-import { FormError } from '@/shared/ui/FormError';
+import { SectionError } from '@/shared/ui/FormError';
 import { Loading } from '@/shared/ui/Loading';
 import { FeaturedLists } from './FeaturedLists';
 import { FirstList } from './FirstList';
@@ -19,7 +19,7 @@ import { ListsFinder } from './ListsFinder';
 import {
   floorClass,
   ListStack,
-  stackClass,
+  StackPlace,
   stacksClass,
 } from '@/widgets/list-pile';
 import { WANT_LIST } from '@/entities/list/names';
@@ -39,9 +39,8 @@ export function ListsSection({ shelf }: { shelf: Shelf }) {
   if (lists.isPending) return <Loading />;
   if (lists.isError)
     return (
-      <FormError
+      <SectionError
         message={`Your lists didn’t load. ${lists.error.message}`}
-        className='py-10 text-center'
       />
     );
 
@@ -86,17 +85,11 @@ export function ListsSection({ shelf }: { shelf: Shelf }) {
           {all.map((list, i) => {
             const books = listedBooks(list, shelf.all);
             return (
-              <li
+              <StackPlace
                 key={list.id}
-                className={cn(
-                  'animate-rise',
-                  stackClass,
-                  together && 'row-start-2',
-                )}
-                style={{
-                  animationDelay: `${Math.min(i, 10) * 50}ms`,
-                  gridColumn: together ? i + 1 : undefined,
-                }}
+                index={i}
+                column={together ? i + 1 : undefined}
+                className={together && 'row-start-2'}
               >
                 <ListStack
                   number={i + 1}
@@ -107,7 +100,7 @@ export function ListsSection({ shelf }: { shelf: Shelf }) {
                   owned={books.filter(isOwn).length}
                   marked={list.id === WANT_LIST}
                 />
-              </li>
+              </StackPlace>
             );
           })}
           {together && (

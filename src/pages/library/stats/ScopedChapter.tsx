@@ -4,7 +4,7 @@ import { ChoiceCapsule } from '@/shared/ui/ChoiceCapsule';
 import { Crossfade } from '@/shared/ui/Crossfade';
 import { SmoothHeight } from '@/shared/ui/SmoothHeight';
 import { shows, type ShelfShow } from '@/widgets/book-order';
-import { noteClass, sayClass } from './Chapter';
+import { noteClass, sayClass } from './chapterStyles';
 
 // A chapter that can count only the physical books or every one, chosen over it
 // as the shelves choose which books they show (only when some aren't physical):

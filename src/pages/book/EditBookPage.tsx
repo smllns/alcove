@@ -2,10 +2,10 @@ import { useSearchParams } from 'react-router';
 import { useEditions } from '@/entities/book/catalogueQueries';
 import { useGoBack } from '@/shared/lib/useGoBack';
 import { Loading } from '@/shared/ui/Loading';
-import { Eyebrow, PageTitle } from '@/shared/ui/PageHeading';
 import { BookForm, draftFromBook } from '@/widgets/book-form';
 import { BookFrame } from './BookFrame';
 import { BookMissing } from './BookMissing';
+import { EditHeading } from './EditHeading';
 import { useBookPage } from './useBookPage';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
 
@@ -23,26 +23,17 @@ export function EditBookPage() {
   return (
     <BookFrame back={path}>
       {book ? (
-        <>
-          <Eyebrow rise={0}>Edit</Eyebrow>
-          <PageTitle
-            rise={80}
-            className='mt-3 mb-10 text-balance sm:mt-4 sm:mb-12'
-          >
-            {book.title}
-          </PageTitle>
-          <div className='animate-rise' style={{ animationDelay: '160ms' }}>
-            <BookForm
-              key={book.id}
-              {...draftFromBook(book)}
-              editions={editions.data ?? []}
-              editing={book}
-              onSaved={() => void backToBook()}
-              onBack={() => void backToBook()}
-              startStep={params.get('step') === 'copy' ? 'copy' : 'book'}
-            />
-          </div>
-        </>
+        <EditHeading title={book.title}>
+          <BookForm
+            key={book.id}
+            {...draftFromBook(book)}
+            editions={editions.data ?? []}
+            editing={book}
+            onSaved={() => void backToBook()}
+            onBack={() => void backToBook()}
+            startStep={params.get('step') === 'copy' ? 'copy' : 'book'}
+          />
+        </EditHeading>
       ) : query.isError ? (
         <BookMissing error={query.error} />
       ) : (

@@ -7,6 +7,10 @@ import type { Step } from './StepHeading';
 // the tabs floating there
 const ROOM_ABOVE = 96;
 
+// Where the page scrolls to for `el`'s start to sit that far down
+const startOfEl = (el: HTMLElement) =>
+  pageScrollY(el) + el.getBoundingClientRect().top - ROOM_ABOVE;
+
 // Each step starts from its heading (`heading`). Once the new step is on
 // screen, as the page may have changed height with it (on a phone the second
 // step drops the cover choices); only if the heading is out of easy view
@@ -31,8 +35,7 @@ export function useStepScroll(
   const toHeading = () => {
     const el = heading.current;
     if (!el) return;
-    const top = el.getBoundingClientRect().top;
-    scrollPageTo(pageScrollY(el) + top - ROOM_ABOVE, 'smooth', el);
+    scrollPageTo(startOfEl(el), 'smooth', el);
   };
   useEffect(() => {
     if (shown.current === step) return;
@@ -51,11 +54,7 @@ export function useStepScroll(
   const switchFromBelow = (next: Step) => {
     const startOf = () => {
       const start = next === 'book' ? form.current : heading.current;
-      if (!start) return 0;
-      return Math.max(
-        0,
-        pageScrollY(start) + start.getBoundingClientRect().top - ROOM_ABOVE,
-      );
+      return start ? Math.max(0, startOfEl(start)) : 0;
     };
     softSwitchAt(
       startOf(),

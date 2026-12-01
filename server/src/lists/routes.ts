@@ -1,7 +1,7 @@
 import { Router, type Request } from 'express';
-import { currentUser, viewerId } from '../auth/middleware.js';
+import { currentUserId } from '../auth/middleware.js';
 import { HttpError } from '../lib/errors.js';
-import { parseBody, queryText } from '../lib/validation.js';
+import { parseBody } from '../lib/validation.js';
 import {
   changeListWorks,
   createList,
@@ -11,7 +11,6 @@ import {
   WANT_LIST,
 } from './repository.js';
 import { countByList } from './counts.js';
-import { getSaved, saveList, unsaveList } from './saved.js';
 import { wantAll } from './wanted.js';
 import { changeTyped, putTyped } from './typed.js';
 import { TYPED_KEY } from './typedKey.js';
@@ -20,45 +19,27 @@ import {
   listChangeSchema,
   newListSchema,
   listWorksSchema,
-  savedListSchema,
   wantedSchema,
 } from './schemas.js';
 import { rememberNamed } from '../catalogue/repository.js';
 import { workOf, worksByIsbns } from '../lookup/byIsbn.js';
-import { searchSharedLists, sharedList } from './shared.js';
+import { keptList, listFull, nameTaken, noSuchList } from './errors.js';
+import { savedRouter } from './savedRoutes.js';
+import { sharedRouter } from './sharedRoutes.js';
 
 // The reader's own lists of books, and other readers' public ones to find
-// and open (shared.ts). Mounted behind requireUser.
+// and open (sharedRoutes.ts), and keep (savedRoutes.ts). Mounted behind
+// lookAround: a guest may look at the public ones (GET /shared); all else
+// asks them to sign in first.
 export const listsRouter = Router();
-
-const me = (req: Request) => currentUser(req)._id;
-
-const TAKEN = 'You have a list by that name.';
-const nameTaken = () =>
-  new HttpError(409, 'list_name_taken', TAKEN, { name: TAKEN });
-
-// Want to read stays as it is: emptied, never renamed or removed
-const keptList = () =>
-  new HttpError(
-    400,
-    'list_kept',
-    'Want to read stays. Take books out of it instead.',
-  );
-
-const listFull = () =>
-  new HttpError(
-    409,
-    'list_full',
-    'That’s a lot of books for one list. Take some out first.',
-  );
-
-const noSuchList = () =>
-  new HttpError(404, 'list_not_found', 'That list isn’t there any more.');
+// Other readers' lists, before the routes by id
+listsRouter.use(sharedRouter);
+listsRouter.use(savedRouter);
 
 // Every list, with how many books are in each
 const everything = async (req: Request) => {
-  const lists = await getLists(me(req));
-  return { lists, counts: await countByList(me(req), lists) };
+  const lists = await getLists(currentUserId(req));
+  return { lists, counts: await countByList(currentUserId(req), lists) };
 };
 
 listsRouter.get('/', async (req, res) => {
@@ -71,7 +52,7 @@ listsRouter.post('/', async (req, res) => {
     public: open,
     description,
   } = parseBody(newListSchema, req.body);
-  const list = await createList(me(req), name, open, description);
+  const list = await createList(currentUserId(req), name, open, description);
   if (!list)
     throw new HttpError(
       409,
@@ -81,52 +62,12 @@ listsRouter.post('/', async (req, res) => {
   res.status(201).json({ list, ...(await everything(req)) });
 });
 
-// Other readers' public lists by name
-listsRouter.get('/shared', async (req, res) => {
-  const query = queryText(req, 'q', 100);
-  res.json({
-    lists:
-      query.length < 2 ? [] : await searchSharedLists(query, viewerId(req)),
-  });
-});
-
-// One public list, its books as any reader may see them
-listsRouter.get('/shared/:id', async (req, res) => {
-  const list = await sharedList(req.params.id);
-  if (!list) throw noSuchList();
-  res.json({ list });
-});
-
-// Other readers' lists kept to come back to: all of them, one kept (or
-// kept afresh), and one let go
-listsRouter.get('/saved', async (req, res) => {
-  res.json({ saved: await getSaved(me(req)) });
-});
-listsRouter.put('/saved', async (req, res) => {
-  const list = parseBody(savedListSchema, req.body);
-  if (!(await saveList(me(req), list)))
-    throw new HttpError(
-      409,
-      'too_many_saved',
-      'That’s a lot of lists kept. Let one go first.',
-    );
-  res.json({ saved: await getSaved(me(req)) });
-});
-listsRouter.delete('/saved', async (req, res) => {
-  await unsaveList(
-    me(req),
-    queryText(req, 'kind', 20),
-    queryText(req, 'ref', 200),
-  );
-  res.json({ saved: await getSaved(me(req)) });
-});
-
 // Renamed, made public or private, or said something else of
 listsRouter.patch('/:id', async (req, res) => {
   const change = parseBody(listChangeSchema, req.body);
   if (req.params.id === WANT_LIST && change.name !== undefined)
     throw keptList();
-  const result = await changeList(me(req), req.params.id, change);
+  const result = await changeList(currentUserId(req), req.params.id, change);
   if (result === 'missing') throw noSuchList();
   if (result === 'taken') throw nameTaken();
   res.json(await everything(req));
@@ -134,7 +75,8 @@ listsRouter.patch('/:id', async (req, res) => {
 
 listsRouter.delete('/:id', async (req, res) => {
   if (req.params.id === WANT_LIST) throw keptList();
-  if (!(await deleteList(me(req), req.params.id))) throw noSuchList();
+  if (!(await deleteList(currentUserId(req), req.params.id)))
+    throw noSuchList();
   res.json(await everything(req));
 });
 
@@ -150,7 +92,7 @@ listsRouter.post('/want-to-read/import', async (req, res) => {
   await rememberNamed(books.filter((entry) => !workOf(found, entry.isbn)));
   res.json(
     await wantAll(
-      me(req),
+      currentUserId(req),
       books.map((entry) => ({ entry, work: workOf(found, entry.isbn) })),
       importId,
     ),
@@ -161,7 +103,7 @@ listsRouter.post('/want-to-read/import', async (req, res) => {
 // with its key
 listsRouter.post('/:id/typed', async (req, res) => {
   const result = await putTyped(
-    me(req),
+    currentUserId(req),
     req.params.id,
     parseBody(wantedBookSchema, req.body),
   );
@@ -174,7 +116,10 @@ listsRouter.post('/:id/typed', async (req, res) => {
 listsRouter.put('/typed/:key', async (req, res) => {
   const key = req.params.key;
   const book = parseBody(wantedBookSchema, req.body);
-  if (!TYPED_KEY.test(key) || !(await changeTyped(me(req), key, book)))
+  if (
+    !TYPED_KEY.test(key) ||
+    !(await changeTyped(currentUserId(req), key, book))
+  )
     throw new HttpError(
       404,
       'typed_not_found',
@@ -187,7 +132,12 @@ listsRouter.put('/typed/:key', async (req, res) => {
 // they were
 listsRouter.patch('/:id/works', async (req, res) => {
   const { add, remove } = parseBody(listWorksSchema, req.body);
-  const result = await changeListWorks(me(req), req.params.id, add, remove);
+  const result = await changeListWorks(
+    currentUserId(req),
+    req.params.id,
+    add,
+    remove,
+  );
   if (result === 'missing') throw noSuchList();
   if (result === 'full') throw listFull();
   res.json(await everything(req));

@@ -1,7 +1,6 @@
 import { everRead } from '@/entities/book/reads';
 import type { Book } from '@/entities/book/types';
 import { pagesIn } from '@/entities/book/pages';
-import type { HomeBooks } from '@/entities/place/arrange';
 
 // What the stats tab says of the reader's books, worked out from the
 // books themselves: nothing is asked of the server or the catalogue
@@ -137,23 +136,11 @@ export function extremes(books: Book[]) {
   };
 }
 
-// Every book kept in a home, wherever in it
-export const booksIn = (home: HomeBooks) => [
-  ...home.loose,
-  ...home.rooms.flatMap(({ units, loose }) => [
-    ...loose,
-    ...units.flatMap(({ shelves, loose: lying }) => [
-      ...lying,
-      ...shelves.flatMap((shelf) => shelf.books),
-    ]),
-  ]),
-];
-
-// How tall the books stand stacked up, `scale` units to a metre, and how
-// tall they're drawn: past `most` units, broken off (BookStack) and drawn
-// only that tall
-export function stacked(books: Book[], scale: number, most: number) {
-  const tall = books.reduce((sum, book) => sum + thickness(book), 0) * scale;
+// How tall the books stand stacked up (`height`, in metres, as figures
+// has it), `scale` units to a metre, and how tall they're drawn: past
+// `most` units, broken off (BookStack) and drawn only that tall
+export function stacked(height: number, scale: number, most: number) {
+  const tall = height * scale;
   const broken = tall > most;
   return { tall, drawn: broken ? most : tall, broken };
 }

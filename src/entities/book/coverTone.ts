@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
-import { readStoredJson } from '@/shared/lib/storage';
-import { clothFor, sizedCover } from './coverImage';
+import { readStoredJson, store } from '@/shared/lib/storage';
+import { clothFor } from '@/shared/lib/cloth';
+import { sizedCover } from './coverImage';
 
 // The colour a cover mostly is, for a book's spine: worked out once from
 // the smallest picture there is, a few at a time, and kept in the browser,
@@ -24,13 +25,11 @@ let saving: number | undefined;
 
 const keep = () => {
   window.clearTimeout(saving);
-  saving = window.setTimeout(() => {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(tones)));
-    } catch {
-      // Kept for this visit only
-    }
-  }, 1000);
+  // Kept for this visit only where the browser keeps nothing
+  saving = window.setTimeout(
+    () => store(KEY, JSON.stringify(Object.fromEntries(tones))),
+    1000,
+  );
 };
 
 // The commonest colour in the picture, its near neighbours taken with it:

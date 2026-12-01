@@ -1,5 +1,5 @@
-import { unaccented } from '../lib/text.js';
-import { fromWikimedia } from './wikimedia.js';
+import { hasCyrillic, unaccented } from '../lib/text.js';
+import { fromWikimedia, mediaWiki, pageTitle } from './wikimedia.js';
 import { entities } from './wikidata.js';
 
 // Wikipedia, for a few lines about a book's author when the catalogue has
@@ -15,14 +15,12 @@ const wikipedia = (lang: string) => `https://${lang}.wikipedia.org`;
 
 // Asking the Wikipedia in `lang` (its query API)
 const query = <T>(lang: string, params: Record<string, string>) =>
-  fromWikimedia<{ query?: T }>(
-    `${wikipedia(lang)}/w/api.php?${new URLSearchParams({
-      ...params,
-      action: 'query',
-      format: 'json',
-      formatversion: '2',
-    })}`,
-  );
+  mediaWiki<{ query?: T }>(wikipedia(lang), {
+    ...params,
+    action: 'query',
+    format: 'json',
+    formatversion: '2',
+  });
 
 // The languages to look in: the one the book was read in, the one it was
 // written in (Wikipedia's codes: "en", "ru", "de")
@@ -50,7 +48,7 @@ type Summary = {
 // lists those of the same name, or one with nothing to say
 async function article(title: string, lang: string): Promise<Article | null> {
   const page = await fromWikimedia<Summary>(
-    `${wikipedia(lang)}/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, '_'))}`,
+    `${wikipedia(lang)}/api/rest_v1/page/summary/${pageTitle(title)}`,
   );
   if (page.type !== 'standard' || !page.extract) return null;
   return {
@@ -64,8 +62,7 @@ async function article(title: string, lang: string): Promise<Article | null> {
 }
 
 // The Wikipedia a writer's name is likeliest found in, as it's written
-const scriptOf = (name: string) =>
-  /\p{Script=Cyrillic}/u.test(name) ? 'ru' : 'en';
+const scriptOf = (name: string) => (hasCyrillic(name) ? 'ru' : 'en');
 
 // The languages the reader reads, the one they'd rather first: English,
 // and the one they read the book in (or, not knowing that, the one the

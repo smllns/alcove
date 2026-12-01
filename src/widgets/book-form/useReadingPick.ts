@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { isOver } from '@/entities/book/reads';
 import type { ReadingState } from '@/entities/book/types';
 import { today } from '@/shared/lib/dates';
-import type { DraftForm } from './BookForm';
+import type { DraftForm } from './draft';
 import { entryId, type ReadEntry } from './entries';
 
 type Reads = (update: (entries: ReadEntry[]) => ReadEntry[]) => void;

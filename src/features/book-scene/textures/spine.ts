@@ -1,7 +1,7 @@
 import { SANS, SERIF, makeCanvas, toTexture, type Rand } from './canvas';
 import type { BindingOptions } from './cover';
 import { weather } from './wear';
-import type { DemoBook } from '@/entities/book/demo';
+import type { DemoBook } from '../demo';
 
 export function createSpineTexture(
   book: DemoBook,

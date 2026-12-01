@@ -1,15 +1,12 @@
 import { ButtonLink } from '@/shared/ui/ButtonLink';
-import { Lead } from '@/shared/ui/PageHeading';
+import { Lead, Rise } from '@/shared/ui/PageHeading';
 import { paths } from '@/shared/config/paths';
 
 // The shelves with nothing on them yet: a bare shelf, and the ways to fill
 // it, a first book or a whole library brought over
 export function EmptyShelf() {
   return (
-    <div
-      className='flex animate-rise flex-col items-center text-center'
-      style={{ animationDelay: '240ms' }}
-    >
+    <Rise delay={240} className='flex flex-col items-center text-center'>
       {/* A bare shelf */}
       <div
         aria-hidden
@@ -28,6 +25,6 @@ export function EmptyShelf() {
           Import from Goodreads or StoryGraph
         </ButtonLink>
       </div>
-    </div>
+    </Rise>
   );
 }

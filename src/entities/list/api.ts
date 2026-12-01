@@ -1,5 +1,5 @@
 import type { WantedBook } from '@/entities/book/types';
-import { request } from '@/shared/api/http';
+import { request, requestField } from '@/shared/api/http';
 import type {
   BookList,
   ListedWork,
@@ -65,33 +65,29 @@ export const changeTyped = ({ key, book }: { key: string; book: WantedBook }) =>
   request<Lists>(`/lists/typed/${key}`, { method: 'PUT', body: book });
 
 // Other readers' public lists with `query` in their names
-export const searchSharedLists = async (query: string) =>
-  (
-    await request<{ lists: SharedList[] }>(
-      `/lists/shared?q=${encodeURIComponent(query)}`,
-    )
-  ).lists;
+export const searchSharedLists = (query: string) =>
+  requestField<SharedList[]>(
+    `/lists/shared?q=${encodeURIComponent(query)}`,
+    'lists',
+  );
 
-export const fetchSharedList = async (id: string) =>
-  (await request<{ list: SharedListBooks }>(`/lists/shared/${id}`)).list;
+export const fetchSharedList = (id: string) =>
+  requestField<SharedListBooks>(`/lists/shared/${id}`, 'list');
 
 // Other readers' lists kept, the last kept first; one kept, one let go
-export const fetchSaved = async () =>
-  (await request<{ saved: SavedList[] }>('/lists/saved')).saved;
-export const saveList = async (list: SavedList) =>
-  (
-    await request<{ saved: SavedList[] }>('/lists/saved', {
-      method: 'PUT',
-      body: list,
-    })
-  ).saved;
-export const unsaveList = async ({ kind, ref }: SavedList) =>
-  (
-    await request<{ saved: SavedList[] }>(
-      `/lists/saved?${new URLSearchParams({ kind, ref })}`,
-      { method: 'DELETE' },
-    )
-  ).saved;
+export const fetchSaved = () =>
+  requestField<SavedList[]>('/lists/saved', 'saved');
+export const saveList = (list: SavedList) =>
+  requestField<SavedList[]>('/lists/saved', 'saved', {
+    method: 'PUT',
+    body: list,
+  });
+export const unsaveList = ({ kind, ref }: SavedList) =>
+  requestField<SavedList[]>(
+    `/lists/saved?${new URLSearchParams({ kind, ref })}`,
+    'saved',
+    { method: 'DELETE' },
+  );
 
 // Books the reader wants to read, brought over from another site a few at
 // a time (no more than WANTED_BATCH, as the server has it): found in the

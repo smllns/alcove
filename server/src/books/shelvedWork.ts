@@ -5,8 +5,12 @@ import type { BookDoc } from '../db.js';
 // of its own (book-…, which the client tells apart: isReadersOwn), opening
 // what's known of it here; its title, writers, cover and year.
 
+// The key of one the catalogue doesn't know: book- and the book's id
+export const BOOK = 'book-';
+export const BOOK_KEY = /^book-[0-9a-f]{24}$/;
+
 export const workKeyOf = (book: Pick<BookDoc, '_id' | 'openLibrary'>) =>
-  book.openLibrary?.work ?? `book-${book._id.toHexString()}`;
+  book.openLibrary?.work ?? `${BOOK}${book._id.toHexString()}`;
 
 // What of a book is read to tell it so
 export const shelvedProjection = {

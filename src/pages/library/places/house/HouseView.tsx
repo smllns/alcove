@@ -30,16 +30,14 @@ export function HouseView({
   const narrow = useMediaQuery(PHONE);
   const middling = useMediaQuery('(max-width: 1023px)');
   const perFloor = narrow ? 1 : middling ? 2 : 3;
-  const decors = furnish(rooms.map(({ room }) => room.id));
+  const roomIds = rooms.map(({ room }) => room.id);
+  const decors = furnish(roomIds);
   const floors = Array.from(
     { length: Math.ceil(rooms.length / perFloor) },
     (_, i) => rooms.slice(i * perFloor, (i + 1) * perFloor),
   );
 
-  const attic = atticOf(
-    home.id,
-    rooms.map(({ room }) => room.id),
-  );
+  const attic = atticOf(home.id, roomIds);
 
   return (
     // The attic's light the colour for the drawing round the rooms, each

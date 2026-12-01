@@ -1,4 +1,4 @@
-import { request } from '@/shared/api/http';
+import { request, requestField } from '@/shared/api/http';
 import type { BookInput } from './types';
 
 // Books brought over from another site, a batch at a time (no more than
@@ -22,8 +22,8 @@ export const importBooks = (books: BookInput[], importId: string) =>
 // The latest import from another site, if any: which, when, and how many
 // of its books are still on the shelves
 export type LastImport = { id: string; at: string; books: number };
-export const fetchLastImport = async () =>
-  (await request<{ last: LastImport | null }>('/books/imports/last')).last;
+export const fetchLastImport = () =>
+  requestField<LastImport | null>('/books/imports/last', 'last');
 
 // An import undone: its books taken off, what it put in the lists out
 export const undoImport = (id: string) =>

@@ -1,5 +1,4 @@
 import { Router, type RequestHandler } from 'express';
-import { z } from 'zod';
 import { currentUser } from '../auth/middleware.js';
 import { HttpError } from '../lib/errors.js';
 import { tellNews } from '../push/messages.js';
@@ -11,6 +10,7 @@ import {
   unpublishNews,
   writeNews,
 } from './repository.js';
+import { newsSchema } from './schemas.js';
 
 // alcove's news: read by anyone signed in; written, changed and taken
 // down only by those who run alcove
@@ -22,22 +22,6 @@ const adminOnly: RequestHandler = (req, _res, next) => {
     throw new HttpError(403, 'not_admin', 'Only alcove’s team writes news.');
   next();
 };
-
-const newsSchema = z.object({
-  title: z.string().trim().min(1, 'Give it a headline.').max(120),
-  body: z.string().trim().min(1, 'Say a few words.').max(1000),
-  // A way on: a page of the app (/library/places) or the web
-  link: z
-    .object({
-      label: z.string().trim().min(1, 'Name the way on.').max(40),
-      to: z
-        .string()
-        .trim()
-        .regex(/^(\/|https:\/\/)/, 'A page of alcove (/…) or a web address.')
-        .max(500),
-    })
-    .optional(),
-});
 
 const noSuchNews = () =>
   new HttpError(404, 'not_found', 'There’s no such news.');

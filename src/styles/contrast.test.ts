@@ -37,7 +37,15 @@ const contrast = (a: string, b: string) => {
 // sheets laid over it, a notebook's page
 const grounds = ['bg-center', 'bg-mid', 'bg-edge', 'surface', 'page'];
 // Colours words are written in, small ones included (WCAG AA)
-const words = ['ink', 'ink-soft', 'muted', 'faint', 'danger', 'gold-ink'];
+const words = [
+  'ink',
+  'ink-soft',
+  'muted',
+  'faint',
+  'danger',
+  'gold-ink',
+  'neon-ink',
+];
 
 describe('the palettes', () => {
   for (const [theme, colours] of Object.entries(themes))

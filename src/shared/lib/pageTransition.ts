@@ -1,4 +1,6 @@
+import { flushSync } from 'react-dom';
 import { flyCoverHome } from './coverFlight';
+import { reducedMotionNow } from './motion';
 
 // How a page change animates.
 //   forward:     deeper into the app; the new page rises over the old one
@@ -55,6 +57,18 @@ export const usesCurtain = (kind: PageTransition) =>
 // animation
 export function setPageTransition(kind: PageTransition) {
   document.documentElement.dataset.transition = kind;
+}
+
+// Runs a DOM update as a View Transition of the given kind, and gives it
+// back; a plain update (and null) where the browser can't or the reader
+// would rather not
+export function inViewTransition(kind: PageTransition, update: () => void) {
+  if (!document.startViewTransition || reducedMotionNow()) {
+    update();
+    return null;
+  }
+  setPageTransition(kind);
+  return document.startViewTransition(() => flushSync(update));
 }
 
 // Going back through history (the Back button, the browser's own, a swipe)

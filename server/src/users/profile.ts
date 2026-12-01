@@ -1,6 +1,6 @@
 import type { ObjectId } from 'mongodb';
 import { finishedDays } from '../books/copy.js';
-import { workKeyOf } from '../books/shelvedWork.js';
+import { shelvedProjection, workKeyOf } from '../books/shelvedWork.js';
 import { books, type BookDoc, type UserDoc } from '../db.js';
 import { publicListsOf } from '../lists/shared.js';
 import { askingCount, followCounts, followState } from './follows.js';
@@ -38,12 +38,7 @@ export type ReaderBook = {
 };
 
 const projection = {
-  title: 1,
-  authors: 1,
-  firstPublishedYear: 1,
-  cover: 1,
-  openLibrary: 1,
-  pages: 1,
+  ...shelvedProjection,
   createdAt: 1,
   'copy.reading': 1,
   'copy.started': 1,

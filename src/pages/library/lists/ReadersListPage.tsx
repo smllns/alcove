@@ -1,6 +1,7 @@
 import { useLocation, useParams } from 'react-router';
 import { useReadersList } from '@/entities/book/catalogueListQueries';
 import type { ListOpenState } from '@/entities/list/types';
+import { paths } from '@/shared/config/paths';
 import { SaveListButton } from './SaveListButton';
 import { WorksListPage } from './WorksListPage';
 
@@ -31,6 +32,7 @@ export function ReadersListPage() {
           : undefined
       }
       error={list.error}
+      sharedAt={paths.readersList(owner, id)}
       loading={!pages.length}
       actions={
         pages.length > 0 && (

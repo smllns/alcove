@@ -7,7 +7,7 @@ import { MoreToggle } from '@/shared/ui/MoreToggle';
 import { Arriving } from '../Arriving';
 import { BookRow } from '../BookRow';
 import { TitledSection } from '@/shared/ui/TitledSection';
-import { asRowBook } from '../useTheirOthers';
+import { asRowBook } from '../rowBook';
 import { SameBookDialog } from './SameBookDialog';
 import { useSameBook } from './useSameBook';
 

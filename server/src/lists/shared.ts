@@ -6,14 +6,15 @@ import {
   users,
   type BookListNode,
   type ListedWorkNode,
-  type UserDoc,
 } from '../db.js';
-import { escapedForRegex } from '../lib/text.js';
+import { containing } from '../lib/text.js';
+import { calledBy } from '../users/repository.js';
 import { countByList, countsByOwner } from './counts.js';
 
 // Lists other readers have made public: found by their names, and opened,
 // never changed. Only what any reader may see of them goes out: the
-// list's name and what's said of it, whose it is, and its books as the catalogue tells them.
+// list's name and what's said of it, whose it is, and its books as the
+// catalogue tells them.
 
 // The most found at once
 const MOST = 12;
@@ -27,16 +28,11 @@ export type SharedList = {
   books: number;
 };
 
-type Owner = Pick<UserDoc, '_id' | 'name' | 'username'>;
 const ownerProjection = { projection: { name: 1, username: 1 } } as const;
-
-// As another reader sees them called: by their name, or their username
-const calledBy = (owner: Owner | null | undefined) =>
-  owner?.name || (owner?.username ? `@${owner.username}` : 'A reader');
 
 // Other readers' public lists with `query` in their names
 export async function searchSharedLists(query: string, me: ObjectId) {
-  const named = { $regex: escapedForRegex(query), $options: 'i' };
+  const named = containing(query);
   const rows = await lists()
     .aggregate<{ _id: ObjectId; list: BookListNode }>([
       {

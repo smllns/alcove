@@ -5,7 +5,6 @@ import { users, type Audience, type PrivacyNode, type UserDoc } from '../db.js';
 // only those who follow them, or only themselves. A reader whose page is
 // to be asked for (`page: 'ask'`) is followed only once they say yes.
 
-export type Privacy = PrivacyNode;
 export const audiences = ['everyone', 'followers', 'me'] as const;
 // The parts of a page that have a say of their own: what's on the
 // shelves, what's being read now, the stars given, the year in reading,
@@ -15,7 +14,7 @@ export type Part = (typeof parts)[number];
 
 // As a reader's page starts: open, all but the year (followers) and
 // what's written down (the reader alone)
-export const usualPrivacy: Privacy = {
+const usualPrivacy: PrivacyNode = {
   page: 'open',
   books: 'everyone',
   reading: 'everyone',
@@ -24,7 +23,7 @@ export const usualPrivacy: Privacy = {
   quotes: 'me',
 };
 
-export const privacyOf = (user: Pick<UserDoc, 'privacy'>): Privacy => ({
+export const privacyOf = (user: Pick<UserDoc, 'privacy'>): PrivacyNode => ({
   ...usualPrivacy,
   ...user.privacy,
 });
@@ -33,7 +32,7 @@ export const privacyOf = (user: Pick<UserDoc, 'privacy'>): Privacy => ({
 // follow them, or anyone else
 export type Standing = 'you' | 'follower' | 'reader';
 
-export const seen = (audience: Audience, standing: Standing) =>
+const seen = (audience: Audience, standing: Standing) =>
   standing === 'you' ||
   audience === 'everyone' ||
   (audience === 'followers' && standing === 'follower');
@@ -68,7 +67,7 @@ export const strangersSee = async (
 
 // Which parts of a page the one looking sees, and whether they see beyond
 // who it is at all (a page to be asked for, they don't till they follow)
-export function shown(privacy: Privacy, standing: Standing) {
+export function shown(privacy: PrivacyNode, standing: Standing) {
   const open = privacy.page === 'open' || standing !== 'reader';
   return {
     open,

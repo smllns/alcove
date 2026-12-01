@@ -58,8 +58,7 @@ function Chapters({ books }: { books: Book[] }) {
   // Some chapters count either the physical books or all, when they differ
   const choosing = shelved.length < books.length;
   // Found once among them all, and again among the physical ones only when
-  // there are others
-  // Again as more writers are known to be one
+  // there are others; again as more writers are known to be one
   const known = useWritersKnown();
   const both = useMemo(() => {
     const all = scopedFindings(books);

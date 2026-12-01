@@ -1,8 +1,8 @@
-import { createHash, randomBytes } from 'node:crypto';
 import type { ObjectId } from 'mongodb';
 import { passwordResets, users } from '../db.js';
 import { HttpError } from '../lib/errors.js';
 import { hashPassword } from '../lib/password.js';
+import { hashToken, newToken } from '../lib/token.js';
 import { sendMail } from '../mail/send.js';
 import { escapedForHtml } from '../lib/text.js';
 
@@ -12,16 +12,13 @@ import { escapedForHtml } from '../lib/text.js';
 
 const RESET_MS = 60 * 60 * 1000;
 
-const hashToken = (token: string) =>
-  createHash('sha256').update(token).digest('hex');
-
 // The link mailed, if there's a reader with that email; nothing said
 // either way, so no one can find out whose email has an account here.
 // `site`: where the link leads, the site's own address
 export async function mailResetLink(email: string, site: string) {
   const user = await users().findOne({ email });
   if (!user) return;
-  const token = randomBytes(32).toString('base64url');
+  const token = newToken();
   // Only the latest link works
   await passwordResets().deleteMany({ userId: user._id });
   await passwordResets().insertOne({

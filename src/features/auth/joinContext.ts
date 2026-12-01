@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react';
-import { useAuth } from './useAuth';
+import { useAuth } from '@/entities/user/useAuth';
 
 // Asks a guest to sign up (JoinHost), for what they meant to do: "follow
 // Anna", "add this book to your library"

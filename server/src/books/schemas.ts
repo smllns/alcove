@@ -1,24 +1,20 @@
 import { z } from 'zod';
 import { bookFormats, coverSources } from '../db.js';
 import { list, maybe, OBJECT_ID, optionalText } from '../lib/validation.js';
-import {
-  cleanIsbn,
-  EDITION_KEY,
-  looksLikeIsbn,
-  WORK_KEY,
-} from '../lookup/openLibrary.js';
+import { EDITION_KEY, WORK_KEY } from '../lookup/openLibrary.js';
+import { cleanIsbn, looksLikeIsbn } from '../lookup/isbn.js';
 import { DESCRIPTION_MAX } from '../lookup/description.js';
 import { copySchema } from './copy.js';
 import { ISBNS_AT_ONCE } from '../lookup/byIsbn.js';
 import { TYPED_KEY } from '../lists/typedKey.js';
+import { BLOB_HOST } from '../uploads/storage.js';
 
 // Covers may only come from the catalogue or our own upload storage
 export const coverHost = (url: string) => {
   const { protocol, hostname } = new URL(url);
   return (
     protocol === 'https:' &&
-    (hostname === 'covers.openlibrary.org' ||
-      hostname.endsWith('.public.blob.vercel-storage.com'))
+    (hostname === 'covers.openlibrary.org' || hostname.endsWith(BLOB_HOST))
   );
 };
 
@@ -146,9 +142,8 @@ export type WantedBook = z.infer<typeof wantedBookSchema>;
 export type BookInput = z.infer<typeof bookInputSchema>;
 
 // Adding asks first when the book is already on the shelves; `anotherCopy`
-// is the reader saying yes, they have two
-// `typed`, a book wanted that it's the copy of, kept in lists by hand
-// (typed-…), to take its place there
+// is the reader saying yes, they have two. `typed`, a book wanted that it's
+// the copy of, kept in lists by hand (typed-…), to take its place there
 export const addBookSchema = bookFields
   .extend({
     anotherCopy: z.boolean().default(false),

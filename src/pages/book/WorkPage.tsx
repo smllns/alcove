@@ -1,15 +1,13 @@
 import { useEffect, useMemo } from 'react';
 import { useLocation, useParams } from 'react-router';
-import {
-  catalogueBook,
-  inCatalogue,
-  isReadersOwn,
-} from '@/entities/book/catalogueBook';
+import { catalogueBook } from '@/entities/book/catalogueBook';
+import { inCatalogue, isReadersOwn } from '@/shared/lib/workKeys';
 import { useWorkSummary } from '@/entities/book/catalogueQueries';
 import { ownCopies } from '@/entities/book/ownCopies';
-import { useBooks, useOwnedWork } from '@/entities/book/queries';
-import { useShelf } from '@/entities/book/useShelf';
+import { useOwnedWork } from '@/entities/book/queries';
+import { useAllBooks } from '@/entities/book/useShelf';
 import type { AddBookState } from '@/entities/book/types';
+import { listedWork } from '@/entities/list/listedWork';
 import { useLists } from '@/entities/list/queries';
 import { useReaderBook } from '@/entities/reader/queries';
 import { ApiError } from '@/shared/api/http';
@@ -33,7 +31,7 @@ export function WorkPage() {
   const summary = useWorkSummary(workKey, handed, known);
   // The reader's own copy: of the catalogue's work, or of another
   // reader's own book, the same title by the same writer
-  const shelf = useShelf(useBooks(), '', true).all;
+  const shelf = useAllBooks().all;
   const ownedWork = useOwnedWork(workKey, known).data;
   const lists = useLists();
   // Another reader's own, as alcove has it from their shelves
@@ -52,16 +50,9 @@ export function WorkPage() {
   }, [owned, navigate]);
   // On its way to the reader's own copy: nothing of it drawn as not theirs
   // meanwhile
-  if (owned)
-    return (
-      <BookFrame back={paths.library} wide>
-        {null}
-      </BookFrame>
-    );
+  if (owned) return <BookFrame back={paths.library} wide />;
 
-  const kept = lists.data?.lists
-    .flatMap((list) => list.works ?? [])
-    .find((work) => work.workKey === workKey);
+  const kept = listedWork(lists.data?.lists, workKey);
   // Where it's told from, by what kind of book it is: the catalogue, the
   // reader whose own it is, or the reader's own lists
   const inLists = kept ?? handed;

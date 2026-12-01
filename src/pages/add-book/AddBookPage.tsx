@@ -6,12 +6,9 @@ import type {
   CatalogueWork,
 } from '@/entities/book/types';
 import { InnerPage } from '@/shared/ui/InnerPage';
-import { Eyebrow, Lead, PageTitle } from '@/shared/ui/PageHeading';
-import {
-  catalogueBook,
-  isReadersOwn,
-  isTyped,
-} from '@/entities/book/catalogueBook';
+import { PageHeading, Rise } from '@/shared/ui/PageHeading';
+import { catalogueBook } from '@/entities/book/catalogueBook';
+import { isReadersOwn, isTyped } from '@/shared/lib/workKeys';
 import {
   BookForm,
   draftFromBook,
@@ -74,22 +71,21 @@ export function AddBookPage() {
 
   return (
     <InnerPage width='lg' fit={step.kind === 'search'}>
-      <Eyebrow rise={0}>Add a book</Eyebrow>
-      <PageTitle rise={80} className='mt-3 sm:mt-4'>
-        {into.only ? 'What do you want to read?' : 'What’s on your shelf?'}
-      </PageTitle>
-      <Lead rise={160} className='mt-4 mb-10 sm:mt-5 sm:mb-12'>
-        {step.kind === 'search'
-          ? 'Search by title, author or ISBN, and we’ll fill in the rest.'
-          : into.only
-            ? 'Fill in all you know about it.'
-            : 'Check the details, then tell us about your copy.'}
-      </Lead>
+      <PageHeading
+        eyebrow='Add a book'
+        title={
+          into.only ? 'What do you want to read?' : 'What’s on your shelf?'
+        }
+        lead={
+          step.kind === 'search'
+            ? 'Search by title, author or ISBN, and we’ll fill in the rest.'
+            : into.only
+              ? 'Fill in all you know about it.'
+              : 'Check the details, then tell us about your copy.'
+        }
+      />
 
-      <div
-        className='flex flex-1 animate-rise flex-col'
-        style={{ animationDelay: '240ms' }}
-      >
+      <Rise delay={240} className='flex flex-1 flex-col'>
         {(step.kind === 'search' ||
           (step.kind === 'manual' && !step.typed)) && (
           <AddIntoChoice
@@ -129,7 +125,7 @@ export function AddBookPage() {
             onBack={back}
           />
         )}
-      </div>
+      </Rise>
     </InnerPage>
   );
 }

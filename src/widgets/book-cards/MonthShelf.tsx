@@ -3,7 +3,6 @@ import { monthLetters, monthOfYear } from '@/shared/lib/dates';
 import type { Book } from '@/entities/book/types';
 import { cn } from '@/shared/lib/cn';
 import { counted } from '@/shared/lib/plural';
-import { HOVER, useMediaQuery } from '@/shared/lib/useMediaQuery';
 import { BooksDrawer } from './BooksDrawer';
 import { HoverBooks } from './HoverBooks';
 import { RisingSpine } from './ToneSpine';
@@ -31,7 +30,6 @@ export function MonthShelf({
   // What's said of each book in a month's card, if anything
   detail?: (book: Book) => string;
 }) {
-  const hover = useMediaQuery(HOVER);
   const drawer = useBooksDrawer();
   const open = (m: number) =>
     drawer.show(`${monthOfYear(m)} ${year}`, months[m]);
@@ -48,7 +46,7 @@ export function MonthShelf({
               heading={monthOfYear(m)}
               meta={`${year} · ${many}`}
               books={books}
-              hover={hover}
+              hover={drawer.hover}
               onOpen={() => open(m)}
               detail={detail}
               className={cn(!come && 'opacity-35')}
@@ -84,7 +82,7 @@ export function MonthShelf({
             key={m}
             type='button'
             tabIndex={-1}
-            disabled={hover || !months[m].length}
+            disabled={drawer.hover || !months[m].length}
             onClick={() => open(m)}
             className='mt-2 text-center text-xs tracking-wide text-muted disabled:cursor-default'
           >
@@ -92,7 +90,7 @@ export function MonthShelf({
           </button>
         ))}
       </div>
-      {!hover && <BooksDrawer {...drawer} detail={detail} />}
+      <BooksDrawer {...drawer} detail={detail} />
     </>
   );
 }

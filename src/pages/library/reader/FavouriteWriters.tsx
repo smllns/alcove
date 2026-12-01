@@ -1,12 +1,15 @@
 import type { Book } from '@/entities/book/types';
 import type { ReaderPage } from '@/entities/reader/types';
 import type { Tally } from '@/entities/book/tallies';
-import { paths } from '@/shared/config/paths';
 import { counted } from '@/shared/lib/plural';
-import { HOVER, useMediaQuery } from '@/shared/lib/useMediaQuery';
 import { authors } from '@/entities/book/favouriteAuthors';
 import { useWritersKnown } from '@/entities/book/writers';
-import { BooksDrawer, HoverBooks, useBooksDrawer } from '@/widgets/book-cards';
+import {
+  authorPage,
+  BooksDrawer,
+  HoverBooks,
+  useBooksDrawer,
+} from '@/widgets/book-cards';
 import { asBook } from './readerBooks';
 import { PagePart } from './PagePart';
 
@@ -25,7 +28,6 @@ export function FavouriteWriters({
   page: ReaderPage;
   owned: Map<string, Book>;
 }) {
-  const hover = useMediaQuery(HOVER);
   const drawer = useBooksDrawer();
   // Drawn again as more writers are known to be one
   useWritersKnown();
@@ -35,10 +37,7 @@ export function FavouriteWriters({
     .slice(0, FEW);
   if (!rows.length) return null;
   const most = rows[0].books.length;
-  const pageOf = (row: Tally) => ({
-    to: paths.author(row.name),
-    label: 'Author’s page',
-  });
+  const pageOf = (row: Tally) => authorPage(row.name);
   return (
     <PagePart title='Favourite authors' part='books' page={page}>
       <ul className='flex flex-col gap-3'>
@@ -47,7 +46,7 @@ export function FavouriteWriters({
             <HoverBooks
               heading={row.name}
               books={row.books}
-              hover={hover}
+              hover={drawer.hover}
               onOpen={() => drawer.show(row.name, row.books, pageOf(row))}
               page={pageOf(row)}
             >
@@ -72,7 +71,7 @@ export function FavouriteWriters({
           </li>
         ))}
       </ul>
-      {!hover && <BooksDrawer {...drawer} />}
+      <BooksDrawer {...drawer} />
     </PagePart>
   );
 }

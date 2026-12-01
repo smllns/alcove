@@ -28,6 +28,7 @@ export function BookShell({
       // Beside the book, once there's a book to set it beside
       backBeside={Boolean(book)}
       backdrop={book && <CoverAmbience key={book.id} book={book} />}
+      footed
     >
       {book ? (
         children

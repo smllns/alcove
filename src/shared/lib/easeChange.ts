@@ -1,6 +1,4 @@
-import { flushSync } from 'react-dom';
-import { reducedMotionNow } from './motion';
-import { setPageTransition, type PageTransition } from './pageTransition';
+import { inViewTransition, type PageTransition } from './pageTransition';
 
 let easing = false;
 
@@ -16,13 +14,9 @@ export function easeChange(
   update: () => void,
   kind: Extract<PageTransition, 'shelf' | 'view' | 'swap' | 'shown'> = 'shelf',
 ) {
-  if (!document.startViewTransition || reducedMotionNow()) {
-    update();
-    return;
-  }
-  setPageTransition(kind);
+  const transition = inViewTransition(kind, update);
+  if (!transition) return;
   easing = true;
-  const transition = document.startViewTransition(() => flushSync(update));
   void transition.finished
     .catch(() => {})
     .finally(() => {

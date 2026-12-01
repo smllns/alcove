@@ -1,11 +1,11 @@
 import { booksByWork } from '@/entities/book/booksByWork';
 import type { ReactNode } from 'react';
 import { catalogueBook, workOfBook } from '@/entities/book/catalogueBook';
-import { useBooks } from '@/entities/book/queries';
 import type { CatalogueWork } from '@/entities/book/types';
-import { useShelf } from '@/entities/book/useShelf';
+import { useAllBooks } from '@/entities/book/useShelf';
 import { counted } from '@/shared/lib/plural';
 import { FormError } from '@/shared/ui/FormError';
+import { ShareButton } from '@/shared/ui/ShareButton';
 import { ShelfOrderMenu } from '@/widgets/book-order';
 import { ListFrame } from './ListFrame';
 import { ListAbout } from './ListAbout';
@@ -27,7 +27,8 @@ import { useSignedIn } from '@/shared/lib/session';
 // books' covers, a book in it found by its title or writer, and what its
 // maker says of it, if anything; its books in the order its maker put
 // them in, or ordered otherwise as the reader's own are. `total`: how
-// many it holds, when not all are here yet (`more` brings the next).
+// many it holds, when not all are here yet (`more` brings the next). Kept
+// or handed on from under its pile (`actions`, ShareButton).
 // While it's `loading`, drawn bare, its books' places held (ListFrame).
 export function WorksListPage({
   lightKey,
@@ -40,6 +41,7 @@ export function WorksListPage({
   loading = false,
   error,
   actions,
+  sharedAt,
 }: {
   lightKey: string;
   eyebrow: string;
@@ -54,10 +56,12 @@ export function WorksListPage({
   error?: Error | null;
   // Ways to do something with it (keep it, say), under its pile
   actions?: ReactNode;
+  // The address anyone may open it at, to hand it on by, beside those
+  sharedAt: string;
 }) {
   usePageTitle(name);
   const signedIn = useSignedIn();
-  const owned = booksByWork(useShelf(useBooks(), '', true).all);
+  const owned = booksByWork(useAllBooks().all);
   const books = works.map(catalogueBook);
   const mine = works.filter((work) => owned.has(work.workKey)).length;
   const search = useListSearch(works, catalogueBook);
@@ -97,7 +101,15 @@ export function WorksListPage({
         )
       }
       loading={loading}
-      actions={actions}
+      actions={
+        !loading &&
+        !error && (
+          <div className='flex flex-wrap gap-2.5'>
+            {actions}
+            <ShareButton path={sharedAt} title={name} />
+          </div>
+        )
+      }
     >
       {loading ? (
         <WorkGridSkeleton />

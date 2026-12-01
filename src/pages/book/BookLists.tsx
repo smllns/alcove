@@ -10,6 +10,7 @@ import { cn } from '@/shared/lib/cn';
 import { Collapse } from '@/shared/ui/Collapse';
 import { TransitionLink } from '@/shared/ui/TransitionLink';
 import { readersListOpening } from '@/entities/list/opening';
+import type { ListOpenState } from '@/entities/list/types';
 import { Arriving } from './Arriving';
 import { TitledSection } from '@/shared/ui/TitledSection';
 import { Labelled } from './Labelled';
@@ -38,7 +39,7 @@ export function BookLists({ book }: { book: Book }) {
   // The lists every reader sees, and the most popular few readers have
   // made, as the server picks them
   const featured = useWorkFeatured(work).data ?? [];
-  const theirs = useWorkLists(work).data?.lists ?? [];
+  const theirs = useWorkLists(work).data ?? [];
   const elsewhere = featured.length + theirs.length > 0;
 
   return (
@@ -49,18 +50,12 @@ export function BookLists({ book }: { book: Book }) {
             <Labelled label='Yours'>
               <ul className={gridClass}>
                 {ours.map((list) => (
-                  <li key={list.id}>
-                    <TransitionLink
-                      to={paths.list(list.id)}
-                      className={cardLinkClass}
-                    >
-                      <ListCard
-                        name={list.name}
-                        books={lists?.counts[list.id] ?? 1}
-                        whose='Open list'
-                      />
-                    </TransitionLink>
-                  </li>
+                  <ListLink
+                    key={list.id}
+                    to={paths.list(list.id)}
+                    name={list.name}
+                    books={lists?.counts[list.id] ?? 1}
+                  />
                 ))}
               </ul>
             </Labelled>
@@ -75,35 +70,23 @@ export function BookLists({ book }: { book: Book }) {
             >
               <ul className={gridClass}>
                 {featured.map((list) => (
-                  <li key={list.id}>
-                    <TransitionLink
-                      to={paths.featuredList(list.id)}
-                      className={cardLinkClass}
-                    >
-                      <ListCard
-                        name={list.name}
-                        books={list.books}
-                        whose='Open list'
-                      />
-                    </TransitionLink>
-                  </li>
+                  <ListLink
+                    key={list.id}
+                    to={paths.featuredList(list.id)}
+                    name={list.name}
+                    books={list.books}
+                  />
                 ))}
                 {theirs.map((list) => (
-                  <li key={`${list.owner}/${list.id}`}>
-                    <TransitionLink
-                      {...readersListOpening(list.owner, list.id, {
-                        name: list.name,
-                        books: list.books,
-                      })}
-                      className={cardLinkClass}
-                    >
-                      <ListCard
-                        name={list.name}
-                        books={list.books}
-                        whose='Open list'
-                      />
-                    </TransitionLink>
-                  </li>
+                  <ListLink
+                    key={`${list.owner}/${list.id}`}
+                    {...readersListOpening(list.owner, list.id, {
+                      name: list.name,
+                      books: list.books,
+                    })}
+                    name={list.name}
+                    books={list.books}
+                  />
                 ))}
               </ul>
             </Labelled>
@@ -111,5 +94,27 @@ export function BookLists({ book }: { book: Book }) {
         </div>
       </TitledSection>
     </Arriving>
+  );
+}
+
+// One list's card in the grid, opening its list (with `state`, what its
+// page is opened with, if anything)
+function ListLink({
+  to,
+  state,
+  name,
+  books,
+}: {
+  to: string;
+  state?: ListOpenState;
+  name: string;
+  books: number;
+}) {
+  return (
+    <li>
+      <TransitionLink to={to} state={state} className={cardLinkClass}>
+        <ListCard name={name} books={books} whose='Open list' />
+      </TransitionLink>
+    </li>
   );
 }

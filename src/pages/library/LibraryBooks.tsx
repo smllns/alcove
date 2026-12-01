@@ -6,9 +6,9 @@ import { useDebouncedValue } from '@/shared/lib/useDebouncedValue';
 import { Loading } from '@/shared/ui/Loading';
 import { Universe } from './universe/Universe';
 import type { Shelf } from '@/entities/book/useShelf';
-import { BookGrid } from '@/widgets/book-grid';
-import { BookList } from './views/BookList';
+import { nothingMatches } from './views/nothingMatches';
 import { ReadingNowShelf } from './views/ReadingNowShelf';
+import { ShelfBooks } from './views/ShelfBooks';
 import type { CardSize } from '@/widgets/book-grid';
 import { useEasedResults } from './views/useEasedResults';
 import { useShelfWindow } from './views/useShelfWindow';
@@ -29,9 +29,6 @@ const gridSizes: Partial<Record<BookView, CardSize>> = {
 
 // How long the typing has to pause for the sky to look for what's typed
 const SKY_SETTLE_MS = 350;
-
-const nothingMatches = (search: string) =>
-  `Nothing on your shelves matches “${search}”.`;
 
 // The books, the way the reader chose to see them. The grid and the list
 // show only what a search found, and with no search, the books being read
@@ -138,23 +135,14 @@ export function LibraryBooks({
           faded={faded}
         />
       )}
-      {size ? (
-        <BookGrid
-          books={windowed.books}
-          size={size}
-          rise={rise}
-          faded={faded}
-          paging={paging}
-        />
-      ) : (
-        <BookList
-          books={windowed.books}
-          columns={columns}
-          rise={rise}
-          faded={faded}
-          paging={paging}
-        />
-      )}
+      <ShelfBooks
+        books={windowed.books}
+        size={size}
+        columns={columns}
+        rise={rise}
+        faded={faded}
+        paging={paging}
+      />
     </>
   );
 }

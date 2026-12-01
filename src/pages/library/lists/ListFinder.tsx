@@ -1,14 +1,10 @@
 import { booksByWork } from '@/entities/book/booksByWork';
-import { useRef, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { useCatalogueSearch } from '@/entities/book/catalogueQueries';
 import { bookMatches } from '@/entities/book/matches';
 import type { Book, CatalogueWork } from '@/entities/book/types';
-import { useDebouncedValue } from '@/shared/lib/useDebouncedValue';
-import { PHONE, useMediaQuery } from '@/shared/lib/useMediaQuery';
 import { OwnBookRow, SearchSection, WorkRow } from '@/widgets/library-header';
-import { BookSearch } from '@/widgets/book-search';
-import { FoundBy } from '@/widgets/book-search';
+import { FinderField, useFinder } from '@/widgets/book-search';
 
 // The most of the reader's own books found shown at once
 const OWN = 5;
@@ -40,14 +36,9 @@ export function ListFinder({
   focus?: boolean;
   className?: string;
 }) {
-  const field = useRef<HTMLLabelElement>(null);
-  const [text, setText] = useState('');
-  const [open, setOpen] = useState(false);
-  const phone = useMediaQuery(PHONE);
   // Looked for once typing pauses; nothing at once when it's all cleared
-  const typed = useDebouncedValue(text.trim(), 300);
-  const query = text.trim() ? typed : '';
-  const pending = text.trim() !== query;
+  const finder = useFinder();
+  const { text, query, pending } = finder;
   const catalogue = useCatalogueSearch(query);
 
   const ids = new Set(inList.map((book) => book.id));
@@ -66,14 +57,18 @@ export function ListFinder({
   const looking = Boolean(query) && (pending || catalogue.isFetching);
 
   const picked = (pick: () => void) => {
-    setOpen(false);
-    setText('');
+    finder.done();
     pick();
   };
 
   // What's found: the reader's own books, then the catalogue's
-  const results = (
-    <>
+  return (
+    <FinderField
+      finder={finder}
+      focus={focus}
+      placeholder='Add a book: yours, or any'
+      className={className}
+    >
       <SearchSection
         title='In your library'
         loading={pending}
@@ -130,33 +125,6 @@ export function ListFinder({
           Can’t find it? Add a book by hand
         </button>
       )}
-    </>
-  );
-  const search = (
-    <BookSearch
-      ref={field}
-      grows={false}
-      focus={focus}
-      value={text}
-      onChange={(next) => {
-        setText(next);
-        setOpen(true);
-      }}
-      onFocus={() => setOpen(true)}
-      placeholder='Add a book: yours, or any'
-      className={phone ? 'w-full' : className}
-    />
-  );
-  return (
-    <FoundBy
-      field={search}
-      anchor={field}
-      open={open && text.trim().length >= 2}
-      onClose={() => setOpen(false)}
-      width={380}
-      className={className}
-    >
-      {results}
-    </FoundBy>
+    </FinderField>
   );
 }

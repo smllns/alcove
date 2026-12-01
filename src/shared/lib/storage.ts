@@ -2,6 +2,7 @@
 // (a private window, blocked site data); then nothing is remembered, and
 // everything works as before.
 
+// What's kept under `key`, or null with nothing kept
 export function readStored(key: string): string | null {
   try {
     return localStorage.getItem(key);
@@ -10,6 +11,7 @@ export function readStored(key: string): string | null {
   }
 }
 
+// Keeps `value` under `key`, if the browser lets it
 export function store(key: string, value: string) {
   try {
     localStorage.setItem(key, value);

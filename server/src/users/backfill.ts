@@ -13,10 +13,9 @@ import {
 // to the shelves), begun and finished (the days given, at their end, as
 // the hour isn't known), and reviewed (when it was last changed); and each
 // follow (or ask to follow) told to the one followed, and each heart told
-// to the one whose review it's on. Not those
-// brought over from another site all at once, as an import doesn't go to
-// the feeds either. Done once (migrations.ts); what's already noted, left
-// as it is.
+// to the one whose review it's on. Not those brought over from another
+// site all at once, as an import doesn't go to the feeds either. Done once
+// (migrations.ts); what's already noted, left as it is.
 
 const BATCH = 500;
 

@@ -1,7 +1,9 @@
 import type { CatalogueWork } from '@/entities/book/types';
 import type { ListOpenState } from '@/entities/list/types';
+import { firstFew } from './firstFew';
 import { ListsFound } from './ListsFound';
-import { AuthorRow, OwnBookRow, ReaderRow, WorkRow } from './ResultRows';
+import { AuthorRow } from './AuthorRow';
+import { OwnBookRow, ReaderRow, WorkRow } from './ResultRows';
 import { SearchSection } from './SearchSection';
 import type { Found, SearchKind } from './useSearch';
 
@@ -36,10 +38,8 @@ export function SearchFound({
 }) {
   const some = kind === 'all' && !found.readersOnly;
   // The first few, with a way to the rest when there are more
-  const shown = <T,>(items: T[], few: number, of: SearchKind) => ({
-    items: some ? items.slice(0, few) : items,
-    more: some && items.length > few ? () => onKind(of) : undefined,
-  });
+  const shown = <T,>(items: T[], few: number, of: SearchKind) =>
+    firstFew(items, some ? few : undefined, () => onKind(of));
 
   if (!found.asked)
     return (

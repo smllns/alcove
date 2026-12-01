@@ -1,17 +1,18 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState } from 'react';
 import type { Book } from '@/entities/book/types';
 import { usePlaces } from '@/entities/place/queries';
 import { counted } from '@/shared/lib/plural';
 import { PHONE, useMediaQuery } from '@/shared/lib/useMediaQuery';
 import { Crossfade } from '@/shared/ui/Crossfade';
 import { SmoothHeight } from '@/shared/ui/SmoothHeight';
-import { arrange, type HomeBooks } from '@/entities/place/arrange';
+import { arrange, booksOfHome, type HomeBooks } from '@/entities/place/arrange';
 import { HomeTitle } from '@/entities/place/ui/HomeTitle';
 import { BlockOfFlats } from './BlockOfFlats';
-import { Mark, sayClass } from './Chapter';
+import { Mark } from './Chapter';
+import { sayClass } from './chapterStyles';
 import { HomeSection } from './HomeSection';
 import { PhoneStack } from './PhoneStack';
-import { booksIn, figures } from './libraryStats';
+import { figures } from './libraryStats';
 import { inBlock, inHome } from './measured';
 import { tallness } from './words';
 
@@ -48,12 +49,6 @@ export function StackChapter({ books, left }: { books: Book[]; left: number }) {
     ...arranged.homes,
   ];
 
-  // One into the other, the room for it easing to fit
-  const switching = (render: (id: string) => ReactNode) => (
-    <SmoothHeight>
-      <Crossfade show={shown} render={render} />
-    </SmoothHeight>
-  );
   return (
     <>
       {choices && (
@@ -68,34 +63,40 @@ export function StackChapter({ books, left }: { books: Book[]; left: number }) {
           left out.
         </p>
       )}
-      {switching((id) => {
-        const each = homeOf(id);
-        return (
-          <div className={choices ? 'pt-3' : 'pt-2.5'}>
-            <p className={sayClass}>
-              {each ? (
-                <HomeSaying home={each} />
-              ) : (
-                <>
-                  Stacked up, your{' '}
-                  <Mark>{counted(found.books, 'physical book')}</Mark> would
-                  stand <Mark>{tallness(found.height)}</Mark> tall,{' '}
-                  {inBlock(found.height).words}.
-                </>
-              )}
-            </p>
-            <div className='mt-6'>
-              {phone ? (
-                <PhoneStack books={each ? booksIn(each) : books} />
-              ) : each ? (
-                <HomeSection home={each} />
-              ) : (
-                <BlockOfFlats books={books} />
-              )}
-            </div>
-          </div>
-        );
-      })}
+      {/* One into the other, the room for it easing to fit */}
+      <SmoothHeight>
+        <Crossfade
+          show={shown}
+          render={(id) => {
+            const each = homeOf(id);
+            return (
+              <div className={choices ? 'pt-3' : 'pt-2.5'}>
+                <p className={sayClass}>
+                  {each ? (
+                    <HomeSaying home={each} />
+                  ) : (
+                    <>
+                      Stacked up, your{' '}
+                      <Mark>{counted(found.books, 'physical book')}</Mark> would
+                      stand <Mark>{tallness(found.height)}</Mark> tall,{' '}
+                      {inBlock(found.height).words}.
+                    </>
+                  )}
+                </p>
+                <div className='mt-6'>
+                  {phone ? (
+                    <PhoneStack books={each ? booksOfHome(each) : books} />
+                  ) : each ? (
+                    <HomeSection home={each} />
+                  ) : (
+                    <BlockOfFlats books={books} />
+                  )}
+                </div>
+              </div>
+            );
+          }}
+        />
+      </SmoothHeight>
     </>
   );
 }
@@ -103,7 +104,7 @@ export function StackChapter({ books, left }: { books: Book[]; left: number }) {
 // What the books kept in one home would come up to, in it
 function HomeSaying({ home }: { home: HomeBooks }) {
   if (!home.count) return <>Nothing’s kept in {home.home.name} yet.</>;
-  const { height } = figures(booksIn(home));
+  const { height } = figures(booksOfHome(home));
   const rooms = home.rooms.map(({ room }) => room.name);
   return (
     <>

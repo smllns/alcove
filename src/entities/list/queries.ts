@@ -81,13 +81,10 @@ export function useChangeList() {
 // Gone, and out of every book it held: those asked afresh too
 export function useDeleteList() {
   const client = useQueryClient();
-  return useMutation({
-    mutationFn: deleteList,
-    onSuccess: (lists) => {
-      client.setQueryData<Lists>(listKeys.all, lists);
-      void client.invalidateQueries({ queryKey: ['books'] });
-    },
-  });
+  return useListsAfter(
+    deleteList,
+    () => void client.invalidateQueries({ queryKey: ['books'] }),
+  );
 }
 
 // Books wanted, brought over batch after batch, how far it's got told as
@@ -145,13 +142,20 @@ export function useChangeListWorks() {
   });
 }
 
-// A book typed in by hand, put in a list or changed: the lists as the
-// server has them then
-function useListsAfter<V, R extends Lists>(mutationFn: (v: V) => Promise<R>) {
+// A change after which the lists are as the server has them then (a book
+// typed in by hand, put in a list or changed, say), and anything else to
+// do once they are (`then`)
+function useListsAfter<V, R extends Lists>(
+  mutationFn: (v: V) => Promise<R>,
+  then?: () => void,
+) {
   const client = useQueryClient();
   return useMutation({
     mutationFn,
-    onSuccess: (lists) => client.setQueryData<Lists>(listKeys.all, lists),
+    onSuccess: (lists) => {
+      client.setQueryData<Lists>(listKeys.all, lists);
+      then?.();
+    },
   });
 }
 

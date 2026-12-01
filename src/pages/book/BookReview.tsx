@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, type CSSProperties } from 'react';
 import { Pencil } from 'lucide-react';
 import { useEditCopy } from '@/entities/book/queries';
 import type { Book } from '@/entities/book/types';
 import { cn } from '@/shared/lib/cn';
-import { Collapse, COLLAPSE_MS } from '@/shared/ui/Collapse';
+import { COLLAPSE_MS } from '@/shared/lib/collapseTiming';
+import { useLingering } from '@/shared/lib/useLingering';
+import { Collapse } from '@/shared/ui/Collapse';
 import { Fold } from '@/shared/ui/Fold';
 import { paperClass } from '@/shared/ui/surfaces';
 import { SmoothHeight } from '@/shared/ui/SmoothHeight';
@@ -64,13 +66,7 @@ export function BookReview({
   // Shown with a review, or a first being written; kept a moment longer
   // when one's abandoned, to fold away rather than vanish
   const open = Boolean(review) || first;
-  const [shown, setShown] = useState(open);
-  if (open && !shown) setShown(true);
-  useEffect(() => {
-    if (open || !shown) return;
-    const fold = window.setTimeout(() => setShown(false), COLLAPSE_MS);
-    return () => window.clearTimeout(fold);
-  }, [open, shown]);
+  const shown = useLingering(open, COLLAPSE_MS);
 
   // A first one opening: the page glides down to it as it opens
   const section = useRef<HTMLDivElement>(null);

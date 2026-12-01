@@ -10,13 +10,13 @@ import { cn } from '@/shared/lib/cn';
 import { counted } from '@/shared/lib/plural';
 import { settled } from '@/shared/lib/settled';
 import { Collapse } from '@/shared/ui/Collapse';
-import { Fold } from '@/shared/ui/Fold';
+import { Rise } from '@/shared/ui/PageHeading';
 import { QuietButton } from '@/shared/ui/ListControls';
 import { RoundPhoto } from '@/shared/ui/RoundPhoto';
 import { Spinner } from '@/shared/ui/Spinner';
-import { AUTHOR_SECTION } from './SameAuthor';
-import { SourceCredit } from './SourceCredit';
+import { AUTHOR_SECTION } from './authorSection';
 import { useTheirOthers } from './useTheirOthers';
+import { WriterBio } from './WriterBio';
 import { textLinkClass } from '@/shared/ui/buttonStyles';
 
 const bioText =
@@ -41,11 +41,7 @@ export function AuthorByline({ book }: { book: Book }) {
   const theirs = known && more > 0;
 
   return (
-    <div
-      className='animate-rise'
-      style={{ animationDelay: '140ms' }}
-      aria-busy={waiting || undefined}
-    >
+    <Rise delay={140} aria-busy={waiting || undefined}>
       <p className='mt-3 font-serif text-lg font-medium text-ink sm:mt-4 sm:text-xl'>
         <span className='font-normal text-muted italic'>by</span>{' '}
         {book.authors.map((name, i) => (
@@ -89,20 +85,7 @@ export function AuthorByline({ book }: { book: Book }) {
                 </div>
               )}
               {author?.bio && (
-                <>
-                  <div lang={author.bioLanguage}>
-                    <Fold lines={3} className={bioText}>
-                      {author.bio}
-                    </Fold>
-                  </div>
-                  {author.wikipedia && (
-                    <SourceCredit
-                      source='Wikipedia'
-                      href={author.wikipedia}
-                      className='mt-2'
-                    />
-                  )}
-                </>
+                <WriterBio author={author} lines={3} className={bioText} />
               )}
             </Collapse>
             <Collapse open={theirs} arriving>
@@ -125,6 +108,6 @@ export function AuthorByline({ book }: { book: Book }) {
           </div>
         </div>
       </Collapse>
-    </div>
+    </Rise>
   );
 }

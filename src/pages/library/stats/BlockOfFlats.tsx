@@ -18,8 +18,8 @@ import {
 } from './blockMeasures';
 import { BlockFlat } from './BlockFlat';
 import { BookStack } from './BookShapes';
-import { Ground, LevelMark, SectionDefs } from './drawing';
-import { UNDER, useDrawingIds } from './drawingKit';
+import { Ground, LevelMark, SectionSheet } from './drawing';
+import { useDrawingIds } from './drawingKit';
 import { figures, stacked, stampOf } from './libraryStats';
 import { BLOCK_STOREYS, PARAPET, STOREY, inBlock, ordinal } from './measured';
 import { TitleBlock } from './TitleBlock';
@@ -48,8 +48,8 @@ export function BlockOfFlats({ books }: { books: Book[] }) {
   const { svg, width } = useDrawingWidth(BASE);
   const marks = MARKS + (width - BASE);
   const sx = width > BASE ? (X + WIDE + WALL + marks - SW) / 2 : SX;
-  const stack = stacked(books, M, TALL + 2 * M);
   const found = figures(books);
+  const stack = stacked(found.height, M, TALL + 2 * M);
   const height = stack.tall / M;
   const { storey: lit } = inBlock(height);
   const top = G - stack.drawn;
@@ -62,14 +62,14 @@ export function BlockOfFlats({ books }: { books: Book[] }) {
   };
 
   return (
-    <svg
-      ref={svg}
-      viewBox={`0 ${first} ${width} ${G + UNDER - first}`}
-      role='img'
-      aria-label={`All the books stacked up, ${height.toFixed(1)} metres tall, beside a six-storey block of flats`}
-      className='block w-full overflow-visible'
+    <SectionSheet
+      svg={svg}
+      ids={ids}
+      first={first}
+      width={width}
+      ground={G}
+      label={`All the books stacked up, ${height.toFixed(1)} metres tall, beside a six-storey block of flats`}
     >
-      <SectionDefs ids={ids} />
       {Array.from({ length: BLOCK_STOREYS }, (_, f) => {
         const floor = G - f * STOREY * M;
         const ceiling = floor - STOREY * M;
@@ -146,6 +146,6 @@ export function BlockOfFlats({ books }: { books: Book[] }) {
         strokeDasharray={lit === null ? undefined : '3 3'}
       />
       <LevelMark x={marks} y={top} value={`${height.toFixed(2)} m`} gold />
-    </svg>
+    </SectionSheet>
   );
 }

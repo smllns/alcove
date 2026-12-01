@@ -1,10 +1,8 @@
 import { useCallback, useRef, useState } from 'react';
-import { showcaseBooks } from '@/entities/book/showcase';
-import { useAuth } from '@/features/auth';
-import { BookScene } from '@/features/book-scene';
-import { useTheme } from '@/shared/theme';
+import { useAuth } from '@/entities/user/useAuth';
+import { BookScene, showcaseBooks } from '@/features/book-scene';
+import { ThemeToggle, useTheme } from '@/shared/theme';
 import { ButtonLink } from '@/shared/ui/ButtonLink';
-import { ThemeToggle } from '@/shared/theme';
 import { SiteHeader } from '@/shared/ui/SiteHeader';
 import { LandingFooter } from './LandingFooter';
 import { LandingHero } from './LandingHero';

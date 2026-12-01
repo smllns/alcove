@@ -21,9 +21,6 @@ import { pushRouter } from './push/routes.js';
 import { usersRouter } from './users/routes.js';
 import { uploadsRouter } from './uploads/routes.js';
 
-// Writes must be JSON. Browsers can't send cross-site JSON without a CORS
-// preflight (which we never allow), so this doubles as CSRF protection
-// alongside the SameSite cookie.
 // What a guest may look at, without signing in: books and writers (all
 // but what's worked out of their own shelves), readers' pages and who
 // they follow, what readers wrote of a book, and readers' public lists
@@ -41,6 +38,9 @@ const lookingAround = {
 };
 const lookAround = (open: RegExp[]) => [guestLooks, guestsMayLook(open)];
 
+// Writes must be JSON. Browsers can't send cross-site JSON without a CORS
+// preflight (which we never allow), so this doubles as CSRF protection
+// alongside the SameSite cookie.
 const requireJson: RequestHandler = (req, _res, next) => {
   // Empty bodies (a bare POST /logout) are fine. Browsers send those with
   // Content-Length: 0, which req.is() would count as a non-JSON body.
@@ -60,7 +60,7 @@ const requireJson: RequestHandler = (req, _res, next) => {
 export function createApp() {
   const app = express();
   app.disable('x-powered-by');
-  // Behind a proxy in production (Render, Railway, Fly…), so req.ip is the real client
+  // Behind Vercel's proxy in production, so req.ip is the real client
   if (config.isProduction) app.set('trust proxy', 1);
 
   const api = express.Router();

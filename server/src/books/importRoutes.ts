@@ -1,5 +1,5 @@
 import { Router, type Request } from 'express';
-import { currentUser } from '../auth/middleware.js';
+import { currentUserId } from '../auth/middleware.js';
 import { rememberAdded } from '../catalogue/repository.js';
 import { parseBody } from '../lib/validation.js';
 import { unwantImport } from '../lists/wanted.js';
@@ -12,14 +12,12 @@ import { bookInputSchema, importSchema, type BookInput } from './schemas.js';
 // Books brought over from another site (Goodreads, StoryGraph): a batch at
 // a time, and the latest import undone; and every book taken off at once.
 // Part of booksRouter.
-export const importsRouter = Router();
-
-const me = (req: Request) => currentUser(req)._id;
+export const importRouter = Router();
 
 // Books taken off together, the photos of their covers uploaded with them;
 // how many went
 async function takeOff(req: Request, where?: { importId: string }) {
-  const { deleted, covers } = await deleteBooksWhere(me(req), where);
+  const { deleted, covers } = await deleteBooksWhere(currentUserId(req), where);
   await deleteCovers(covers).catch(() => {});
   return deleted;
 }
@@ -46,7 +44,7 @@ const withWork = (input: BookInput, work: WorkResult | null): BookInput =>
 // found comes as the file has it), and added unless it's already on the
 // shelves (or it isn't a book we can take). How many were added, left as
 // already there, turned away, and added as they were, not found.
-importsRouter.post('/import', async (req, res) => {
+importRouter.post('/import', async (req, res) => {
   const { books, importId } = parseBody(importSchema, req.body);
   const parsed = books.map((each) => bookInputSchema.safeParse(each));
   // The whole batch looked up at once
@@ -68,10 +66,12 @@ importsRouter.post('/import', async (req, res) => {
         ]
       : [],
   );
-  const there = await sameBooks(me(req), inputs);
+  const there = await sameBooks(currentUserId(req), inputs);
   const coming = inputs.filter((_, i) => !there[i]);
-  await addBooks(me(req), coming, importId);
-  await rememberAdded(coming);
+  await Promise.all([
+    addBooks(currentUserId(req), coming, importId),
+    rememberAdded(coming),
+  ]);
   res.json({
     added: coming.length,
     skipped: inputs.length - coming.length,
@@ -82,18 +82,18 @@ importsRouter.post('/import', async (req, res) => {
 
 // The latest import from another site, if any, and undoing it: its books
 // taken off the shelves, and what it put in the lists taken out
-importsRouter.get('/imports/last', async (req, res) => {
-  res.json({ last: await lastImport(me(req)) });
+importRouter.get('/imports/last', async (req, res) => {
+  res.json({ last: await lastImport(currentUserId(req)) });
 });
-importsRouter.delete('/imports/:id', async (req, res) => {
+importRouter.delete('/imports/:id', async (req, res) => {
   const id = String(req.params.id);
   const deleted = await takeOff(req, { importId: id });
-  const unlisted = await unwantImport(me(req), id);
+  const unlisted = await unwantImport(currentUserId(req), id);
   res.json({ deleted, unlisted });
 });
 
 // Every book taken off the shelves at once (the lists and places stay,
 // only without them), photos of covers uploaded with them
-importsRouter.delete('/', async (req, res) => {
+importRouter.delete('/', async (req, res) => {
   res.json({ deleted: await takeOff(req) });
 });

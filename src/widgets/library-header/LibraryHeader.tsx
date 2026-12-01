@@ -6,7 +6,7 @@ import { SiteHeader } from '@/shared/ui/SiteHeader';
 import { TransitionLink } from '@/shared/ui/TransitionLink';
 import { AddBookButton } from './AddBookButton';
 import { useFeed } from '@/entities/reader/queries';
-import { useAuth } from '@/features/auth';
+import { useAuth } from '@/entities/user/useAuth';
 import { GuestWayIn } from './GuestWayIn';
 import { FeedDrawer } from './FeedDrawer';
 import { HeaderSearch } from './HeaderSearch';

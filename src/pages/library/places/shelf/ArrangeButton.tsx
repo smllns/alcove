@@ -1,10 +1,11 @@
 import { ArrowLeftRight } from 'lucide-react';
 import { ChoiceToggle } from '@/shared/ui/ChoiceToggle';
-import type { Arranging } from '@/features/move-books';
+import { useArrangingHere } from '@/features/move-books';
 
-// Over the books it arranges: arranging them, or done with it; a book held
-// on turns it on too
-export function ArrangeButton({ arranging }: { arranging: Arranging }) {
+// Over the books it arranges (ArrangedSection): arranging them, or done
+// with it; a book held on turns it on too
+export function ArrangeButton() {
+  const arranging = useArrangingHere()!;
   return (
     <ChoiceToggle
       on={arranging.on}

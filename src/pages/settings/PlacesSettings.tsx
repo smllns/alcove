@@ -7,6 +7,7 @@ import { Button } from '@/shared/ui/Button';
 import { Collapse } from '@/shared/ui/Collapse';
 import { FormError } from '@/shared/ui/FormError';
 import { Loading } from '@/shared/ui/Loading';
+import { HeadlineRow } from './HeadlineRow';
 import { HouseIcon } from './HouseIcon';
 
 // The places in short, beside a small drawing of a home: how many of
@@ -38,29 +39,32 @@ function PlacesInShort({
 
   return (
     <>
-      <div className='flex flex-wrap items-center gap-x-6 gap-y-4 px-5 py-5 sm:px-6'>
-        <HouseIcon className='h-16 w-26 shrink-0 text-ink max-sm:hidden' />
-        <div className='min-w-0 flex-1'>
-          <p className='font-serif text-xl tracking-[-0.01em]'>
-            {homes.length
-              ? `${counted(homes.length, 'home')} · ${counted(rooms.length, 'room')}`
-              : 'No places yet'}
-          </p>
-          <p className='mt-1 text-sm text-muted'>
-            {homes.length
-              ? `${counted(units.length, 'bookcase')} · ${counted(shelves.length, 'shelf', 'shelves')}`
-              : 'Name your homes, rooms and shelves to put each book in one.'}
-          </p>
-        </div>
-        <Button
-          variant='pill'
-          aria-expanded={open}
-          onClick={() => setOpen(!open)}
-          className='shrink-0'
-        >
-          {open ? 'Done' : homes.length ? 'Edit places' : 'Set up places'}
-        </Button>
-      </div>
+      <HeadlineRow
+        className='px-5 py-5 sm:px-6'
+        icon={
+          <HouseIcon className='h-16 w-26 shrink-0 text-ink max-sm:hidden' />
+        }
+        title={
+          homes.length
+            ? `${counted(homes.length, 'home')} · ${counted(rooms.length, 'room')}`
+            : 'No places yet'
+        }
+        line={
+          homes.length
+            ? `${counted(units.length, 'bookcase')} · ${counted(shelves.length, 'shelf', 'shelves')}`
+            : 'Name your homes, rooms and shelves to put each book in one.'
+        }
+        action={
+          <Button
+            variant='pill'
+            aria-expanded={open}
+            onClick={() => setOpen(!open)}
+            className='shrink-0'
+          >
+            {open ? 'Done' : homes.length ? 'Edit places' : 'Set up places'}
+          </Button>
+        }
+      />
       {/* Still there while folded, so nothing changed in it is lost */}
       <Collapse open={open}>
         <div className='border-t border-line/70 px-5 py-6 sm:px-6'>

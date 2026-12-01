@@ -32,6 +32,9 @@ export const loadUser: RequestHandler = async (req, res, next) => {
 // The signed-in user, in a route mounted behind requireUser
 export const currentUser = (req: Request) => req.user as UserDoc;
 
+// Their id, the same way
+export const currentUserId = (req: Request) => currentUser(req)._id;
+
 const unauthenticated = () =>
   new HttpError(401, 'unauthenticated', 'Please log in first.');
 

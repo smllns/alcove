@@ -1,4 +1,10 @@
-import { useEffect, useRef, type ReactNode, type RefObject } from 'react';
+import {
+  useEffect,
+  useEffectEvent,
+  useRef,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import { handKeyboardTo, keyboardHeld } from '@/shared/lib/keyboard';
 import { cn } from '@/shared/lib/cn';
 import { gsap } from '@/shared/lib/gsap';
@@ -69,10 +75,7 @@ export function Modal({
 
   const pulls = usePullDown(panel, scrim, onClose, () => fromBelow(motion));
   // Read when it's gone, as it is by then
-  const closed = useRef(onClosed);
-  useEffect(() => {
-    closed.current = onClosed;
-  });
+  const closed = useEffectEvent(() => onClosed?.());
   // What's playing now, coming or going, stopped for whatever's next
   const playing = useRef<gsap.core.Timeline | null>(null);
 
@@ -132,7 +135,7 @@ export function Modal({
           // box of its own); one a phone moved for a keyboard goes back,
           // or what's under it no longer takes a tap where it's seen
           if (window.scrollY) window.scrollTo(0, 0);
-          closed.current?.();
+          closed();
         },
       })
       .to(box, { ...away(motion), duration: going, ease: 'power2.in' }, 0)

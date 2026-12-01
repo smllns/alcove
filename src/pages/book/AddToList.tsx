@@ -1,9 +1,9 @@
-import { useRef, useState } from 'react';
 import { Check, ListChecks, ListPlus } from 'lucide-react';
 import type { Book } from '@/entities/book/types';
-import { useListChoice } from '@/features/lists/useListChoice';
+import { useListChoice } from '@/features/lists';
 import { cn } from '@/shared/lib/cn';
 import { counted } from '@/shared/lib/plural';
+import { usePopoverMenu } from '@/shared/lib/usePopoverMenu';
 import { AddOwnPill } from '@/shared/ui/AddOwnPill';
 import { Button } from '@/shared/ui/Button';
 import { FormError } from '@/shared/ui/FormError';
@@ -18,8 +18,7 @@ const fade = '[grid-area:1/1] transition-opacity duration-300 ease-soft';
 // (a tick by those it's in), or to start a new list with it in. Once it's
 // in any, the button says how many, so it's plain the book went in.
 export function AddToList({ book }: { book: Book }) {
-  const button = useRef<HTMLButtonElement>(null);
-  const [open, setOpen] = useState(false);
+  const { triggerProps, popoverProps } = usePopoverMenu();
   const { value, change, error } = useBookLists(book);
   const {
     lists,
@@ -36,10 +35,8 @@ export function AddToList({ book }: { book: Book }) {
     // scrolls, and over whatever comes after it
     <div className='relative z-30'>
       <Button
-        ref={button}
+        {...triggerProps}
         variant='pill'
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
         className={cn(shown > 0 && 'border-ink')}
       >
         {/* Its mark and its words each giving way softly to the other */}
@@ -64,13 +61,7 @@ export function AddToList({ book }: { book: Book }) {
           </span>
         </span>
       </Button>
-      <Popover
-        open={open}
-        anchor={button}
-        width={260}
-        inline
-        onClose={() => setOpen(false)}
-      >
+      <Popover {...popoverProps} width={260} inline>
         <div className='flex flex-col p-1.5'>
           {lists.map((list) => {
             const on = inLists.has(list.id);

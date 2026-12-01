@@ -1,7 +1,7 @@
 import { useWorkRatings } from '@/entities/book/catalogueQueries';
 import { ReadersRating } from '@/entities/book/ui/ReadersRating';
 import { TextField } from '@/shared/ui/TextField';
-import type { DraftForm } from './BookForm';
+import type { DraftForm } from './draft';
 
 // How readers at large rate the book. From the catalogue when its readers
 // have rated it, as it stands (it's asked afresh each time it's shown);

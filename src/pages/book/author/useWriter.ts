@@ -33,9 +33,9 @@ const told = (author: CatalogueAuthor | null | undefined) =>
 // writer for an edition as a bare name, nothing else), so they're asked
 // about by a few: the book the page was opened from, if it was, then those
 // the reader has that they wrote first (none, those alcove's other readers
-// have), the catalogue's first; the answer
-// that tells most is theirs. Their key in the catalogue, for their books
-// there: as that says, or else found by their name.
+// have), the catalogue's first; the answer that tells most is theirs.
+// Their key in the catalogue, for their books there: as that says, or else
+// found by their name.
 export function useWriter(name: string) {
   const { books: theirs, known } = useWriterBooks(name);
   const handed = (useLocation().state as WriterPageState | null)?.ask;

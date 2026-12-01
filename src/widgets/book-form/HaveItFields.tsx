@@ -2,7 +2,7 @@ import { nonPhysicalWays } from '@/entities/book/nonPhysical';
 import { Choices } from '@/shared/ui/Choices';
 import { Collapse } from '@/shared/ui/Collapse';
 import { FieldNote } from '@/shared/ui/FieldNote';
-import type { DraftForm } from './BookForm';
+import type { DraftForm } from './draft';
 import { isNonPhysical } from './draft';
 
 const answers: { value: 'yes' | 'no'; label: string }[] = [

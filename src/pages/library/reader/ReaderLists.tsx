@@ -1,8 +1,7 @@
 import { catalogueBook } from '@/entities/book/catalogueBook';
 import type { ReaderPage } from '@/entities/reader/types';
 import { paths } from '@/shared/config/paths';
-import { cn } from '@/shared/lib/cn';
-import { ListStack, stackClass, stacksClass } from '@/widgets/list-pile';
+import { ListStack, StackPlace, stacksClass } from '@/widgets/list-pile';
 import { PagePart } from './PagePart';
 
 // A reader's public lists, each a pile on the floor as in Lists, opening
@@ -18,11 +17,7 @@ export function ReaderLists({ page }: { page: ReaderPage }) {
     >
       <ul className={stacksClass}>
         {page.lists.map((list, i) => (
-          <li
-            key={list.ref}
-            className={cn('animate-rise', stackClass)}
-            style={{ animationDelay: `${Math.min(i, 10) * 50}ms` }}
-          >
+          <StackPlace key={list.ref} index={i}>
             <ListStack
               number={i + 1}
               name={list.name}
@@ -30,7 +25,7 @@ export function ReaderLists({ page }: { page: ReaderPage }) {
               books={list.works.map(catalogueBook)}
               count={list.books}
             />
-          </li>
+          </StackPlace>
         ))}
       </ul>
     </PagePart>

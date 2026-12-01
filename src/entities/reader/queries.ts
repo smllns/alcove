@@ -4,7 +4,7 @@ import {
   useQueryClient,
   type QueryClient,
 } from '@tanstack/react-query';
-import { isReadersOwn, readersOwnId } from '@/entities/book/catalogueBook';
+import { isReadersOwn, readersOwnId } from '@/shared/lib/workKeys';
 import {
   answerAsking,
   fetchAsking,

@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'react';
-import type { DemoBook } from '@/entities/book/demo';
+import type { DemoBook } from './demo';
 import type { BookDimensions } from './geometry';
 import { seededRandom } from './textures/canvas';
 import { createBackCover, createFrontCover } from './textures/cover';

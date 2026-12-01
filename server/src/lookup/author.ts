@@ -1,3 +1,4 @@
+import { hasCyrillic } from '../lib/text.js';
 import { cached } from './cache.js';
 import { cleanDescription } from './description.js';
 import { fromOpenLibrary, yearOf } from './openLibrary.js';
@@ -70,7 +71,7 @@ const withArticle = (about: AuthorAbout, wiki: Article): AuthorAbout =>
 // where the rest of their books are
 async function withItem(found: AuthorAbout, item: string | undefined) {
   const about = item ? { ...found, item } : found;
-  const cyrillic = /\p{Script=Cyrillic}/u.test(about.name);
+  const cyrillic = hasCyrillic(about.name);
   const keyless = !about.key || cyrillic;
   if (!item || (about.born && !keyless)) return about;
   const facts = await itemFacts(item).catch(() => null);
@@ -166,9 +167,9 @@ async function keyedAuthor(
 // book's titles, from Wikipedia, or, not found there by name, by the book
 // on Wikidata, which says who wrote it, or, a name in Cyrillic, by how it
 // sounds among the catalogue's writers (soundAlike); none when nothing
-// knows them. Their
-// years and their name in English from Wikidata, and by that name, their
-// key in the catalogue, if it has them, for their books there.
+// knows them. Their years and their name in English from Wikidata, and by
+// that name, their key in the catalogue, if it has them, for their books
+// there.
 export async function writerAbout(
   name: string,
   titles: string[],

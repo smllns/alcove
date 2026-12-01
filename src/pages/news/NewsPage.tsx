@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Navigate } from 'react-router';
 import { useNews, useNewsChange } from '@/entities/news/queries';
 import { NewsText } from '@/entities/news/ui/NewsText';
-import { useAuth } from '@/features/auth';
+import { useAuth } from '@/entities/user/useAuth';
 import { paths } from '@/shared/config/paths';
 import { longDate } from '@/shared/lib/dates';
 import { FormError } from '@/shared/ui/FormError';

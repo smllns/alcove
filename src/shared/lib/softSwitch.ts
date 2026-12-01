@@ -1,7 +1,7 @@
 import { flushSync } from 'react-dom';
 import { reducedMotionNow } from './motion';
 import { pageScroller } from './pageScroll';
-import { setPageTransition } from './pageTransition';
+import { inViewTransition } from './pageTransition';
 
 // Changes what a part of the page shows (`.soft-switch`, styles in
 // transitions-in-place.css) softly: the old fades away as the new comes
@@ -11,16 +11,10 @@ import { setPageTransition } from './pageTransition';
 // `settle`: anything to put right once the change is on the page, before
 // it's shown, e.g. where the page is scrolled to
 export function softSwitch(change: () => void, settle?: () => void) {
-  const changed = () => {
+  inViewTransition('switch', () => {
     flushSync(change);
     settle?.();
-  };
-  if (!document.startViewTransition || reducedMotionNow()) {
-    changed();
-    return;
-  }
-  setPageTransition('switch');
-  document.startViewTransition(changed);
+  });
 }
 
 // Over to `top` of the page first, then the change, so it's seen

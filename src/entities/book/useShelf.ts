@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import { bookMatches } from './matches';
 import type { Book } from './types';
-import type { useBooks } from './queries';
+import { useBooks } from './queries';
 
 type Books = ReturnType<typeof useBooks>;
 
@@ -45,3 +45,6 @@ export function useShelf(
 }
 
 export type Shelf = ReturnType<typeof useShelf>;
+
+// Every one of the reader's books, the rest of the pages loading too
+export const useAllBooks = () => useShelf(useBooks(), '', true);

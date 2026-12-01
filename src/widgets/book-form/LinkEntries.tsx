@@ -1,8 +1,8 @@
 import { Collapse } from '@/shared/ui/Collapse';
 import { AddButton, RemoveButton } from '@/shared/ui/ListControls';
 import { TextField } from '@/shared/ui/TextField';
-import type { DraftForm } from './BookForm';
-import { entryId, foldAway, numbered, type LinkEntry } from './entries';
+import type { DraftForm } from './draft';
+import { entryList, type LinkEntry } from './entries';
 
 type LinkEntriesProps = {
   form: DraftForm;
@@ -13,21 +13,13 @@ type LinkEntriesProps = {
 // Links to go with the book, each a name and an address. TextEntries'
 // sibling for pairs instead of passages.
 export function LinkEntries({ form, entries, onChange }: LinkEntriesProps) {
-  const rows = numbered(entries);
-  const live = rows.some((row) => row.place >= 0);
-
-  const remove = (id: number) => {
-    foldAway(onChange, id);
-    form.clearErrorsUnder('copy.links.');
-  };
+  const list = entryList(form, 'links', entries, onChange);
 
   return (
     <div>
-      {rows.map(({ entry, place }, i) => {
+      {list.rows.map(({ entry, place }, i) => {
         const edit = (field: 'label' | 'url', value: string) => {
-          onChange((list) =>
-            list.map((x) => (x.id === entry.id ? { ...x, [field]: value } : x)),
-          );
+          list.edit(entry.id, { [field]: value });
           form.clearError(`copy.links.${place}.${field}`);
         };
         return (
@@ -49,7 +41,7 @@ export function LinkEntries({ form, entries, onChange }: LinkEntriesProps) {
                 onChange={(e) => edit('url', e.target.value)}
                 trailing={
                   <RemoveButton
-                    onClick={() => remove(entry.id)}
+                    onClick={() => list.remove(entry.id)}
                     label='Remove link'
                   />
                 }
@@ -58,12 +50,10 @@ export function LinkEntries({ form, entries, onChange }: LinkEntriesProps) {
           </Collapse>
         );
       })}
-      <AddButton
-        onClick={() =>
-          onChange((list) => [...list, { id: entryId(), label: '', url: '' }])
-        }
-      >
-        {live ? 'Another link' : 'Add a link: Goodreads, a playlist, a review'}
+      <AddButton onClick={() => list.add({ label: '', url: '' })}>
+        {list.live
+          ? 'Another link'
+          : 'Add a link: Goodreads, a playlist, a review'}
       </AddButton>
     </div>
   );

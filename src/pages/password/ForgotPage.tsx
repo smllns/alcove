@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useLocation } from 'react-router';
 import { forgotPassword } from '@/entities/user/api';
+import { emailField } from '@/entities/user/accountFields';
 import { useForm } from '@/shared/lib/useForm';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { Button } from '@/shared/ui/Button';
@@ -16,8 +17,9 @@ export function ForgotPage() {
   const typed = (useLocation().state as { email?: string } | null)?.email;
   const [sentTo, setSentTo] = useState<string | null>(null);
   const form = useForm({ email: typed ?? '' }, async ({ email }) => {
-    await forgotPassword(email.trim());
-    setSentTo(email.trim());
+    const address = email.trim();
+    await forgotPassword(address);
+    setSentTo(address);
   });
 
   if (sentTo)
@@ -44,14 +46,7 @@ export function ForgotPage() {
       lead='Say the email you signed up with, and we’ll send a link to set a new password.'
     >
       <form onSubmit={form.onSubmit} noValidate className='flex flex-col'>
-        <TextField
-          label='Email'
-          type='email'
-          autoComplete='email'
-          inputMode='email'
-          required
-          {...form.field('email')}
-        />
+        <TextField {...emailField} {...form.field('email')} />
         <FormError message={form.formError} className='mt-6' />
         <Button
           type='submit'

@@ -1,4 +1,4 @@
-import { english, entities, yearOf, type Entity } from './wikidata.js';
+import { english, entities, namesOf, yearOf } from './wikidata.js';
 
 // What Wikidata has on someone's item: the years they were born and died
 // ("born" P569, "died" P570), and their name in English, the way the book
@@ -25,9 +25,5 @@ export async function itemNames(item: string) {
   const entity = (
     await entities([item], 'labels|aliases', { languages: NAMED_IN })
   )[item];
-  const values = (all: Entity['labels']) =>
-    Object.values(all ?? {}).flatMap((each) =>
-      (Array.isArray(each) ? each : [each]).map((one) => one.value),
-    );
-  return [...new Set([...values(entity?.labels), ...values(entity?.aliases)])];
+  return [...new Set(namesOf(entity))];
 }

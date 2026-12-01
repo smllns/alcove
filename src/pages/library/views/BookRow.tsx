@@ -2,46 +2,29 @@ import { formatLabel } from '@/entities/book/formats';
 import { pageLine, pageReached } from '@/entities/book/reading';
 import type { Book } from '@/entities/book/types';
 import { BookLine } from '@/entities/book/ui/BookLine';
+import { ownBookLine } from '@/entities/book/ui/ownBookLine';
 import { cn } from '@/shared/lib/cn';
-import { TransitionLink } from '@/shared/ui/TransitionLink';
 import { publishedIn } from '@/widgets/book-order';
 import { MarkReading } from '@/features/mark-reading';
 import { BookLink } from '@/features/open-book';
 import { RemoveBook } from '@/widgets/book-grid';
 
-const linkClass = 'flex min-w-0 flex-1 items-center';
-
 // One book in the list: a small cover, then its title, author and the odd
 // detail (how far the reader's got, while they're reading it), opening the
-// book's page (with a way to mark where the reader is with it beside), or
-// `opens`, where else it's to lead
+// book's page, with a way to mark where the reader is with it beside
 export function BookRow({
   book,
   size = 'md',
-  opens,
 }: {
   book: Book;
   size?: 'md' | 'lg';
-  opens?: string;
 }) {
-  const author = book.authors.join(', ');
   const page = pageReached(book);
   const details = [
     page && pageLine(page, book.pages),
     publishedIn(book),
     book.format && formatLabel(book.format),
   ];
-  const line = (
-    <BookLine
-      size={size}
-      title={book.title}
-      byline={author}
-      coverUrl={book.cover?.url}
-      bookId={book.id}
-      details={details}
-      rating={book.copy?.rating}
-    />
-  );
 
   return (
     <article
@@ -51,16 +34,10 @@ export function BookRow({
         size === 'lg' && 'sm:p-3.5',
       )}
     >
-      {opens ? (
-        <TransitionLink to={opens} className={linkClass}>
-          {line}
-        </TransitionLink>
-      ) : (
-        <BookLink id={book.id} className={linkClass}>
-          {line}
-        </BookLink>
-      )}
-      {!opens && <MarkReading book={book} className='shrink-0' />}
+      <BookLink id={book.id} className='flex min-w-0 flex-1 items-center'>
+        <BookLine size={size} {...ownBookLine(book)} details={details} />
+      </BookLink>
+      <MarkReading book={book} className='shrink-0' />
       <RemoveBook book={book} className='shrink-0' />
     </article>
   );

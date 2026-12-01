@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { updatePrivacy } from '@/entities/user/api';
 import type { Privacy, User } from '@/entities/user/types';
-import { useUserChange } from '@/features/auth';
+import { useUserChange } from '@/entities/user/useUserChange';
 
 // Who may open the reader's page and who sees each part of it, each
 // changed with a tap and saved at once: shown as chosen meanwhile, and as

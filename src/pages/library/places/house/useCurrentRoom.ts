@@ -1,4 +1,5 @@
 import { useEffect, type RefObject } from 'react';
+import { HOVER } from '@/shared/lib/useMediaQuery';
 
 // With no mouse to point at a room, the room in the middle of the screen
 // is the one looked at, and its lamp comes on as if pointed at
@@ -12,7 +13,7 @@ export function useCurrentRoom(
 ) {
   useEffect(() => {
     const target = house.current;
-    if (!target || !window.matchMedia('(hover: none)').matches) return;
+    if (!target || window.matchMedia(HOVER).matches) return;
     let current: Element | null = null;
     let frame = 0;
     const look = () => {

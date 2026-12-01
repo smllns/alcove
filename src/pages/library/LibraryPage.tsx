@@ -6,9 +6,10 @@ import { PHONE, useMediaQuery } from '@/shared/lib/useMediaQuery';
 import { useBottomEdge } from '@/shared/lib/useBottomEdge';
 import { useBooks } from '@/entities/book/queries';
 import { callName } from '@/entities/user/types';
-import { useAuth } from '@/features/auth';
+import { useAuth } from '@/entities/user/useAuth';
 import { Eyebrow, PageTitle } from '@/shared/ui/PageHeading';
 import { BackToTop } from '@/shared/ui/BackToTop';
+import { SiteFooter } from '@/shared/ui/SiteFooter';
 import {
   LibraryHeader,
   LibraryNav,
@@ -28,7 +29,7 @@ import { useShelfOrder } from '@/widgets/book-order';
 import { ShelfToolbar } from './ShelfToolbar';
 import { ViewStage } from './ViewStage';
 import { useShelfSearch } from '@/features/open-book';
-import { FormError } from '@/shared/ui/FormError';
+import { SectionError } from '@/shared/ui/FormError';
 import { Loading } from '@/shared/ui/Loading';
 import { pageWidthClass } from '@/shared/ui/surfaces';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
@@ -41,7 +42,8 @@ const titled = new Set<SectionKey>(['stats', 'profile']);
 // section underneath changes
 export function LibraryPage({ section = 'all' }: { section?: SectionKey }) {
   const { user } = useAuth();
-  usePageTitle(sections.find((each) => each.key === section)?.label);
+  const label = sections.find((each) => each.key === section)?.label;
+  usePageTitle(label);
   const books = useBooks();
   const search = useShelfSearch();
   const phone = useMediaQuery(PHONE);
@@ -113,9 +115,8 @@ export function LibraryPage({ section = 'all' }: { section?: SectionKey }) {
         {books.isPending ? (
           <Loading />
         ) : books.isError ? (
-          <FormError
+          <SectionError
             message={`Your shelves didn’t load. ${books.error.message}`}
-            className='py-10 text-center'
           />
         ) : tabbed ? (
           <>
@@ -159,11 +160,7 @@ export function LibraryPage({ section = 'all' }: { section?: SectionKey }) {
                 <span ref={setSectionTop} aria-hidden className='block' />
                 {/* Named for those who hear the page, as its tab names it;
                     the stats and the profile have headings of their own */}
-                {!titled.has(section) && (
-                  <h1 className='sr-only'>
-                    {sections.find((each) => each.key === section)?.label}
-                  </h1>
-                )}
+                {!titled.has(section) && <h1 className='sr-only'>{label}</h1>}
                 {section === 'places' ? (
                   <PlacesSection shelf={shelf} />
                 ) : section === 'lists' ? (
@@ -195,6 +192,8 @@ export function LibraryPage({ section = 'all' }: { section?: SectionKey }) {
       {tabbed && !sky && (
         <BackToTop after={section === 'all' ? toolbarShown : sectionTop} />
       )}
+      {/* Every section but the shelves ends in alcove's line */}
+      {tabbed && section !== 'all' && <SiteFooter />}
     </main>
   );
 }

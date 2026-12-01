@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { workOfBook } from '@/entities/book/catalogueBook';
 import { useEditBook } from '@/entities/book/queries';
 import type { Book } from '@/entities/book/types';
+import { listedWork } from '@/entities/list/listedWork';
 import { useChangeListWorks, useLists } from '@/entities/list/queries';
 
 // The lists a book is in, changed: a copy of the reader's says which
@@ -21,9 +22,7 @@ export function useBookLists(book: Book) {
     // As another list keeps it, all said of one typed in by hand with it;
     // put in now, not when it went in that one
     const listed = {
-      ...(lists
-        .flatMap((list) => list.works ?? [])
-        .find((w) => w.workKey === work.workKey) ?? work),
+      ...(listedWork(lists, work.workKey) ?? work),
       addedAt: undefined,
     };
     return {

@@ -1,3 +1,5 @@
+import { hasCyrillic } from '@/shared/lib/spelling';
+
 // Languages to pick from, as Open Library writes them (MARC codes, which the
 // browser can name). The catalogue may bring others; they're named the same.
 const common = [
@@ -95,5 +97,4 @@ export function wikiLanguage(code: string | undefined) {
 // hyphenating them): the one it's read in, or, not knowing that, Russian
 // for a title written in Cyrillic
 export const titleLanguage = (book: { title: string; language?: string }) =>
-  wikiLanguage(book.language) ??
-  (/\p{Script=Cyrillic}/u.test(book.title) ? 'ru' : undefined);
+  wikiLanguage(book.language) ?? (hasCyrillic(book.title) ? 'ru' : undefined);

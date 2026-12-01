@@ -1,9 +1,8 @@
 import { catalogueBook } from '@/entities/book/catalogueBook';
 import { savedOpening } from '@/entities/list/opening';
 import type { SavedList } from '@/entities/list/types';
-import { cn } from '@/shared/lib/cn';
 import { labelClass } from '@/shared/ui/fieldStyles';
-import { ListStack, stackClass, stacksClass } from '@/widgets/list-pile';
+import { ListStack, StackPlace, stacksClass } from '@/widgets/list-pile';
 
 // Other readers' lists the reader's kept (SaveListButton), each a pile of
 // the books it had when kept, numbered on from the reader's own
@@ -21,13 +20,11 @@ export function SavedStacks({
   column?: number;
 }) {
   return saved.map((list, i) => (
-    <li
+    <StackPlace
       key={`${list.kind}:${list.ref}`}
-      className={cn('animate-rise', stackClass, className)}
-      style={{
-        animationDelay: `${Math.min(after + i, 10) * 50}ms`,
-        gridColumn: column && column + i,
-      }}
+      index={after + i}
+      column={column && column + i}
+      className={className}
     >
       <ListStack
         number={after + i + 1}
@@ -37,7 +34,7 @@ export function SavedStacks({
         count={list.books}
         detail={list.kind === 'shared' ? 'from a reader' : 'Open Library'}
       />
-    </li>
+    </StackPlace>
   ));
 }
 

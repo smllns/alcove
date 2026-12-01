@@ -7,7 +7,7 @@ import { StarRating } from '@/shared/ui/StarRating';
 import { TextArea } from '@/shared/ui/TextArea';
 import { AcquiredFields } from './AcquiredFields';
 import { EarlierReads } from './EarlierReads';
-import type { DraftForm } from './BookForm';
+import type { DraftForm } from './draft';
 import { isNonPhysical, placeOf, withPlace } from './draft';
 import type { DraftLists } from './entries';
 import { LinkEntries } from './LinkEntries';

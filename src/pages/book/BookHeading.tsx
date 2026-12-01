@@ -4,7 +4,7 @@ import { titleLanguage } from '@/entities/book/languages';
 import type { Book } from '@/entities/book/types';
 import { readingState } from '@/entities/book/reading';
 import { cn } from '@/shared/lib/cn';
-import { PageTitle } from '@/shared/ui/PageHeading';
+import { PageTitle, Rise } from '@/shared/ui/PageHeading';
 import { TapedLabel } from '@/shared/ui/TapedLabel';
 import { AuthorByline } from './AuthorByline';
 import { BookRatings } from './BookRatings';
@@ -29,22 +29,24 @@ export function BookHeading({
   const status = [away && nonPhysicalLabel(away), loanLine(book.copy)].filter(
     Boolean,
   );
+  const tagged = Boolean(reading) || status.length > 0;
 
   return (
     <header
       className={cn(
         'flex flex-col',
         // Room on the right for the labels taped up in the corner
-        (reading || status.length > 0) && 'sm:pr-44',
+        tagged && 'sm:pr-44',
       )}
     >
-      {(reading || status.length > 0) && (
+      {tagged && (
         // Taped on in the sheet's top corner, level with the title; on a
         // phone, too narrow to share with it, under the author
-        <ul
+        <Rise
+          as='ul'
           aria-label='Where you are with it'
-          className='order-1 mt-6 flex animate-rise flex-wrap items-start gap-x-5 gap-y-6 sm:absolute sm:right-10 sm:top-10 sm:mt-1 sm:flex-col sm:items-end'
-          style={{ animationDelay: '180ms' }}
+          delay={180}
+          className='order-1 mt-6 flex flex-wrap items-start gap-x-5 gap-y-6 sm:absolute sm:right-10 sm:top-10 sm:mt-1 sm:flex-col sm:items-end'
         >
           {reading && (
             <li>
@@ -60,7 +62,7 @@ export function BookHeading({
               </TapedLabel>
             </li>
           ))}
-        </ul>
+        </Rise>
       )}
       <div ref={ref}>
         <PageTitle
@@ -72,25 +74,23 @@ export function BookHeading({
         </PageTitle>
       </div>
       {book.subtitle && (
-        <p
-          className='mt-3 animate-rise font-serif text-xl leading-snug text-ink-soft italic sm:text-2xl'
-          style={{ animationDelay: '100ms' }}
+        <Rise
+          as='p'
+          delay={100}
+          className='mt-3 font-serif text-xl leading-snug text-ink-soft italic sm:text-2xl'
         >
           {book.subtitle}
-        </p>
+        </Rise>
       )}
       <AuthorByline book={book} />
       {book.series && (
-        <div className='animate-rise' style={{ animationDelay: '160ms' }}>
+        <Rise delay={160}>
           <SeriesShelf book={book} />
-        </div>
+        </Rise>
       )}
-      <div
-        className='order-2 mt-8 animate-rise'
-        style={{ animationDelay: '220ms' }}
-      >
+      <Rise delay={220} className='order-2 mt-8'>
         <BookRatings book={book} />
-      </div>
+      </Rise>
     </header>
   );
 }

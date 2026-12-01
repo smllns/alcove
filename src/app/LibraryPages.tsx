@@ -1,6 +1,7 @@
 import { Outlet } from 'react-router';
 import { useSameWriters } from '@/entities/book/sameWriters';
-import { JoinHost, useAuth } from '@/features/auth';
+import { useAuth } from '@/entities/user/useAuth';
+import { JoinHost } from '@/features/auth';
 import { MarkingHost } from '@/features/mark-reading';
 import { useOfflineCopy } from './useOfflineCopy';
 

@@ -8,8 +8,7 @@ import {
 import { createPortal, flushSync } from 'react-dom';
 import { X, ZoomIn } from 'lucide-react';
 import { cn } from '@/shared/lib/cn';
-import { reducedMotionNow } from '@/shared/lib/motion';
-import { setPageTransition } from '@/shared/lib/pageTransition';
+import { inViewTransition } from '@/shared/lib/pageTransition';
 import { useSwipeAway } from '@/shared/lib/useSwipeAway';
 import { IconButton } from './IconButton';
 import { floatingClass } from './surfaces';
@@ -48,13 +47,7 @@ export function ZoomShowcase({
 
   // Drawn up or put back with the picture itself moving between the two
   const zoom = (next: boolean) => {
-    const change = () => flushSync(() => setZoomed(next));
-    if (!document.startViewTransition || reducedMotionNow()) {
-      change();
-      return;
-    }
-    setPageTransition('zoom');
-    document.startViewTransition(change);
+    inViewTransition('zoom', () => flushSync(() => setZoomed(next)));
   };
 
   const { item, veil, handlers, dragged } = useSwipeAway(() => zoom(false));

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from '@/shared/lib/cn';
 import { Button } from './Button';
@@ -69,8 +69,16 @@ export function PickedTally({
 }
 
 // The bar's main button (Move to…, Remove), as compact as the bar
-export const barActionClass =
-  'min-h-0! shrink-0 whitespace-nowrap px-4! py-2! sm:min-h-0! sm:px-5!';
+export function BarAction(
+  props: Omit<ComponentProps<typeof Button>, 'className'>,
+) {
+  return (
+    <Button
+      {...props}
+      className='min-h-0! shrink-0 whitespace-nowrap px-4! py-2! sm:min-h-0! sm:px-5!'
+    />
+  );
+}
 
 // A quiet pill on the bar, never wrapping (Undo, Done)
 export function BarPill({

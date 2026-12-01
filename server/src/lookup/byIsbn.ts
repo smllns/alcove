@@ -1,11 +1,10 @@
 import { HttpError } from '../lib/errors.js';
 import { detailsOfWork, rememberFound } from '../catalogue/repository.js';
 import { keepAll, peek } from './cache.js';
+import { cleanIsbn, looksLikeIsbn } from './isbn.js';
 import {
-  cleanIsbn,
   fromOpenLibrary,
   isWork,
-  looksLikeIsbn,
   WORK_KEY,
   SEARCH_FIELDS,
   toWork,
@@ -86,15 +85,17 @@ export async function worksByIsbns(isbns: (string | undefined)[]) {
     );
     for (const [isbn, work] of answer) found.set(isbn, work);
     // What Open Library knows, kept in alcove's own catalogue too
-    await rememberFound(
-      [...answer].flatMap(([isbn, work]) =>
-        work ? [detailsOfWork(isbn, work)] : [],
+    await Promise.all([
+      rememberFound(
+        [...answer].flatMap(([isbn, work]) =>
+          work ? [detailsOfWork(isbn, work)] : [],
+        ),
       ),
-    );
-    await keepAll(
-      new Map([...answer].map(([isbn, work]) => [keyOf(isbn), work])),
-      KEPT_DAYS,
-    );
+      keepAll(
+        new Map([...answer].map(([isbn, work]) => [keyOf(isbn), work])),
+        KEPT_DAYS,
+      ),
+    ]);
   }
   return found;
 }

@@ -5,21 +5,19 @@ import { readOwn, storeOwn } from '@/shared/lib/storage';
 
 // The ways to look at the shelves. The universe is the default: every book
 // a star, scattered across a sky you can drag and zoom.
-export type BookView =
-  'universe' | 'grid-s' | 'grid-m' | 'grid-l' | 'list' | 'list-columns';
-
-export type ViewKind = 'universe' | 'grid' | 'list';
-
-export const kindOf = (view: BookView) => view.split('-')[0] as ViewKind;
-
-const views: BookView[] = [
+const views = [
   'universe',
   'grid-s',
   'grid-m',
   'grid-l',
   'list',
   'list-columns',
-];
+] as const;
+export type BookView = (typeof views)[number];
+
+export type ViewKind = 'universe' | 'grid' | 'list';
+
+export const kindOf = (view: BookView) => view.split('-')[0] as ViewKind;
 
 // What's on screen, and the last size or layout used for each kind, so
 // going back to the grid brings back the covers it had

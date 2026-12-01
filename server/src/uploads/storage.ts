@@ -19,6 +19,9 @@ const auth = config.BLOB_READ_WRITE_TOKEN
 
 const YEAR = 365 * 24 * 60 * 60;
 
+// Where the store's files are served from (the end of their host name)
+export const BLOB_HOST = '.public.blob.vercel-storage.com';
+
 const folder = (userId: ObjectId) => `covers/${userId.toHexString()}/`;
 
 export const uploadsEnabled = () =>
@@ -91,7 +94,7 @@ export function isOwnCover(userId: ObjectId, url: string) {
     const { protocol, hostname, pathname } = new URL(url);
     return (
       protocol === 'https:' &&
-      hostname.endsWith('.public.blob.vercel-storage.com') &&
+      hostname.endsWith(BLOB_HOST) &&
       pathname.startsWith(`/${folder(userId)}`)
     );
   } catch {
@@ -119,17 +122,13 @@ export async function discardCover(userId: ObjectId, url: string) {
 
 // Uploads no book ended up using, e.g. the reader left the form without
 // saving. Anything newer than a day may still be in a form that's open.
-const ORPHAN_AFTER_MS = 24 * 60 * 60 * 1000;
-async function sweepOrphanCovers(
-  userId: ObjectId,
-  olderThanMs = ORPHAN_AFTER_MS,
-) {
+async function sweepOrphanCovers(userId: ObjectId) {
   if (!uploadsEnabled()) return;
   const [{ blobs }, inUse] = await Promise.all([
     list({ prefix: folder(userId), ...auth }),
     uploadsInUse(userId),
   ]);
-  const cutoff = Date.now() - olderThanMs;
+  const cutoff = Date.now() - 24 * 60 * 60 * 1000;
   const orphans = blobs
     .filter((b) => !inUse.has(b.url) && b.uploadedAt.getTime() < cutoff)
     .map((b) => b.url);

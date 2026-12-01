@@ -8,11 +8,10 @@ import { BookRow } from './BookRow';
 import { cn } from '@/shared/lib/cn';
 import { Collapse } from '@/shared/ui/Collapse';
 import { TitledSection } from '@/shared/ui/TitledSection';
-import { asRowBook, useTheirOthers } from './useTheirOthers';
+import { asRowBook } from './rowBook';
+import { useTheirOthers } from './useTheirOthers';
 import { useMatchedWorks } from '@/entities/book/useMatchedWorks';
-
-// Where the heading's "more books by them" takes the reader
-export const AUTHOR_SECTION = 'by-the-same-author';
+import { AUTHOR_SECTION } from './authorSection';
 
 // The writer's other books: the reader's own, shown as soon as they're
 // known (they're on hand), then those from the catalogue (Open Library)

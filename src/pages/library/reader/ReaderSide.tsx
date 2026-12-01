@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { ReaderPage } from '@/entities/reader/types';
 import { callName, handle } from '@/entities/user/types';
 import { Portrait } from '@/shared/ui/Portrait';
-import { useAuth } from '@/features/auth';
+import { useAuth } from '@/entities/user/useAuth';
 import { ProfileEditor } from '@/features/edit-profile';
 import { Button } from '@/shared/ui/Button';
 import { FollowButton } from './FollowButton';

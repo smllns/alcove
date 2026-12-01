@@ -1,6 +1,7 @@
 import type { ObjectId } from 'mongodb';
 import { books } from '../db.js';
-import { escapedForRegex } from '../lib/text.js';
+import { uniqueBy } from '../lib/collections.js';
+import { exactly } from '../lib/text.js';
 import { privacyOf, shown, strangersSee } from './privacy.js';
 import { asReader, readersByIds } from './repository.js';
 import { likesOf } from './reviewLikes.js';
@@ -22,7 +23,7 @@ export async function readersReviews(
   me: ObjectId,
 ) {
   const named = book.title.trim() && {
-    title: { $regex: `^${escapedForRegex(book.title.trim())}$`, $options: 'i' },
+    title: exactly(book.title.trim()),
     ...(book.author && bySurname(book.author)),
   };
   const same = [
@@ -60,25 +61,23 @@ export async function readersReviews(
     ),
   ]);
   // Each reader once, by their latest
-  const seen = new Set<string>();
-  const reviews = found.flatMap((each) => {
-    const id = each.userId.toHexString();
-    const writer = byId.get(id);
-    if (!writer || seen.has(id)) return [];
-    seen.add(id);
+  const latest = uniqueBy(
+    found.filter((each) => byId.has(each.userId.toHexString())),
+    (each) => each.userId.toHexString(),
+  );
+  const reviews = latest.map((each) => {
+    const writer = byId.get(each.userId.toHexString())!;
     const stars = shown(privacyOf(writer), 'reader').parts.stars;
     const liked = hearts.get(each._id.toHexString());
-    return [
-      {
-        id: each._id.toHexString(),
-        reader: asReader(writer),
-        likes: liked?.likes ?? 0,
-        liked: liked?.liked ?? false,
-        review: each.copy!.review!,
-        ...(stars && each.copy?.rating && { rating: each.copy.rating }),
-        at: each.updatedAt.toISOString(),
-      },
-    ];
+    return {
+      id: each._id.toHexString(),
+      reader: asReader(writer),
+      likes: liked?.likes ?? 0,
+      liked: liked?.liked ?? false,
+      review: each.copy!.review!,
+      ...(stars && each.copy?.rating && { rating: each.copy.rating }),
+      at: each.updatedAt.toISOString(),
+    };
   });
   // The most liked first; among those liked alike, the latest
   return reviews.toSorted((a, b) => b.likes - a.likes);

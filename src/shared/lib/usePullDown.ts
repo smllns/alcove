@@ -1,12 +1,15 @@
-import { useEffect, useRef, type PointerEvent, type RefObject } from 'react';
+import {
+  useEffect,
+  useEffectEvent,
+  useRef,
+  type PointerEvent,
+  type RefObject,
+} from 'react';
+import { flung, smoothedSpeed, TAP } from './fling';
 import { gsap } from './gsap';
 
-// How far it's pulled before letting go puts it away; or how fast it's
-// flung down (px per ms), however short the way
+// How far it's pulled before letting go puts it away
 const AWAY = 120;
-const FLING = 0.5;
-// Further than this, it was pulled, not tapped
-const TAP = 8;
 
 // A pull under way: by a pointer on the panel's top (`id`), or by touch
 type Pull = { y: number; dy: number; at: number; v: number; id?: number };
@@ -39,10 +42,8 @@ export function usePullDown(
 ) {
   const pull = useRef<Pull | null>(null);
   const moved = useRef(false);
-  const latest = useRef({ away, on });
-  useEffect(() => {
-    latest.current = { away, on };
-  });
+  const awayNow = useEffectEvent(away);
+  const onNow = useEffectEvent(on);
 
   // Back where it was, the page behind dimmed again
   const settle = () => {
@@ -65,19 +66,20 @@ export function usePullDown(
     const p = pull.current!;
     const dy = raw > 0 ? raw : raw * 0.15;
     const dt = at - p.at;
-    // How fast, smoothed a little over the last few moves
-    if (dt > 0) p.v = p.v * 0.4 + ((dy - p.dy) / dt) * 0.6;
+    if (dt > 0) p.v = smoothedSpeed(p.v, dy - p.dy, dt);
     p.dy = dy;
     p.at = at;
     place(dy);
   };
+  // Let go: whether that puts it away; if not, it settles back
   const letGo = (at: number) => {
     const p = pull.current;
     pull.current = null;
-    if (!p || !moved.current) return;
-    const flung = at - p.at < 100 && p.v > FLING;
-    if (p.dy > AWAY || flung) latest.current.away();
-    else settle();
+    if (!p || !moved.current) return false;
+    // Flung only down
+    if (p.dy > AWAY || flung(p.v, 1, p.at, at)) return true;
+    settle();
+    return false;
   };
 
   // Drawn down anywhere on it: by touch, so a pull past the top of what's
@@ -89,11 +91,7 @@ export function usePullDown(
     let pulling = false;
     const down = (e: TouchEvent) => {
       const target = e.target as Element;
-      if (
-        !latest.current.on() ||
-        e.touches.length > 1 ||
-        target.closest('[data-grab]')
-      )
+      if (!onNow() || e.touches.length > 1 || target.closest('[data-grab]'))
         return;
       start = { y: e.touches[0].clientY, scroller: scrollerOf(target, box) };
       pulling = false;
@@ -116,7 +114,7 @@ export function usePullDown(
       follow(raw, e.timeStamp);
     };
     const up = (e: TouchEvent) => {
-      if (pulling) letGo(e.timeStamp);
+      if (pulling && letGo(e.timeStamp)) awayNow();
       start = null;
       pulling = false;
     };
@@ -161,7 +159,7 @@ export function usePullDown(
     onPointerUp: (e: PointerEvent<HTMLElement>) => {
       const p = pull.current;
       if (!p || e.pointerId !== p.id) return;
-      letGo(e.timeStamp);
+      if (letGo(e.timeStamp)) away();
     },
     onPointerCancel: () => {
       const p = pull.current;

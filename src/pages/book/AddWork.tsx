@@ -1,10 +1,6 @@
 import { Plus } from 'lucide-react';
 import type { AddBookState, CatalogueWork } from '@/entities/book/types';
-import {
-  inCatalogue,
-  isReadersOwn,
-  isTyped,
-} from '@/entities/book/catalogueBook';
+import { inCatalogue, isReadersOwn, isTyped } from '@/shared/lib/workKeys';
 import { paths } from '@/shared/config/paths';
 import { ButtonLink } from '@/shared/ui/ButtonLink';
 import { useMembersOnly } from '@/features/auth';

@@ -1,6 +1,6 @@
 import { ChevronUp } from 'lucide-react';
-import { useRef, useState } from 'react';
 import { cn } from '@/shared/lib/cn';
+import { usePopoverMenu } from '@/shared/lib/usePopoverMenu';
 import { Popover } from '@/shared/ui/Popover';
 import { floatingClass } from '@/shared/ui/surfaces';
 import { ChapterTag } from './ChapterTag';
@@ -19,8 +19,7 @@ export function ChapterPill({
   onGo: (id: string) => void;
 }) {
   const parts = sections.flatMap((section) => section.parts);
-  const [open, setOpen] = useState(false);
-  const pill = useRef<HTMLButtonElement>(null);
+  const { open, setOpen, triggerProps, popoverProps } = usePopoverMenu();
   const at = Math.max(
     0,
     parts.findIndex(({ id }) => id === shown),
@@ -28,11 +27,8 @@ export function ChapterPill({
   return (
     <>
       <button
-        ref={pill}
+        {...triggerProps}
         type='button'
-        aria-haspopup='menu'
-        aria-expanded={open}
-        onClick={() => setOpen(!open)}
         className={cn(
           'fixed bottom-6 left-4 z-20 flex h-10 max-w-[calc(100vw-6rem)] items-center gap-2 rounded-full pl-4 pr-3 lg:hidden',
           floatingClass,
@@ -50,12 +46,7 @@ export function ChapterPill({
           )}
         />
       </button>
-      <Popover
-        open={open}
-        anchor={pill}
-        width={280}
-        onClose={() => setOpen(false)}
-      >
+      <Popover {...popoverProps} width={280}>
         {/* Scrolling once the contents run taller than the screen */}
         <div className='min-h-0 overflow-y-auto overscroll-contain px-4 py-3'>
           <StatsContents

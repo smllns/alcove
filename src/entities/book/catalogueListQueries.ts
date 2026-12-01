@@ -13,8 +13,9 @@ import type { ReadersList } from './types';
 // What's asked of the catalogue about lists of books: those every reader
 // sees, those readers have made on Open Library, and those a book is in
 
-// The lists every reader sees under their own, and one with its books;
-// what's popular changes by the day, so it's asked afresh within the hour
+// The lists every reader sees under their own, kept for the visit, and
+// one with its books: what's popular changes by the day, so that's asked
+// afresh within the hour
 export const useFeaturedLists = () =>
   useQuery({
     queryKey: ['catalogue', 'featured'],
@@ -62,7 +63,7 @@ export function useReadableLists(found: ReadersList[]) {
   });
   return {
     lists: found.flatMap((list, i) => {
-      const books = list.readable ? list.books : checks[i]?.data?.books;
+      const books = list.readable ? list.books : checks[i]?.data;
       return books ? [{ ...list, books }] : [];
     }),
     checking: found.some((list, i) => !list.readable && checks[i]?.isPending),

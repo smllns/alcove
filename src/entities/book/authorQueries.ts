@@ -5,6 +5,7 @@ import {
   useQueryClient,
   type QueryClient,
 } from '@tanstack/react-query';
+import { DAY_MS } from '@/shared/lib/dates';
 import { settled } from '@/shared/lib/settled';
 import {
   fetchAuthorWorks,
@@ -33,7 +34,7 @@ export const useWriterQuotes = (name: string | undefined) =>
     queryKey: ['catalogue', 'writer-quotes', name ?? ''],
     queryFn: () => fetchWriterQuotes(name!),
     enabled: Boolean(name),
-    staleTime: 24 * 60 * 60 * 1000,
+    staleTime: DAY_MS,
   });
 
 // The reader's `books`' titles in every language each is known in, by
@@ -52,7 +53,7 @@ export function useWorkTitles(books: Book[]) {
           ask.original ?? '',
         ],
         queryFn: () => fetchWorkTitles(ask),
-        staleTime: 24 * 60 * 60 * 1000,
+        staleTime: DAY_MS,
       };
     }),
   });

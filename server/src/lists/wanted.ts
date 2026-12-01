@@ -1,9 +1,14 @@
-import { ObjectId } from 'mongodb';
+import type { ObjectId } from 'mongodb';
 import { books, lists, type ListedWorkNode } from '../db.js';
 import { begun } from '../books/copy.js';
 import { sameButCase } from '../lib/text.js';
-import { changeListWorks, getLists, WANT_LIST } from './repository.js';
-import { TYPED } from './typedKey.js';
+import {
+  changeListWorks,
+  getLists,
+  pullFromAllLists,
+  WANT_LIST,
+} from './repository.js';
+import { newTypedKey } from './typedKey.js';
 
 // Want to read, the list every reader has (WANT_LIST): books coming into
 // it from another site, going out of it as they're added or an import's
@@ -69,7 +74,7 @@ export async function wantAll(
       );
       if (!known)
         listed.push({
-          workKey: `${TYPED}${new ObjectId().toHexString()}`,
+          workKey: newTypedKey(),
           title: entry.title,
           authors: entry.authors,
           ...(entry.isbn && { isbn: entry.isbn }),
@@ -97,13 +102,6 @@ export async function unwantImport(userId: ObjectId, importId: string) {
       sum + (list.works ?? []).filter((w) => w.importId === importId).length,
     0,
   );
-  if (count)
-    await lists().updateOne(
-      { _id: userId },
-      {
-        $pull: { 'lists.$[].works': { importId } },
-        $set: { updatedAt: new Date() },
-      },
-    );
+  if (count) await pullFromAllLists(userId, { importId });
   return count;
 }

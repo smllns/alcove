@@ -1,6 +1,5 @@
-import { useState } from 'react';
 import { easeChange } from '@/shared/lib/easeChange';
-import { readOwn, storeOwn } from '@/shared/lib/storage';
+import { useOwnChoice } from '@/shared/lib/useOwnChoice';
 
 // The ways to look at the places: each home drawn as a house, or its rooms
 // as plain cards
@@ -11,13 +10,13 @@ const KEY = 'alcove.places-view';
 // The chosen one, remembered in this browser; another chosen comes in over
 // the one before
 export function usePlacesLook() {
-  const [view, setView] = useState<PlacesLook>(() =>
-    readOwn(KEY) === 'cards' ? 'cards' : 'house',
+  const [view, setView] = useOwnChoice<PlacesLook>(
+    KEY,
+    ['house', 'cards'],
+    'house',
   );
   const choose = (next: PlacesLook) => {
-    if (next === view) return;
-    storeOwn(KEY, next);
-    easeChange(() => setView(next), 'swap');
+    if (next !== view) easeChange(() => setView(next), 'swap');
   };
   return [view, choose] as const;
 }

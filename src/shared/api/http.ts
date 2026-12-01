@@ -67,6 +67,14 @@ export async function request<T>(
   return (await res.json()) as T;
 }
 
+// For answers that wrap what's wanted in one field, e.g. { user }: that
+// field alone
+export const requestField = async <T>(
+  path: string,
+  key: string,
+  options: RequestOptions = {},
+) => (await request<Record<string, T>>(path, options))[key];
+
 // For answers that are a file rather than JSON, e.g. a picture
 export const requestBlob = async (path: string, options: RequestOptions = {}) =>
   (await send(path, options)).blob();

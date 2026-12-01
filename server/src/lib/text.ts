@@ -8,7 +8,18 @@ export const unaccented = (text: string) =>
 export const escapedForRegex = (text: string) =>
   text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-// A name with its spaces tidied: none at the ends, one between words
+// A filter matching text with `text` anywhere in it, but for capitals
+export const containing = (text: string) => ({
+  $regex: escapedForRegex(text),
+  $options: 'i',
+});
+
+// A filter matching text that's `text` and nothing more, but for capitals
+export const exactly = (text: string) => ({
+  $regex: `^${escapedForRegex(text)}$`,
+  $options: 'i',
+});
+
 // Text set safely into a page or its tags (HTML, XML): nothing in it read
 // as markup
 export const escapedForHtml = (text: string) =>
@@ -18,11 +29,15 @@ export const escapedForHtml = (text: string) =>
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 
+// A name with its spaces tidied: none at the ends, one between words
 export const tidyName = (name: string) => name.trim().replace(/\s+/g, ' ');
 
 // Two names the same but for capitals: "Summer reads", "summer Reads"
 export const sameButCase = (a: string, b: string) =>
   a.localeCompare(b, 'en', { sensitivity: 'accent' }) === 0;
+
+// Whether any of `text` is written in Cyrillic
+export const hasCyrillic = (text: string) => /\p{Script=Cyrillic}/u.test(text);
 
 // Cyrillic in Latin letters (lower case), so a name written either way can
 // be compared: "куприн" is kuprin. Mirrors src/shared/lib/spelling.ts.

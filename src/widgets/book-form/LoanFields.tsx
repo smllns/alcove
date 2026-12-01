@@ -3,7 +3,7 @@ import { Choices } from '@/shared/ui/Choices';
 import { Collapse } from '@/shared/ui/Collapse';
 import { DateField } from '@/shared/ui/DateField';
 import { TextField } from '@/shared/ui/TextField';
-import type { DraftForm } from './BookForm';
+import type { DraftForm } from './draft';
 import { startOfSpan } from './dayRange';
 
 const statuses: { value: CopyStatus; label: string }[] = [

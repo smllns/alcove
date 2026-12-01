@@ -1,6 +1,7 @@
+import { uniqueBy } from '../lib/collections.js';
 import { titleKey } from '../lib/text.js';
 import { cached } from './cache.js';
-import { entities, linked, wikidata, type Entity } from './wikidata.js';
+import { entities, linked, namesOf, wikidata } from './wikidata.js';
 import type { Languages } from './wikipedia.js';
 
 // A book's titles in every language it's known in, and who wrote it, from
@@ -16,12 +17,6 @@ import type { Languages } from './wikipedia.js';
 // How many items called that are looked at
 const LOOKED = 7;
 const PROPS = 'labels|aliases|claims';
-
-// Every title an item has, in every language, aliases too
-const titlesOf = ({ labels = {}, aliases = {} }: Entity) =>
-  [...Object.values(labels), ...Object.values(aliases)]
-    .flat()
-    .map((each) => each.value);
 
 async function search(title: string, language: string) {
   const found = await wikidata<{ search?: { id: string }[] }>({
@@ -40,10 +35,7 @@ async function search(title: string, language: string) {
 // bring it up
 async function bookItem(titles: string[], languages: Languages) {
   const wanted = new Set(titles.map(titleKey));
-  const asked = titles.filter(
-    (title, i) =>
-      titles.findIndex((other) => titleKey(other) === titleKey(title)) === i,
-  );
+  const asked = uniqueBy(titles, titleKey);
   const langs = [
     ...new Set(
       [languages.original, languages.read, 'en'].filter(
@@ -65,7 +57,7 @@ async function bookItem(titles: string[], languages: Languages) {
             entity &&
             // Written by someone (P50), or an edition of what is (P629)
             (linked(entity, 'P50') || linked(entity, 'P629')) &&
-            titlesOf(entity).some((each) => wanted.has(titleKey(each))),
+            namesOf(entity).some((each) => wanted.has(titleKey(each))),
         );
       if (!book) continue;
       const of = !linked(book, 'P50') && linked(book, 'P629');
@@ -83,7 +75,7 @@ const theBook = (titles: string[], languages: Languages) =>
     async () => {
       const book = await bookItem(titles, languages);
       return {
-        titles: book ? [...new Set(titlesOf(book))] : [],
+        titles: book ? [...new Set(namesOf(book))] : [],
         writer: book ? linked(book, 'P50') : undefined,
       };
     },

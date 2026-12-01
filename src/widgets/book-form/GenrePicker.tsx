@@ -1,7 +1,5 @@
-import { cn } from '@/shared/lib/cn';
 import { AddOwnPill } from '@/shared/ui/AddOwnPill';
-import { choiceClass } from '@/shared/ui/buttonStyles';
-import { labelClass } from '@/shared/ui/fieldStyles';
+import { TogglePills } from '@/shared/ui/TogglePills';
 import { useOwnGenres } from './ownNames';
 
 // The usual shelves of a bookshop, to pick from with a tap. The server
@@ -69,28 +67,16 @@ export function GenrePicker({
   };
 
   return (
-    <fieldset>
-      <legend className={cn('mb-3', labelClass)}>Genres</legend>
-      <div className='flex flex-wrap items-center gap-2'>
-        {shown.map((genre) => {
-          const on = chosen.has(genre.toLowerCase());
-          return (
-            <button
-              key={genre}
-              type='button'
-              aria-pressed={on}
-              onClick={() => toggle(genre)}
-              disabled={!on && full}
-              className={cn(
-                choiceClass(on),
-                'py-1.5 disabled:cursor-default disabled:opacity-40',
-              )}
-            >
-              {genre}
-            </button>
-          );
-        })}
-        {!full && (
+    <TogglePills
+      legend='Genres'
+      pills={shown.map((genre) => {
+        const on = chosen.has(genre.toLowerCase());
+        return { key: genre, label: genre, on, disabled: !on && full };
+      })}
+      onToggle={toggle}
+      pillClassName='py-1.5 disabled:cursor-default disabled:opacity-40'
+      last={
+        !full && (
           <AddOwnPill
             onAdd={addOwn}
             placeholder='Your own, then Enter'
@@ -101,8 +87,8 @@ export function GenrePicker({
           >
             Your own
           </AddOwnPill>
-        )}
-      </div>
-    </fieldset>
+        )
+      }
+    />
   );
 }

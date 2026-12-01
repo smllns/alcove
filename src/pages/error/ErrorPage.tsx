@@ -4,7 +4,7 @@ import { paths } from '@/shared/config/paths';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
 import { Button } from '@/shared/ui/Button';
 import { ButtonLink } from '@/shared/ui/ButtonLink';
-import { Eyebrow, PageTitle } from '@/shared/ui/PageHeading';
+import { MessagePage } from '@/shared/ui/MessagePage';
 import { SiteHeader } from '@/shared/ui/SiteHeader';
 
 // What's shown when something on a page breaks, in place of a blank
@@ -15,23 +15,16 @@ export function ErrorPage() {
   usePageTitle('Something went wrong');
   useEffect(() => console.error(error), [error]);
   return (
-    <main className='bg-paper flex min-h-screen flex-col text-ink'>
-      <SiteHeader home={paths.library} />
-      <section className='flex flex-1 flex-col items-center justify-center px-6 pb-24 text-center'>
-        <Eyebrow rise={0}>Something went wrong</Eyebrow>
-        <PageTitle rise={120} className='mt-5'>
-          A page came loose from its binding.
-        </PageTitle>
-        <div
-          className='mt-10 flex animate-rise flex-wrap justify-center gap-3'
-          style={{ animationDelay: '240ms' }}
-        >
-          <Button onClick={() => window.location.reload()}>Try again</Button>
-          <ButtonLink to={paths.library} variant='pill'>
-            Back to your books
-          </ButtonLink>
-        </div>
-      </section>
-    </main>
+    <MessagePage
+      header={<SiteHeader home={paths.library} />}
+      eyebrow='Something went wrong'
+      title='A page came loose from its binding.'
+      className='mt-10 flex flex-wrap justify-center gap-3'
+    >
+      <Button onClick={() => window.location.reload()}>Try again</Button>
+      <ButtonLink to={paths.library} variant='pill'>
+        Back to your books
+      </ButtonLink>
+    </MessagePage>
   );
 }

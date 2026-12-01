@@ -15,3 +15,11 @@ export async function fromWikimedia<T>(url: string): Promise<T> {
   if (!res.ok) throw new Error(`Wikimedia answered ${res.status}`);
   return res.json() as Promise<T>;
 }
+
+// Asking the API of the Wikimedia site at `base` ("https://en.wikiquote.org")
+export const mediaWiki = <T>(base: string, params: Record<string, string>) =>
+  fromWikimedia<T>(`${base}/w/api.php?${new URLSearchParams(params)}`);
+
+// A page's title as its address has it: "Annie Ernaux" is Annie_Ernaux
+export const pageTitle = (title: string) =>
+  encodeURIComponent(title.replace(/ /g, '_'));

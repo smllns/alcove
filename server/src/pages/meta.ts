@@ -1,10 +1,10 @@
-import { users } from '../db.js';
 import { GUEST } from '../auth/middleware.js';
-import { cached } from '../lookup/cache.js';
+import { BOOK, BOOK_KEY } from '../books/shelvedWork.js';
 import { WORK_KEY } from '../lookup/openLibrary.js';
-import { workSummary } from '../lookup/work.js';
+import { cachedWorkSummary } from '../lookup/work.js';
 import { readerBook } from '../users/readerBook.js';
 import { readerPage } from '../users/profile.js';
+import { calledBy, readerByUsername } from '../users/repository.js';
 
 // What a page says of itself to whatever reads it as it comes, before any
 // script runs (a messenger making a link's card, a search engine): its
@@ -12,21 +12,16 @@ import { readerPage } from '../users/profile.js';
 // look at, and only what a guest may see there.
 export type Meta = { title: string; description: string; image?: string };
 
-const USERNAME = /^[a-z0-9_]{3,20}$/;
-// One of a reader's own books the catalogue doesn't know
-const READERS_OWN = /^book-([0-9a-f]{24})$/;
-
 const byline = (authors: string[]) =>
   authors.length ? ` by ${authors.slice(0, 2).join(' and ')}` : '';
 
 // A reader's page, or all their books: who they are, and as much of what
 // they read as they let anyone see
 async function readerMeta(username: string, books: boolean) {
-  if (!USERNAME.test(username)) return null;
-  const owner = await users().findOne({ username });
+  const owner = await readerByUsername(username);
   if (!owner) return null;
   const page = await readerPage(owner, GUEST);
-  const name = page.name || `@${page.username}`;
+  const name = calledBy(page);
   const count = page.counts.books;
   const reading = page.books.filter((book) => book.reading === 'reading');
   const said = [
@@ -48,13 +43,11 @@ async function readerMeta(username: string, books: boolean) {
 
 // A book: from the catalogue, or a reader's own the catalogue doesn't know
 async function workMeta(workKey: string): Promise<Meta | null> {
-  const own = READERS_OWN.exec(workKey);
-  const work = own
-    ? await readerBook(own[1], GUEST)
+  // One of a reader's own books the catalogue doesn't know, by its id
+  const work = BOOK_KEY.test(workKey)
+    ? await readerBook(workKey.slice(BOOK.length), GUEST)
     : WORK_KEY.test(workKey)
-      ? await cached(`worksummary5:${workKey}`, 7, () =>
-          workSummary(workKey),
-        ).catch(() => null)
+      ? await cachedWorkSummary(workKey).catch(() => null)
       : null;
   if (!work) return null;
   return {

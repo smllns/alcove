@@ -1,6 +1,5 @@
 import { useRef, useState, type SubmitEvent } from 'react';
-import { useAddBook, useUpdateBook } from '@/entities/book/queries';
-import type { Book, CatalogueEdition, WantedBook } from '@/entities/book/types';
+import type { Book, CatalogueEdition } from '@/entities/book/types';
 import { softSwitch } from '@/shared/lib/softSwitch';
 import { useForm } from '@/shared/lib/useForm';
 import { BookStep } from './BookStep';
@@ -10,7 +9,6 @@ import {
   coverChoices,
   extrasForEdition,
   keptEdition,
-  savedExtras,
   withEdition,
 } from './catalogue';
 import {
@@ -19,15 +17,13 @@ import {
   type DraftExtras,
   type DraftFields,
 } from './draft';
-import { emptyLists, tidyLists, type DraftLists } from './entries';
+import { emptyLists, type DraftLists } from './entries';
 import { FormButtons } from './FormButtons';
 import { FormNotice } from './FormNotice';
 import { StepHeading, type Step } from './StepHeading';
+import { useBookSave, type WantedSave } from './useBookSave';
 import { useErrorStep } from './useErrorStep';
 import { useStepScroll } from './useStepScroll';
-import { toBookInput, wantedOf } from './toBookInput';
-
-export type DraftForm = ReturnType<typeof useForm<DraftFields>>;
 
 type BookFormProps = {
   // Prefilled from the catalogue, or from the book being changed
@@ -52,12 +48,6 @@ type BookFormProps = {
   wanted?: WantedSave;
 };
 
-// A book kept without a copy: how it's saved, and what saving is called
-export type WantedSave = {
-  save: (book: WantedBook) => Promise<unknown>;
-  label: string;
-};
-
 // A book in two steps: the book itself, prefilled from the catalogue and
 // editable, then the reader's own copy of it. Adding goes through them in
 // turn; changing a book on the shelves can save from either. A book only
@@ -75,49 +65,24 @@ export function BookForm({
   typed,
   wanted,
 }: BookFormProps) {
-  const addBook = useAddBook();
-  const updateBook = useUpdateBook();
   const [step, setStep] = useState<Step>(startStep);
   const [extras, setExtras] = useState(initialExtras);
   const [entries, setEntries] = useState<DraftLists>(initialEntries);
 
   // Set once the reader says yes, it's a second copy of a book they have
   const anotherCopy = useRef(secondCopy);
-  const form = useForm<DraftFields>(
-    { ...emptyFields, ...fields },
-    async (values) => {
-      const tidied = tidyLists(entries);
-      setEntries(tidied);
-      const input = toBookInput(
-        values,
-        savedExtras(editions, extras, values),
-        tidied,
-      );
-      if (wanted) {
-        await wanted.save(wantedOf(input));
-      } else if (editing) {
-        await updateBook.mutateAsync({
-          id: editing.id,
-          // Free text from before places existed, which the form no
-          // longer shows, so isn't lost
-          input: {
-            ...input,
-            copy: input.copy && {
-              ...input.copy,
-              location: editing.copy?.location,
-            },
-          },
-        });
-      } else {
-        await addBook.mutateAsync({
-          ...input,
-          anotherCopy: anotherCopy.current,
-          typed,
-        });
-      }
-      onSaved();
-    },
-  );
+  const { save, addError } = useBookSave({
+    editions,
+    extras,
+    entries,
+    setEntries,
+    editing,
+    typed,
+    wanted,
+    anotherCopy,
+    onSaved,
+  });
+  const form = useForm<DraftFields>({ ...emptyFields, ...fields }, save);
 
   const {
     heading: stepHeading,
@@ -160,11 +125,7 @@ export function BookForm({
   const saving = form.status === 'saving' || form.status === 'saved';
   const footer = (
     <>
-      <FormNotice
-        form={form}
-        error={addBook.error}
-        onAnotherCopy={addAnotherCopy}
-      />
+      <FormNotice form={form} error={addError} onAnotherCopy={addAnotherCopy} />
       <FormButtons
         step={step}
         onStep={switchFromBelow}

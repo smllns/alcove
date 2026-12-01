@@ -2,6 +2,7 @@ import { readableTitle } from '../lib/romanized.js';
 import { HttpError } from '../lib/errors.js';
 import { contact, HEADERS } from './agent.js';
 import { throttle } from './throttle.js';
+import { cleanIsbn, looksLikeIsbn } from './isbn.js';
 
 // Open Library (openlibrary.org): an open catalogue of books from the
 // Internet Archive. No key needed. They ask for a User-Agent naming the app
@@ -84,26 +85,6 @@ export const yearOf = (date: string | undefined) => {
 export const WORK_KEY = /^OL\d+W$/;
 export const EDITION_KEY = /^OL\d+M$/;
 export const AUTHOR_KEY = /^OL\d+A$/;
-
-// Digits only, keeping a final X (ISBN-10 check digit)
-export const cleanIsbn = (value: string) =>
-  value.replace(/[^\dXx]/g, '').toUpperCase();
-export const looksLikeIsbn = (value: string) =>
-  /^(\d{9}[\dX]|\d{13})$/.test(cleanIsbn(value));
-
-// An ISBN as one key for a printing: ISBN-13, an ISBN-10 turned into one;
-// null for anything that isn't an ISBN
-export function isbn13(isbn: string | undefined) {
-  if (!isbn || !looksLikeIsbn(isbn)) return null;
-  const clean = cleanIsbn(isbn);
-  if (clean.length === 13) return clean;
-  const body = `978${clean.slice(0, 9)}`;
-  const sum = [...body].reduce(
-    (total, figure, i) => total + Number(figure) * (i % 2 ? 3 : 1),
-    0,
-  );
-  return body + ((10 - (sum % 10)) % 10);
-}
 
 export type SearchDoc = {
   key: string;

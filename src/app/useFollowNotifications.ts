@@ -3,7 +3,7 @@ import { useTransitionNavigate } from '@/shared/lib/useTransitionNavigate';
 
 // A notification tapped while alcove is open (public/sw.js): the page it
 // tells of opened here, as a link to it would open it
-export function FollowNotifications() {
+export function useFollowNotifications() {
   const navigate = useTransitionNavigate();
   useEffect(() => {
     if (!('serviceWorker' in navigator)) return;
@@ -15,5 +15,4 @@ export function FollowNotifications() {
     return () =>
       navigator.serviceWorker.removeEventListener('message', onMessage);
   }, [navigate]);
-  return null;
 }

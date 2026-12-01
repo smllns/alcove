@@ -2,9 +2,10 @@ import {
   searchDocs,
   SEARCH_FIELDS,
   toWork,
-  type SearchDoc,
   type WorkResult,
 } from './openLibrary.js';
+import { uniqueBy } from '../lib/collections.js';
+import { ownBook, theirOwn, type Found } from './authorship.js';
 import { firstAuthor, workDoc } from './workDoc.js';
 
 // Books to read next, from Open Library: other books by the same author,
@@ -12,12 +13,6 @@ import { firstAuthor, workDoc } from './workDoc.js';
 // anyone, so the themes are picked with care and the books found ranked by
 // how many of them they share, then by how much they're read. A failure
 // fails it all, rather than leaving half an answer kept for days.
-
-type Found = SearchDoc & {
-  author_key?: string[];
-  subject?: string[];
-  language?: string[];
-};
 
 // Subjects that say nothing of what a book is about: the kind of book,
 // lists and prizes, made-up places and people, or the catalogue's own
@@ -39,8 +34,6 @@ const plain = (s: string) =>
     .replace(/[^a-z ]/g, '')
     .trim();
 
-// Books by more than a few people are anthologies, not the author's own
-export const ownBook = (doc: SearchDoc) => (doc.author_name?.length ?? 0) <= 3;
 // Readable here: with an English edition. A translation the catalogue
 // keeps as a work of its own ("Un lloc per a en Mungo") has none.
 const inEnglish = (doc: Found) => !doc.language || doc.language.includes('eng');
@@ -58,26 +51,17 @@ async function byAuthor(workKey: string, author: string, title: string) {
     limit: String(SHOWN * 2),
     fields: FIELDS,
   });
-  const seen = new Set([plain(title)]);
-  return (
-    docs
-      // Their own: they come first among its authors (not a box set's
-      // last), and alone, unless it's been printed more than once (a
-      // translation kept as a work of its own names its translator too)
-      .filter(
-        (doc) =>
-          doc.key !== `/works/${workKey}` &&
-          doc.author_key?.[0] === author &&
-          (doc.author_key.length === 1 || (doc.edition_count ?? 1) > 1) &&
-          ownBook(doc) &&
-          inEnglish(doc),
-      )
-      .filter(
-        (doc) => !seen.has(plain(doc.title)) && seen.add(plain(doc.title)),
-      )
-      .slice(0, SHOWN)
-      .map(toWork)
+  // Their own (theirOwn), readable here, and not this one nor its doubles
+  const theirs = docs.filter(
+    (doc) =>
+      doc.key !== `/works/${workKey}` &&
+      theirOwn(doc, author) &&
+      inEnglish(doc) &&
+      plain(doc.title) !== plain(title),
   );
+  return uniqueBy(theirs, (doc) => plain(doc.title))
+    .slice(0, SHOWN)
+    .map(toWork);
 }
 
 // Other authors' books on the same themes: those sharing the most of
@@ -123,14 +107,10 @@ async function alike(workKey: string, author: string, subjects: string[]) {
   // Sharing one theme is chance; two or more, a likeness
   const score = ({ shared, rank }: { shared: number; rank: number }) =>
     shared + (CANDIDATES - rank) / (CANDIDATES / 2);
-  const authors = new Set<string>();
-  return [...found.values()]
+  const ranked = [...found.values()]
     .filter((f) => f.shared >= 2)
-    .sort((a, b) => score(b) - score(a))
-    .filter(({ doc }) => {
-      const by = doc.author_key?.[0] ?? doc.key;
-      return !authors.has(by) && Boolean(authors.add(by));
-    })
+    .sort((a, b) => score(b) - score(a));
+  return uniqueBy(ranked, ({ doc }) => doc.author_key?.[0] ?? doc.key)
     .slice(0, SHOWN)
     .map(({ doc }) => toWork(doc));
 }

@@ -146,12 +146,7 @@ export function CatalogueSearch({
                     work={work}
                     // An ISBN search's exact printing belongs to its top result
                     onPick={() =>
-                      onPick(
-                        work,
-                        i === 0
-                          ? (search.data?.isbnEdition ?? undefined)
-                          : undefined,
-                      )
+                      onPick(work, i === 0 ? (edition ?? undefined) : undefined)
                     }
                   />
                 </li>

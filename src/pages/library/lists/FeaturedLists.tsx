@@ -4,10 +4,9 @@ import {
   useFeaturedLists,
 } from '@/entities/book/catalogueListQueries';
 import type { Book, FeaturedList } from '@/entities/book/types';
-import { cn } from '@/shared/lib/cn';
 import { paths } from '@/shared/config/paths';
 import { labelClass } from '@/shared/ui/fieldStyles';
-import { ListStack, stackClass, stacksClass } from '@/widgets/list-pile';
+import { ListStack, StackPlace, stacksClass } from '@/widgets/list-pile';
 
 // Under the reader's own lists, those every reader sees, from Open
 // Library: what's read most this week, and the classics. Each pile comes
@@ -28,13 +27,9 @@ export function FeaturedLists({
       <h2 className={labelClass}>From Open Library</h2>
       <ul className={stacksClass}>
         {lists.map((list, i) => (
-          <li
-            key={list.id}
-            className={cn('animate-rise', stackClass)}
-            style={{ animationDelay: `${Math.min(i, 10) * 50}ms` }}
-          >
+          <StackPlace key={list.id} index={i}>
             <FeaturedStack list={list} number={after + i + 1} owned={owned} />
-          </li>
+          </StackPlace>
         ))}
       </ul>
     </section>

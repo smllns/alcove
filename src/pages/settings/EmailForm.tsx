@@ -1,6 +1,7 @@
 import { updateEmail } from '@/entities/user/api';
 import type { User } from '@/entities/user/types';
-import { useAuth } from '@/features/auth';
+import { useAuth } from '@/entities/user/useAuth';
+import { emailField } from '@/entities/user/accountFields';
 import { useForm } from '@/shared/lib/useForm';
 import { Collapse } from '@/shared/ui/Collapse';
 import { FormError } from '@/shared/ui/FormError';
@@ -20,15 +21,7 @@ export function EmailForm({ user }: { user: User }) {
 
   return (
     <form onSubmit={form.onSubmit} noValidate className='flex flex-col'>
-      <TextField
-        label='Email'
-        type='email'
-        autoComplete='email'
-        inputMode='email'
-        required
-        labelHidden
-        {...form.field('email')}
-      />
+      <TextField {...emailField} labelHidden {...form.field('email')} />
       {/* Asked for only once there's something to confirm */}
       <Collapse open={changed}>
         <PasswordField

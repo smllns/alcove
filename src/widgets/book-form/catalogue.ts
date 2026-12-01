@@ -5,23 +5,26 @@ import type {
 } from '@/entities/book/types';
 import {
   emptyFields,
-  withLanguage,
   type DraftExtras,
   type DraftFields,
-  fieldText,
+  fieldText as text,
 } from './draft';
+import { withLanguage } from './draftLanguage';
 
 // Turning what the catalogue knows into a draft of the form
 
-const text = fieldText;
+// What one printing says of itself, whether the catalogue's edition or
+// one alcove knows (OurEdition)
+type Printing = Pick<
+  CatalogueEdition,
+  'isbn' | 'publisher' | 'publishedYear' | 'pages' | 'format' | 'language'
+>;
 
 // The fields that belong to one printing, for switching editions. With
 // none chosen they empty, all but the language, which the reader may have
 // set themselves.
 // An edition that doesn't say its language leaves the one chosen.
-const editionFields = (
-  edition: CatalogueEdition | null,
-): Partial<DraftFields> =>
+const editionFields = (edition: Printing | null): Partial<DraftFields> =>
   edition
     ? {
         isbn: text(edition.isbn),
@@ -72,7 +75,7 @@ export const savedExtras = (
 // details, and its language carrying the original along
 export function withEdition(
   fields: DraftFields,
-  edition: CatalogueEdition | null,
+  edition: Printing | null,
 ): DraftFields {
   const { language, ...rest } = editionFields(edition);
   const next = { ...fields, ...rest };

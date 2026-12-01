@@ -1,17 +1,15 @@
 import { useState, type ReactNode } from 'react';
-import type { Book } from '@/entities/book/types';
+import { FEW, type Tally } from '@/entities/book/tallies';
 import { cn } from '@/shared/lib/cn';
 import { counted } from '@/shared/lib/plural';
 import { Collapse } from '@/shared/ui/Collapse';
 import { MoreToggle } from '@/shared/ui/MoreToggle';
-import { HoverBooks } from '@/widgets/book-cards';
-import { LedgerColumns, LedgerNames } from './LedgerNames';
 import type { GroupPage } from '@/widgets/book-cards';
-import { FEW, type Tally } from '@/entities/book/tallies';
+import { LedgerColumns, LedgerNames } from './LedgerNames';
 
 // Names and their numbers, one under another, dotted across from one to
 // the other as in a book's contents
-export function Ledger({
+function Ledger({
   children,
   className,
 }: {
@@ -95,59 +93,5 @@ export function LedgerWithMore<T extends Tally>({
         {all ? `Show top ${shown}` : `Show all ${counted(items.length, noun)}`}
       </MoreToggle>
     </div>
-  );
-}
-
-// One line of it: `after` the number, a small drawing of what's counted;
-// `fine`, smaller and closer, for the lines opened out. Given its
-// `books`, they open as a month's do (HoverBooks): pointed at, in a card
-// over the line; tapped, in a drawer (`onOpen`); its own `page`, if it
-// has one, a click away.
-export function LedgerRow({
-  name,
-  value,
-  after,
-  fine = false,
-  books,
-  hover = false,
-  onOpen,
-  page,
-}: {
-  name: string;
-  value: ReactNode;
-  after?: ReactNode;
-  fine?: boolean;
-  books?: Book[];
-  hover?: boolean;
-  onOpen?: () => void;
-  page?: GroupPage;
-}) {
-  const text = fine ? 'text-sm text-ink-soft' : 'text-lg';
-  const line = (
-    <span
-      className={cn(
-        'flex items-baseline gap-2 text-left',
-        fine ? 'py-[3px]' : 'py-2',
-      )}
-    >
-      <span className={cn('min-w-0 truncate font-serif', text)}>{name}</span>
-      <span aria-hidden className='stats-dots' />
-      <span className={cn('shrink-0 font-serif', text)}>{value}</span>
-      {after}
-    </span>
-  );
-  if (!books) return <li>{line}</li>;
-  return (
-    <li>
-      <HoverBooks
-        heading={name}
-        books={books}
-        hover={hover}
-        onOpen={() => onOpen?.()}
-        page={page}
-      >
-        {line}
-      </HoverBooks>
-    </li>
   );
 }

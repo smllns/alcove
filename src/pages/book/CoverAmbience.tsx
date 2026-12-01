@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import {
-  clothFor,
   coverSeen,
   sizedCover,
   type CoverSize,
 } from '@/entities/book/coverImage';
 import type { Book } from '@/entities/book/types';
 import { useCoverPicture } from '@/entities/book/useCoverPicture';
+import { clothFor } from '@/shared/lib/cloth';
 import { cn } from '@/shared/lib/cn';
 import { useLightDrift } from './useLightDrift';
 

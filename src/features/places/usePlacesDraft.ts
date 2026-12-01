@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useSavePlaces } from '@/entities/place/queries';
 import type { Home } from '@/entities/place/types';
 import { ApiError } from '@/shared/api/http';
-import { COLLAPSE_MS } from '@/shared/ui/Collapse';
+import { afterCollapse } from '@/shared/lib/collapseTiming';
 import {
   addChild,
   blank,
@@ -74,7 +74,7 @@ export function usePlacesDraft({
     // no longer point at the right rows
     remove: (path, id) => {
       edit((d) => updateAt(d, path, (node) => ({ ...node, leaving: true })));
-      window.setTimeout(() => setDraft((d) => removeId(d, id)), COLLAPSE_MS);
+      afterCollapse(() => setDraft((d) => removeId(d, id)));
       setErrors({});
     },
   };

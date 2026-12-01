@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router';
-import { useAuth } from './useAuth';
+import { useAuth } from '@/entities/user/useAuth';
 import { paths } from '@/shared/config/paths';
 
 // Route wrappers. While the session check is in flight they render nothing,

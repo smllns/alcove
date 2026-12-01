@@ -13,3 +13,9 @@ export function letGo(star: HTMLElement) {
     window.setTimeout(() => star.removeAttribute('data-leaving'), SETTLING),
   );
 }
+
+// The star whose book `target` is on, if it's on one's body
+export const starAt = (target: Element) =>
+  target
+    .closest<HTMLElement>('.star-body')
+    ?.closest<HTMLElement>('[data-star]');

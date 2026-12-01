@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { risingCover } from '@/entities/book/coverImage';
-import type { AddBookState, Book, CatalogueWork } from '@/entities/book/types';
+import { bookOrWorkLink } from '@/entities/book/catalogueBook';
+import type { Book, CatalogueWork } from '@/entities/book/types';
 import { BookCover } from '@/entities/book/ui/BookCover';
-import { paths } from '@/shared/config/paths';
 import { cn } from '@/shared/lib/cn';
 import { MoreToggle } from '@/shared/ui/MoreToggle';
 import { TransitionLink } from '@/shared/ui/TransitionLink';
@@ -125,8 +125,7 @@ export function WorkGrid({
                 }}
               >
                 <TransitionLink
-                  to={mine ? paths.book(mine) : paths.work(work.workKey)}
-                  state={mine ? undefined : ({ work } satisfies AddBookState)}
+                  {...bookOrWorkLink(mine, work)}
                   className='group block'
                 >
                   {cover}

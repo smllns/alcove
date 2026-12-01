@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { NotebookPen } from 'lucide-react';
 import type { CopyDetails } from '@/entities/book/types';
 import { Button } from '@/shared/ui/Button';
@@ -25,11 +25,8 @@ export function ReadVerdict({
     if (review !== copy.review) change({ review });
   };
   // Kept too as the sheet's closed with the page still being written on
-  const latest = useRef(keep);
-  useEffect(() => {
-    latest.current = keep;
-  });
-  useEffect(() => () => latest.current(), []);
+  const keepLatest = useEffectEvent(keep);
+  useEffect(() => () => keepLatest(), []);
   // Asked for, the page takes the cursor as soon as it's in reach (it's
   // out of reach while folded away)
   const page = useRef<HTMLTextAreaElement>(null);

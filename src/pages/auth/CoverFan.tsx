@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
-import { gsap } from 'gsap';
-import { showcaseBooks } from '@/entities/book/showcase';
+import { gsap } from '@/shared/lib/gsap';
+import { showcaseBooks } from '@/features/book-scene';
 import { prefersReducedMotion } from '@/shared/lib/motion';
 import type { AuthMode } from './authCopy';
 import './coverFan.css';

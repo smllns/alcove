@@ -10,7 +10,7 @@ import { feedOf } from './feed.js';
 import { heartsOnMine, likeReview } from './reviewLikes.js';
 import { readersReviews } from './reviews.js';
 import { sharedBooksBy } from './sharedBooks.js';
-import { searchReaders } from './repository.js';
+import { readerByUsername, searchReaders } from './repository.js';
 
 // Other readers, as far as they can be seen: found by name, their pages
 // opened, followed and no longer followed; and those asking to follow the
@@ -23,14 +23,9 @@ usersRouter.get('/search', async (req, res) => {
   res.json({ readers: await searchReaders(query, viewerId(req)) });
 });
 
-const USERNAME = /^[a-z0-9_]{3,20}$/;
-
 // The reader a request names, or a 404
 async function named(req: Request) {
-  const username = String(req.params.username ?? '').toLowerCase();
-  const user = USERNAME.test(username)
-    ? await users().findOne({ username })
-    : null;
+  const user = await readerByUsername(String(req.params.username ?? ''));
   if (!user) throw new HttpError(404, 'not_found', 'There’s no such reader.');
   return user;
 }

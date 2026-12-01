@@ -1,7 +1,6 @@
 import type { Book } from '@/entities/book/types';
 import { dayMonth, monthLetters, monthOfYear } from '@/shared/lib/dates';
 import { counted } from '@/shared/lib/plural';
-import { HOVER, useMediaQuery } from '@/shared/lib/useMediaQuery';
 import { BooksDrawer } from './BooksDrawer';
 import { HoverBooks } from './HoverBooks';
 import type { readingYear, Span } from './readingYears';
@@ -33,7 +32,6 @@ export function SpanTimeline({
   found: ReturnType<typeof readingYear>;
   year: number;
 }) {
-  const hover = useMediaQuery(HOVER);
   const drawer = useBooksDrawer();
   const { laid, months, rows } = found;
   const dates = new Map(laid.map((span) => [span.book.id, datesOf(span)]));
@@ -50,7 +48,7 @@ export function SpanTimeline({
               key={m}
               heading={name}
               books={shown}
-              hover={hover}
+              hover={drawer.hover}
               onOpen={() => drawer.show(name, shown)}
               detail={detail}
             >
@@ -94,7 +92,7 @@ export function SpanTimeline({
           </span>
         ))}
       </div>
-      {!hover && <BooksDrawer {...drawer} detail={detail} />}
+      <BooksDrawer {...drawer} detail={detail} />
     </div>
   );
 }

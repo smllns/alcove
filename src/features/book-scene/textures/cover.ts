@@ -1,4 +1,4 @@
-import type { DemoBook } from '@/entities/book/demo';
+import type { DemoBook } from '../demo';
 import {
   COVER_W,
   SANS,
@@ -8,6 +8,7 @@ import {
   wrapLines,
   type Rand,
 } from './canvas';
+import { drawBarcode } from './barcode';
 import { weather } from './wear';
 
 // Height over width. Books take their proportions from the cover art, so nothing gets cropped.
@@ -15,6 +16,7 @@ export function coverAspect(image: HTMLImageElement | null) {
   return image ? image.height / image.width : 1.5;
 }
 
+// Whether the book is a paperback, which creases where a hardback doesn't
 export type BindingOptions = { paperback: boolean };
 
 // Draws an image like `object-fit: cover`
@@ -30,6 +32,8 @@ function drawCover(
   ctx.drawImage(image, (w - dw) / 2, (h - dh) / 2, dw, dh);
 }
 
+// A cover without art: the title set large in the book's colour and ink,
+// the author at the foot
 function drawTypographicCover(
   ctx: CanvasRenderingContext2D,
   book: DemoBook,
@@ -56,6 +60,7 @@ function drawTypographicCover(
   ctx.globalAlpha = 1;
 }
 
+// The front: its art, or a typographic cover without one, worn as the book is
 export function createFrontCover(
   book: DemoBook,
   image: HTMLImageElement | null,
@@ -73,51 +78,8 @@ export function createFrontCover(
   return toTexture(canvas);
 }
 
-// Simplified EAN-style barcode; reads as a barcode, scans as nothing.
-function drawBarcode(
-  ctx: CanvasRenderingContext2D,
-  isbn: string,
-  x: number,
-  y: number,
-  rand: Rand,
-) {
-  const panelW = 196;
-  const panelH = 118;
-  ctx.fillStyle = '#fbf8f1';
-  ctx.fillRect(x, y, panelW, panelH);
-
-  ctx.fillStyle = '#16140f';
-  ctx.font = `13px ${SANS}`;
-  ctx.textAlign = 'left';
-  ctx.fillText(
-    `ISBN ${isbn.replace(/^(\d{3})(\d)(\d{3})(\d{5})(\d)$/, '$1-$2-$3-$4-$5')}`,
-    x + 14,
-    y + 22,
-  );
-
-  let bx = x + 16;
-  const end = x + panelW - 16;
-  const top = y + 30;
-  const guard = (at: number) => {
-    ctx.fillRect(at, top, 2, 70);
-    ctx.fillRect(at + 4, top, 2, 70);
-  };
-  guard(bx);
-  bx += 9;
-  while (bx < end - 10) {
-    const bar = 1 + Math.floor(rand() * 3);
-    ctx.fillRect(bx, top, bar, 60);
-    bx += bar + 1 + Math.floor(rand() * 3);
-    if (Math.abs(bx - (x + panelW / 2)) < 2) guard(bx);
-  }
-  guard(end - 6);
-
-  ctx.font = `14px ${SANS}`;
-  ctx.letterSpacing = '3px';
-  ctx.fillText(isbn, x + 16, y + panelH - 4);
-  ctx.letterSpacing = '0px';
-}
-
+// The back: the book's colour hazed with its front, genre, title, author,
+// blurb, an imprint mark, price and barcode
 export function createBackCover(
   book: DemoBook,
   image: HTMLImageElement | null,

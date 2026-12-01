@@ -10,7 +10,6 @@ export function BookList({
   columns,
   rise = true,
   faded,
-  opens,
   paging,
 }: {
   books: Book[];
@@ -19,8 +18,6 @@ export function BookList({
   rise?: boolean;
   // Books to fade back, so the others stand out
   faded?: (book: Book) => boolean;
-  // Where a book leads, if not to its page
-  opens?: (book: Book) => string;
   // More to load as the last comes into view, when there's more
   paging?: Paging;
 }) {
@@ -43,11 +40,7 @@ export function BookList({
               faded: faded?.(book),
             })}
           >
-            <BookRow
-              book={book}
-              size={columns ? 'md' : 'lg'}
-              opens={opens?.(book)}
-            />
+            <BookRow book={book} size={columns ? 'md' : 'lg'} />
           </li>
         ))}
       </ul>

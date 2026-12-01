@@ -1,3 +1,4 @@
+import { levelNames } from '@/entities/place/names';
 import type { Home } from '@/entities/place/types';
 
 // The editor's working copy of the tree. Every level has the same shape
@@ -11,10 +12,10 @@ export type EditNode = {
 };
 
 export const levels = [
-  { label: 'Home', add: 'a home', placeholder: 'Flat in Berlin' },
-  { label: 'Room', add: 'a room', placeholder: 'Living room' },
-  { label: 'Bookcase', add: 'a bookcase', placeholder: 'Tall bookcase' },
-  { label: 'Shelf', add: 'a shelf', placeholder: '1' },
+  { label: levelNames.home, add: 'a home', placeholder: 'Flat in Berlin' },
+  { label: levelNames.room, add: 'a room', placeholder: 'Living room' },
+  { label: levelNames.unit, add: 'a bookcase', placeholder: 'Tall bookcase' },
+  { label: levelNames.shelf, add: 'a shelf', placeholder: '1' },
 ] as const;
 
 // What each level's children are called on the server

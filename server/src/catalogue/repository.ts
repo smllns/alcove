@@ -1,7 +1,8 @@
 import type { AnyBulkWriteOperation } from 'mongodb';
 import { editions, type CatalogueEditionDoc } from '../db.js';
 import type { BookInput } from '../books/schemas.js';
-import { isbn13, type WorkResult } from '../lookup/openLibrary.js';
+import type { WorkResult } from '../lookup/openLibrary.js';
+import { isbn13 } from '../lookup/isbn.js';
 
 // alcove's own catalogue of printings (CatalogueEditionDoc), filled as
 // books are added, brought over and looked up, and asked where Open
@@ -18,7 +19,7 @@ export type EditionDetails = Partial<
 
 // A book a reader adds, as the catalogue takes it: only what's printed in
 // it, its cover only if it's Open Library's (a photo is the reader's own)
-export const detailsOf = (book: BookInput): EditionDetails => ({
+const detailsOf = (book: BookInput): EditionDetails => ({
   isbn: book.isbn,
   title: book.title,
   subtitle: book.subtitle,

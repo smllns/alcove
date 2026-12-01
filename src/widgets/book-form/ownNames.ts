@@ -1,7 +1,6 @@
 import { useMemo } from 'react';
 import { searchable } from '@/entities/book/matches';
-import { useBooks } from '@/entities/book/queries';
-import { useShelf } from '@/entities/book/useShelf';
+import { useAllBooks } from '@/entities/book/useShelf';
 import type { Book } from '@/entities/book/types';
 
 // Names the reader gives their books (their writers, their own genres),
@@ -11,7 +10,7 @@ import type { Book } from '@/entities/book/types';
 // How many of their books each name is on, by the ways it's written:
 // one name for any capitals, the first way it was written first
 function useShelfNames(namesOf: (book: Book) => string[] | undefined) {
-  const shelf = useShelf(useBooks(), '', true);
+  const shelf = useAllBooks();
   return useMemo(() => {
     const counts = new Map<string, Map<string, number>>();
     for (const book of shelf.all)

@@ -40,7 +40,7 @@ export const useOwnedWork = (workKey: string, enabled = true) =>
 // comes back with the same
 export const onShelf = (
   client: QueryClient,
-  change: (page: BooksPage) => BooksPage,
+  change: (page: BooksPage, i: number) => BooksPage,
 ) =>
   client.setQueryData<InfiniteData<BooksPage>>(
     bookKeys.shelf,
@@ -57,6 +57,9 @@ export const useBooks = (enabled = true) =>
     initialPageParam: null as string | null,
     getNextPageParam: (last) => last.nextCursor,
   });
+
+// How many books the reader has, once the first page is in
+export const useBookTotal = () => useBooks().data?.pages[0]?.total;
 
 // The books the reader is reading now, all at once however far the shelf
 // has loaded, for the shelves to show first
@@ -100,15 +103,8 @@ export function useAddBook() {
     onSuccess: (book) => {
       const work = book.openLibrary?.work;
       if (work) client.setQueryData(bookKeys.byWork(work), book.id);
-      client.setQueryData<InfiniteData<BooksPage>>(
-        bookKeys.shelf,
-        (data) =>
-          data && {
-            ...data,
-            pages: data.pages.map((page, i) =>
-              i ? page : { ...page, books: [book, ...page.books] },
-            ),
-          },
+      onShelf(client, (page, i) =>
+        i ? page : { ...page, books: [book, ...page.books] },
       );
       recount(client);
       return client.invalidateQueries({ queryKey: bookKeys.all });

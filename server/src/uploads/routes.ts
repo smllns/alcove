@@ -1,11 +1,11 @@
 import { Router } from 'express';
-import { rateLimit } from 'express-rate-limit';
-import { z } from 'zod';
 import { currentUser } from '../auth/middleware.js';
 import { HttpError } from '../lib/errors.js';
+import { uploadLimit } from '../lib/rateLimit.js';
 import { parseBody } from '../lib/validation.js';
 import { imageType } from './imageType.js';
 import { fetchRemoteImage } from './remoteImage.js';
+import { coverSchema, linkSchema } from './schemas.js';
 import {
   discardCover,
   ensureEnabled,
@@ -22,34 +22,7 @@ export const uploadsRouter = Router();
 
 const MAX_BYTES = 2 * 1024 * 1024;
 
-uploadsRouter.use(
-  rateLimit({
-    windowMs: 60 * 1000,
-    limit: 30,
-    standardHeaders: 'draft-8',
-    legacyHeaders: false,
-    handler: (_req, _res, next) =>
-      next(
-        new HttpError(
-          429,
-          'too_many_uploads',
-          'That’s a lot of pictures at once. Give it a minute.',
-        ),
-      ),
-  }),
-);
-
-const coverSchema = z.object({
-  image: z
-    .string()
-    .regex(
-      /^data:image\/(jpeg|png|webp);base64,/,
-      'Upload a JPEG, PNG or WebP picture.',
-    ),
-});
-const linkSchema = z.object({
-  url: z.string().trim().min(1, 'Paste the link here.').max(2000),
-});
+uploadsRouter.use(uploadLimit);
 
 // Lets the page hide the upload button when storage isn't configured
 uploadsRouter.get('/status', (_req, res) => {

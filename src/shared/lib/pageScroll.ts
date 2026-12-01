@@ -1,6 +1,7 @@
 // Each page scrolls in a box of its own (app/PageScroll), never the
 // window. Where the page is scrolled to is read and set here.
 
+import { nextPaint } from './frames';
 import { isTurning } from './pageTurn';
 
 const BOX = '[data-page-scroll]';
@@ -44,9 +45,7 @@ export function remeasurePageScroll() {
   const box = document.querySelector<HTMLElement>(BOX);
   if (!box) return;
   box.style.paddingBottom = '1px';
-  requestAnimationFrame(() =>
-    requestAnimationFrame(() => box.style.removeProperty('padding-bottom')),
-  );
+  void nextPaint().then(() => box.style.removeProperty('padding-bottom'));
 }
 
 // The window put back where it always is, at the top, once a phone's

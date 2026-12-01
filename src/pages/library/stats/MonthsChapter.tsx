@@ -1,10 +1,12 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import type { Book } from '@/entities/book/types';
 import { counted } from '@/shared/lib/plural';
-import { noteClass, sayClass } from './Chapter';
+import { noteClass, sayClass } from './chapterStyles';
+import { CountingNote } from './CountingNote';
 import { byMonth, cameOn, monthsSoFar, yearsOf } from './growth';
 import { MonthShelf } from '@/widgets/book-cards';
 import { monthly } from './sayings';
+import { useChosenYear } from './useChosenYear';
 import { YearSwitch } from './YearSwitch';
 
 // A chapter of months: a shelf of twelve bays, the books that came to the
@@ -21,8 +23,7 @@ export function MonthsChapter({
   more?: ReactNode;
 }) {
   const years = useMemo(() => yearsOf(books, cameOn), [books]);
-  const [chosen, setChosen] = useState<number>();
-  const year = chosen ?? years[0];
+  const [year, setYear] = useChosenYear(years);
   const dated = useMemo(
     () => books.filter((book) => cameOn(book).length).length,
     [books],
@@ -44,14 +45,17 @@ export function MonthsChapter({
         {monthly(months, year, soFar)}
         {more}
       </p>
-      <YearSwitch years={years} year={year} onChange={setChosen} />
+      <YearSwitch years={years} year={year} onChange={setYear} />
       <div className='mt-7'>
         <MonthShelf months={months} soFar={soFar} year={year} />
       </div>
       {dated < books.length && (
         <p className={noteClass}>
-          Counting {dated.toLocaleString('en')} of your{' '}
-          {counted(books.length, 'book')}, those with the day they came to you.
+          <CountingNote
+            dated={dated}
+            of={<>your {counted(books.length, 'book')}</>}
+            those='the day they came to you'
+          />{' '}
           Add when a book came to you in its details to see more here.
         </p>
       )}

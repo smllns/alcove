@@ -1,8 +1,8 @@
 import type { Book } from '@/entities/book/types';
 import { counted } from '@/shared/lib/plural';
 import { TitledSection } from '@/shared/ui/TitledSection';
-import { BookGrid, type CardSize } from '@/widgets/book-grid';
-import { BookList } from './BookList';
+import type { CardSize } from '@/widgets/book-grid';
+import { ShelfBooks } from './ShelfBooks';
 
 // The books the reader is reading now, first on the shelves and apart
 // from the rest: on a sheet of their own, under a heading in the colour
@@ -32,11 +32,14 @@ export function ReadingNowShelf({
           </span>
         }
       >
-        {size ? (
-          <BookGrid books={books} size={size} rise={rise} faded={faded} start />
-        ) : (
-          <BookList books={books} columns={columns} rise={rise} faded={faded} />
-        )}
+        <ShelfBooks
+          books={books}
+          size={size}
+          columns={columns}
+          rise={rise}
+          faded={faded}
+          start
+        />
       </TitledSection>
     </div>
   );
