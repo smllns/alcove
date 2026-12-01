@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 import { gsap } from '@/shared/lib/gsap';
+import { reducedMotionNow } from '@/shared/lib/motion';
 
 // How far apart books moved together go, and come in, one after another,
 // and the most such steps however many there are
@@ -15,7 +16,8 @@ const inTurn = (books: unknown[]) => ({
 // round them glide over to where they now stand (noted where they stood
 // all at once, and found where they stand all at once, so the page is laid
 // out only the once), and those that came in somewhere in this room fade
-// in there, one after another again.
+// in there, one after another again. With motion reduced, they're just
+// put where they're going.
 export function useBookMoves(
   room: RefObject<HTMLElement | null>,
   books: unknown,
@@ -98,6 +100,7 @@ export function useBookMoves(
 
   return {
     move: (ids: string[], apply: () => void) => {
+      if (reducedMotionNow()) return apply();
       const moving = new Set(ids);
       const then = () => {
         // Every other book in the room glides to where it then stands:

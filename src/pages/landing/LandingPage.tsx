@@ -10,6 +10,7 @@ import { Preloader } from './preloader/Preloader';
 import { useLandingIntro } from './useLandingIntro';
 import { paths } from '@/shared/config/paths';
 import { usePageTitle } from '@/shared/lib/usePageTitle';
+import { prefersReducedMotion } from '@/shared/lib/motion';
 
 const covers = showcaseBooks.map((book) => book.cover);
 
@@ -22,10 +23,11 @@ export function LandingPage() {
   const { status } = useAuth();
   const contentRef = useRef<HTMLElement>(null);
   // Remembered at mount: a return visit skips the preloader and the entrance;
-  // the curtain lifting is all the motion it needs
-  const [returning] = useState(() => preloaderPlayed);
-  const [loading, setLoading] = useState(() => !preloaderPlayed);
-  const [revealed, setRevealed] = useState(() => preloaderPlayed);
+  // the curtain lifting is all the motion it needs. So does a visit with
+  // motion reduced, the page simply there from the first.
+  const [returning] = useState(() => preloaderPlayed || prefersReducedMotion);
+  const [loading, setLoading] = useState(() => !returning);
+  const [revealed, setRevealed] = useState(() => returning);
 
   const handleReveal = useCallback(() => setRevealed(true), []);
   const handleDone = useCallback(() => {
