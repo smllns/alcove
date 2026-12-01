@@ -1,4 +1,5 @@
 import { ButtonLink } from '@/shared/ui/ButtonLink';
+import { AlcoveWord } from '@/shared/ui/Logo';
 import { Eyebrow } from '@/shared/ui/PageHeading';
 import './landing.css';
 import { paths } from '@/shared/config/paths';
@@ -19,7 +20,7 @@ export function LandingHero() {
         </Eyebrow>
 
         <h1 className='hero-title font-serif text-[clamp(4rem,12vw,9rem)] leading-[0.9] tracking-[-0.075em]'>
-          alcove
+          <AlcoveWord />
         </h1>
 
         <p className='hero-description mx-auto mt-5 max-w-md text-[0.9375rem] leading-6 text-muted sm:mt-8 sm:text-base sm:leading-7'>

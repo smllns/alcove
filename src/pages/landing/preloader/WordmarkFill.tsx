@@ -121,6 +121,15 @@ export function WordmarkFill({ word, covers, ref }: WordmarkFillProps) {
     fontSize: 200,
     className: 'font-serif tracking-[-0.075em]',
   };
+  // The word, with a little more room after its a and its c, as the name is
+  // set everywhere else (AlcoveWord)
+  const letters = (
+    <>
+      {word.slice(0, 1)}
+      <tspan dx={text.fontSize * 0.09}>{word.slice(1, 3)}</tspan>
+      <tspan dx={text.fontSize * 0.05}>{word.slice(3)}</tspan>
+    </>
+  );
 
   return (
     <svg
@@ -131,7 +140,7 @@ export function WordmarkFill({ word, covers, ref }: WordmarkFillProps) {
     >
       <defs>
         <clipPath id='wordmark-letters'>
-          <text {...text}>{word}</text>
+          <text {...text}>{letters}</text>
         </clipPath>
         <clipPath id='wordmark-level'>
           <path ref={waveRef} d={wavePath} />
@@ -148,7 +157,7 @@ export function WordmarkFill({ word, covers, ref }: WordmarkFillProps) {
         vectorEffect='non-scaling-stroke'
         style={{ stroke: 'var(--ink)' }}
       >
-        {word}
+        {letters}
       </text>
 
       {/* Covers rising inside the letters, then ink over them at the end */}

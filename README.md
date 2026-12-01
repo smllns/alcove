@@ -284,6 +284,8 @@ site the headers Express gives the API
 any data migrations not yet run) and keeps the connection while warm.
 
 Project settings: framework preset **Vite**, defaults for everything else.
+Pages opened are counted by Vercel Web Analytics (`<Analytics />` in
+`app/RootLayout.tsx`); turn it on in the project's Analytics tab.
 The function runs in São Paulo (`regions: ["gru1"]` in `vercel.json`), next
 to the Atlas cluster (`sa-east-1`); keep the two together if either moves.
 Environment variables: `MONGODB_URI`, `MONGODB_DB`, and optionally
